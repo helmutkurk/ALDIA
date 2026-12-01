@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { Calculator, Story } from './components.jsx';
 import { annualVisitSavings, documentedRecovery } from './calculator.js';
 import { readConfig } from './config.js';
+import { BeforeAfter } from './Product.jsx';
 
 const emptyConfig = { android: '', ios: '', portal: '', email: '' };
 let container;
@@ -94,20 +95,45 @@ describe('public navigation', () => {
     expect(document.activeElement).toBe(heading);
   });
 
-  it('disables unavailable destinations with an explanation and hides email', () => {
+  it('keeps unavailable action labels with badges and screen reader explanations', () => {
     mount();
     const buttons = [
       ...container.querySelectorAll('button[aria-disabled="true"]'),
     ];
     expect(buttons.length).toBeGreaterThan(3);
+    const labels = new Set([
+      'Descargar para Android',
+      'Descargar para iOS',
+      'Descargar la app',
+      'Portal municipal',
+    ]);
+    expect(
+      new Set(buttons.map((button) => button.firstElementChild.textContent)),
+    ).toEqual(labels);
     for (const button of buttons) {
       expect(button.disabled).toBe(true);
-      expect(button.textContent).toBe('Próximamente');
-      expect(
-        document.getElementById(button.getAttribute('aria-describedby'))
-          .textContent,
-      ).toContain('enlace aún no disponible');
+      const label = button.firstElementChild.textContent;
+      expect(button.getAttribute('aria-label')).toBeNull();
+      expect(button.querySelector('.availability-badge').textContent).toBe(
+        'Próximamente',
+      );
+      const description = document.getElementById(
+        button.getAttribute('aria-describedby'),
+      );
+      expect(description.textContent).toBe(
+        `${label}: enlace aún no disponible.`,
+      );
+      expect(description.classList.contains('visually-hidden')).toBe(true);
     }
+    for (const actions of container.querySelectorAll(
+      '.header-actions, .mobile-actions',
+    ))
+      expect(
+        [...actions.querySelectorAll('button')].map(
+          (button) => button.firstElementChild.textContent,
+        ),
+      ).toEqual(['Descargar la app', 'Portal municipal']);
+    expect(container.querySelector('.availability-note')).toBeNull();
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
@@ -126,6 +152,8 @@ describe('public navigation', () => {
     expect(
       container.querySelector('a[href="mailto:team@example.org"]'),
     ).not.toBeNull();
+    expect(container.querySelector('.availability-badge')).toBeNull();
+    expect(container.querySelector('button[aria-disabled="true"]')).toBeNull();
   });
 
   it('rejects executable URLs and email header injection', () => {
@@ -241,5 +269,96 @@ describe('story accessibility', () => {
     mount(<Story />);
     expect(container.querySelector('.story-enhanced')).toBeNull();
     expect(container.querySelectorAll('.static-frame')).toHaveLength(8);
+  });
+});
+
+describe('product presentation', () => {
+  it('lets readers compare both illustrated scenes and announces the position', () => {
+    mount(<BeforeAfter />);
+    const slider = container.querySelector('input[type="range"]');
+    expect(container.querySelector('label').htmlFor).toBe(slider.id);
+    expect(slider.getAttribute('aria-valuetext')).toBe(
+      '50 % de la imagen anterior',
+    );
+    changeValue('input[type="range"]', '0');
+    expect(slider.getAttribute('aria-valuetext')).toBe(
+      '0 % de la imagen anterior',
+    );
+    changeValue('input[type="range"]', '100');
+    expect(slider.getAttribute('aria-valuetext')).toBe(
+      '100 % de la imagen anterior',
+    );
+    expect(container.textContent).toContain('Foto de cierre en desarrollo');
+    expect([...container.querySelectorAll('img')].every((img) => img.alt)).toBe(
+      true,
+    );
+  });
+
+  it('compacts navigation on scroll and keeps the mobile menu operable', () => {
+    mount();
+    act(() => {
+      window.scrollY = 100;
+      window.dispatchEvent(new window.Event('scroll'));
+    });
+    expect(
+      container.querySelector('header').classList.contains('header-compact'),
+    ).toBe(true);
+    const menu = container.querySelector('.menu-toggle');
+    act(() => menu.click());
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
+    act(() =>
+      container
+        .querySelector('nav')
+        .dispatchEvent(
+          new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        ),
+    );
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(menu);
+    act(() => {
+      window.scrollY = 0;
+      window.dispatchEvent(new window.Event('scroll'));
+    });
+    expect(
+      container.querySelector('header').classList.contains('header-compact'),
+    ).toBe(false);
+  });
+
+  it('keeps content visible when reduced motion is enabled during viewing', () => {
+    const updateMotion = [];
+    let reveal;
+    const motion = {
+      matches: false,
+      addEventListener: vi.fn((event, callback) => {
+        updateMotion.push(callback);
+      }),
+      removeEventListener: vi.fn(),
+    };
+    window.matchMedia.mockReturnValueOnce(motion).mockReturnValueOnce(motion);
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback) {
+          reveal = callback;
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {
+          disconnect();
+        }
+      },
+    );
+    mount();
+    const card = container.querySelector('.bento-card');
+    expect(card.classList.contains('reveal-pending')).toBe(true);
+    act(() => reveal([{ target: card, isIntersecting: true }]));
+    expect(card.classList.contains('reveal-pending')).toBe(false);
+    act(() => {
+      motion.matches = true;
+      updateMotion.forEach((update) => update());
+    });
+    expect(container.querySelector('.reveal-pending')).toBeNull();
+    expect(disconnect).toHaveBeenCalled();
   });
 });

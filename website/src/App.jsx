@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { readConfig } from './config.js';
 import { team } from './content.js';
+import { ProductBrowser, ProductPhone, useReveal } from './Product.jsx';
 import {
   AppLinks,
   Architecture,
@@ -11,6 +12,7 @@ import {
   Problem,
   Solution,
   Sources,
+  SourceRef,
   Story,
 } from './components.jsx';
 import Legal, { legalTitles } from './Legal.jsx';
@@ -41,8 +43,15 @@ export function resolveRoute(hash) {
 
 function Header({ config, path }) {
   const [open, setOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const update = () => setCompact(window.scrollY > 48);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   return (
-    <header className="site-header">
+    <header className={`site-header ${compact ? 'header-compact' : ''}`}>
       <div className="header-inner">
         <a
           className="wordmark"
@@ -126,9 +135,8 @@ function Closing({ config }) {
     <div className="closing-inner container">
       <p className="kicker">Sigamos la conversación</p>
       <h2>
-        ¿Su municipalidad
-        <br />
-        quiere probar AlDía?
+        ¿Su municipalidad{' '}
+        <span className="heading-muted">quiere probar AlDía?</span>
       </h2>
       <p>
         Estamos construyendo una forma de conectar la evidencia ciudadana con el
@@ -151,8 +159,10 @@ function Closing({ config }) {
 }
 
 function Home({ config }) {
+  const root = useRef(null);
+  useReveal(root);
   return (
-    <>
+    <div className="home" ref={root}>
       <section className="hero" aria-labelledby="hero-title">
         <img
           className="hero-image"
@@ -163,28 +173,63 @@ function Home({ config }) {
           height="900"
         />
         <div className="hero-content container">
-          <p className="kicker">De la calle a la solución</p>
-          <h1 id="hero-title" tabIndex="-1">
-            Cada reporte de la calle llega verificado. Cada reparación queda
-            documentada.
-          </h1>
-          <p className="hero-subtitle">
-            Ese es el horizonte de AlDía: una foto ciudadana, comprobaciones
-            automáticas y un historial que su municipalidad puede seguir. La
-            verificación funciona con heurísticas; la foto de cierre está en
-            desarrollo.
-          </p>
-          <AppLinks config={config} />
-          <a className="hero-story-link" href="#/?seccion=historia">
-            Conozca la vida de un bache <span aria-hidden="true">↓</span>
-          </a>
+          <div className="hero-copy">
+            <p className="kicker">De la calle a la solución</p>
+            <h1 id="hero-title" tabIndex="-1">
+              Cada reporte de la calle llega verificado. Cada reparación queda
+              documentada.
+            </h1>
+            <p className="hero-subtitle">
+              Ese es el horizonte de AlDía: una foto ciudadana, comprobaciones
+              automáticas y un historial que su municipalidad puede seguir. La
+              verificación funciona con heurísticas; la foto de cierre está en
+              desarrollo.
+            </p>
+            <AppLinks config={config} />
+            <a className="hero-story-link" href="#/?seccion=historia">
+              Conozca la vida de un bache <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div className="hero-stage">
+            <div className="hero-portal">
+              <ProductBrowser priority />
+            </div>
+            <div className="hero-phone">
+              <ProductPhone priority />
+            </div>
+            <div className="hero-data hero-data-first">
+              <strong>~537</strong>
+              <span>
+                puntos de bacheo al mes <SourceRef number={2} />
+              </span>
+            </div>
+            <div className="hero-data hero-data-second">
+              <strong>15 %</strong>
+              <span>
+                de garantía por 18 meses <SourceRef number={1} />
+              </span>
+            </div>
+            <div className="hero-data hero-data-third">
+              <strong>178,886</strong>
+              <span>
+                atenciones en 2025 <SourceRef number={3} />
+              </span>
+            </div>
+          </div>
         </div>
-        <p className="hero-caption">Imagen ilustrativa</p>
+        <p className="hero-caption">
+          Imagen ilustrativa · Producto con datos de demostración
+        </p>
       </section>
-      <section id="historia" className="section container">
-        <div className="section-heading">
+      <section id="historia" className="section story-section">
+        <div className="section-heading container">
           <p className="kicker">Una cuadra. Dos posibilidades.</p>
-          <h2 tabIndex="-1">La vida de un bache</h2>
+          <h2 tabIndex="-1">
+            La vida de un bache.{' '}
+            <span className="heading-muted">
+              Una cuadra. Dos posibilidades.
+            </span>
+          </h2>
           <p>
             El problema no termina cuando alguien lo reporta. Siga esta historia
             ilustrativa desde el primer aviso hasta el cierre que queremos
@@ -206,30 +251,31 @@ function Home({ config }) {
           <Municipalities config={config} />
         </div>
       </section>
-      <section id="tecnologia" className="section container">
-        <div className="section-heading">
-          <p className="kicker">Tecnología con los pies en la calle</p>
-          <h2>
-            Construida para conectar.
-            <br />
-            Explicada con claridad.
-          </h2>
-          <p>
-            App Flutter, API Python y portal municipal JavaScript. Un
-            verificador heurístico comprueba la foto; las decisiones municipales
-            quedan en el historial.
-          </p>
-        </div>
-        <Architecture />
-        <div className="technology-summary">
-          <p>
-            Open311 de lectura y exportación CSV ya disponibles. Cuentas
-            nominales, sesiones revocables y fotos sin EXIF. Reconocimiento de
-            imágenes y foto de cierre en desarrollo.
-          </p>
-          <a className="button" href="#/tecnologia">
-            Conozca la tecnología <span aria-hidden="true">→</span>
-          </a>
+      <section id="tecnologia" className="section technology-band">
+        <div className="container">
+          <div className="section-heading">
+            <p className="kicker">Tecnología con los pies en la calle</p>
+            <h2>
+              Construida para conectar.{' '}
+              <span className="heading-muted">Explicada con claridad.</span>
+            </h2>
+            <p>
+              App Flutter, API Python y portal municipal JavaScript. Un
+              verificador heurístico comprueba la foto; las decisiones
+              municipales quedan en el historial.
+            </p>
+          </div>
+          <Architecture />
+          <div className="technology-summary">
+            <p>
+              Open311 de lectura y exportación CSV ya disponibles. Cuentas
+              nominales, sesiones revocables y fotos sin EXIF. Reconocimiento de
+              imágenes y foto de cierre en desarrollo.
+            </p>
+            <a className="button" href="#/tecnologia">
+              Conozca la tecnología <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
       </section>
       <section id="equipo" className="section team-band">
@@ -237,9 +283,8 @@ function Home({ config }) {
           <div className="section-heading">
             <p className="kicker">El equipo</p>
             <h2>
-              Cuatro personas.
-              <br />
-              Un trabajo compartido.
+              Cuatro personas.{' '}
+              <span className="heading-muted">Un trabajo compartido.</span>
             </h2>
             <p>
               Un equipo de estudiantes que desarrolla AlDía desde la app hasta
@@ -265,7 +310,7 @@ function Home({ config }) {
       <div className="container section source-section">
         <Sources />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -467,27 +512,34 @@ function Pitch({ config }) {
 
 function Footer() {
   return (
-    <footer className="site-footer container">
-      <div>
-        <a className="wordmark" href="#/">
-          AlDía<span aria-hidden="true">.</span>
-        </a>
-        <p>La evidencia sigue. La ciudad avanza.</p>
+    <footer className="footer-shell">
+      <div className="site-footer container">
+        <div>
+          <a className="wordmark" href="#/">
+            AlDía<span aria-hidden="true">.</span>
+          </a>
+          <p>La evidencia sigue. La ciudad avanza.</p>
+        </div>
+        <nav aria-label="Navegación del pie">
+          <p className="footer-label">El proyecto</p>
+          <a href="#/">Inicio</a>
+          <a href="#/?seccion=historia">Historia</a>
+          <a href="#/tecnologia">Tecnología</a>
+          <a href="#/pitch">Pitch</a>
+        </nav>
+        <nav aria-label="Documentos legales">
+          <p className="footer-label">Legal</p>
+          <a href="#/legal/privacidad">Privacidad</a>
+          <a href="#/legal/terminos">Términos de uso</a>
+          <a href="#/legal/aviso">Aviso legal</a>
+        </nav>
+        <div className="footer-bottom">
+          <span>© 2026 Equipo AlDía</span>
+          <span>Proyecto en desarrollo</span>
+        </div>
       </div>
-      <nav aria-label="Navegación del pie">
-        <a href="#/">Inicio</a>
-        <a href="#/?seccion=historia">Historia</a>
-        <a href="#/tecnologia">Tecnología</a>
-        <a href="#/pitch">Pitch</a>
-      </nav>
-      <nav aria-label="Documentos legales">
-        <a href="#/legal/privacidad">Privacidad</a>
-        <a href="#/legal/terminos">Términos de uso</a>
-        <a href="#/legal/aviso">Aviso legal</a>
-      </nav>
-      <div className="footer-bottom">
-        <span>© 2026 Equipo AlDía</span>
-        <span>Proyecto en desarrollo</span>
+      <div className="footer-wordmark" aria-hidden="true">
+        AlDía<span>.</span>
       </div>
     </footer>
   );

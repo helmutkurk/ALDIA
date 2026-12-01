@@ -44,3 +44,33 @@ Keep screenshots synthetic and exclude browser chrome and private information.
 Record browser version, viewport, appearance, motion preference, console findings,
 screenshots actually reviewed, and any corrective changes. Do not describe the UI
 as visually accepted until these checks and screenshot reviews have been completed.
+
+## Second visual pass — pending browser review
+
+Prepared by Codex, 2026-12-01. Use the same external preview command above.
+Also review the following at each viewport and at 200% zoom:
+
+- Hero: full-bleed scene, white copy at the lower left, readable source links,
+  product phone, three desktop glass data cards and two mobile cards. Desktop
+  includes an overlapping portal window; narrow screens keep the phone. Check
+  that long configured CTAs and unavailable explanations remain readable.
+- Floating navigation: scroll past 48px and back; the pill compacts and expands.
+  At narrower widths, open the menu, follow a section link, and close with Escape.
+- Story: image fills the sticky stage beneath the navigation, glass cards scroll
+  over it, eight-step indicator follows the crossfades from k1 through k6. Switch
+  reduced motion on while viewing: all eight static scenes and text remain visible.
+- Bento: wide portal card, tall app card, four labeled verification checks,
+  before/after comparison and the cropped statistics panel. The screenshot data
+  must remain clearly marked as demonstration data.
+- Comparison: focus the labeled slider; use arrows, Home and End, then touch/drag.
+  Verify both image endpoints, divider position and announced percentage. The
+  labels and development limitation stay visible with reduced motion.
+- Technology: check the deep-blue band, thin connectors, chip labels and four
+  corner crosses. Check text contrast in both system appearances.
+- Entrance effects: cards move only 12px and become visible once in view. Keyboard
+  focus must reveal cards. Reduced motion removes fades and hover movement.
+- Footer and team: inspect names, roles, navigation, legal links and the deliberately
+  cropped decorative wordmark. Only the decorative wordmark may be clipped.
+
+The automated DOM tests do not establish visual acceptance. No browser has been
+launched and no rendered-page screenshots have been taken in this sandbox.

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { frames, sources, states, storySteps } from './content.js';
+import { BeforeAfter, ProductBrowser, ProductPhone } from './Product.jsx';
 import {
   annualVisitSavings,
   documentedRecovery,
@@ -21,12 +22,12 @@ export function ConfigLink({ url, children, className = '' }) {
         className={`button ${className}`}
         disabled
         aria-disabled="true"
-        aria-label={`${children}: Próximamente`}
         aria-describedby={id}
       >
-        Próximamente
+        <span>{children}</span>
+        <span className="availability-badge">Próximamente</span>
       </button>
-      <span id={id} className="availability-note">
+      <span id={id} className="visually-hidden">
         {children}: enlace aún no disponible.
       </span>
     </span>
@@ -149,9 +150,18 @@ export function Story() {
             <span aria-hidden="true">· {storySteps[active].phase}</span>
           </figcaption>
         </figure>
-        <p className="story-trace" aria-hidden="true">
-          La misma cuadra. Una historia que puede cambiar.
-        </p>
+        <div className="story-trace" aria-hidden="true">
+          <span>{storySteps[active].phase}</span>
+          <span className="story-progress">
+            {storySteps.map((step, index) => (
+              <i
+                key={step.title}
+                className={index === active ? 'current' : ''}
+              />
+            ))}
+          </span>
+          <span>{String(active + 1).padStart(2, '0')} / 08</span>
+        </div>
       </div>
       <div className="story-steps">
         {storySteps.map((step, index) => (
@@ -160,17 +170,24 @@ export function Story() {
             key={step.title}
             className={`story-step ${active === index ? 'step-active' : ''}`}
           >
-            <p className="phase">{step.phase}</p>
-            <h3>{step.title}</h3>
-            <p>
-              {step.text.replace(' [2]', '')}
-              {index === 1 && (
-                <>
-                  {' '}
-                  <SourceRef number={2} />
-                </>
-              )}
-            </p>
+            <div className="story-card">
+              <p className="phase">
+                <span className="story-step-number">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {step.phase}
+              </p>
+              <h3>{step.title}</h3>
+              <p>
+                {step.text.replace(' [2]', '')}
+                {index === 1 && (
+                  <>
+                    {' '}
+                    <SourceRef number={2} />
+                  </>
+                )}
+              </p>
+            </div>
             <Photo frame={step.frame} className="static-frame" />
           </article>
         ))}
@@ -185,9 +202,8 @@ export function Problem() {
       <div className="section-heading">
         <p className="kicker">El problema</p>
         <h2>
-          Reportar es el inicio.
-          <br />
-          La evidencia debe seguir.
+          Reportar es el inicio.{' '}
+          <span className="heading-muted">La evidencia debe seguir.</span>
         </h2>
         <p>
           Recibir una solicitud, comprobarla y saber qué pasó después son
@@ -256,53 +272,117 @@ export function Solution() {
       <div className="section-heading">
         <p className="kicker">La solución</p>
         <h2>
-          De una foto
-          <br />a un seguimiento claro.
+          De una foto{' '}
+          <span className="heading-muted">a un seguimiento claro.</span>
         </h2>
       </div>
       <div className="solution-grid">
-        <article className="card">
-          <span className="line-icon" aria-hidden="true">
-            ↗
-          </span>
-          <h3>App ciudadana</h3>
-          <p>
-            Foto, ubicación del problema, categoría y una descripción opcional.
-            Usted puede consultar el estado de su reporte.
-          </p>
-        </article>
-        <article className="card">
-          <span className="line-icon" aria-hidden="true">
-            ✓
-          </span>
-          <h3>Verificador automático</h3>
-          <p>
-            Comprobaciones heurísticas de calidad, lugar y frescura declarados;
-            búsqueda de duplicados en la API. La categoría se valida como opción
-            admitida: el reconocimiento de imágenes está en desarrollo.
-          </p>
-        </article>
-        <article className="card">
-          <span className="line-icon" aria-hidden="true">
-            ↔
-          </span>
+        <article className="card bento-card bento-portal">
+          <span className="bento-index">01 / Gestión municipal</span>
           <h3>Portal municipal</h3>
           <p>
             Mapa, asignación manual, roles e historial para que el personal
             organice el trabajo y deje constancia de sus decisiones.
           </p>
+          <a
+            className="bento-more"
+            href="#/?seccion=municipalidades"
+            aria-label="Conozca el portal municipal"
+          >
+            ↗
+          </a>
+          <div className="bento-product">
+            <ProductBrowser />
+          </div>
         </article>
-        <article className="card">
-          <span className="line-icon" aria-hidden="true">
-            →
-          </span>
+        <article className="card bento-card bento-app">
+          <span className="bento-index">02 / Desde la calle</span>
+          <h3>App ciudadana</h3>
+          <p>
+            Foto, ubicación del problema, categoría y una descripción opcional.
+            Usted puede consultar el estado de su reporte.
+          </p>
+          <a
+            className="bento-more"
+            href="#/?seccion=descargar"
+            aria-label="Disponibilidad de la app ciudadana"
+          >
+            ↗
+          </a>
+          <div className="bento-product">
+            <ProductPhone screen="app-report" />
+          </div>
+        </article>
+        <article className="card bento-card bento-verifier">
+          <span className="bento-index">03 / Evidencia primero</span>
+          <h3>Verificador automático</h3>
+          <p>
+            Comprobaciones heurísticas de calidad, lugar y frescura declarados;
+            búsqueda de duplicados en la API.
+          </p>
+          <a
+            className="bento-more"
+            href="#/tecnologia"
+            aria-label="Cómo funciona el verificador"
+          >
+            ↗
+          </a>
+          <ul
+            className="verification-checks"
+            aria-label="Cuatro comprobaciones disponibles"
+          >
+            {[
+              'Calidad de la foto',
+              'Ubicación declarada',
+              'Antigüedad declarada',
+              'Duplicados · en la API',
+            ].map((check) => (
+              <li key={check}>
+                <span aria-hidden="true">✓</span>
+                <span>
+                  {check}
+                  <small>Disponible</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="bento-note">
+            La categoría se valida como opción admitida: el reconocimiento de
+            imágenes está en desarrollo.
+          </p>
+        </article>
+        <article className="card bento-card bento-comparison">
+          <span className="bento-index">04 / La misma cuadra</span>
           <h3>Antes y después</h3>
           <p>
             Objetivo en desarrollo: reunir foto inicial, foto de cierre y fecha.
             Hoy ya existen la foto inicial y el historial de estados y fechas.
           </p>
+          <BeforeAfter />
+        </article>
+        <article className="card bento-card bento-export">
+          <span className="bento-index">05 / Datos que conectan</span>
+          <h3>Open311 y exportación</h3>
+          <p>
+            Lectura de reportes verificados y exportación CSV. El envío por
+            entidad y la integración operativa requieren desarrollo.
+          </p>
+          <a
+            className="bento-more"
+            href="#/tecnologia"
+            aria-label="Alcance de Open311 y la exportación"
+          >
+            ↗
+          </a>
+          <div className="bento-product">
+            <ProductBrowser screen="portal-stats" />
+          </div>
         </article>
       </div>
+      <p className="product-note">
+        Capturas reales del producto con datos de demostración. Las cifras de
+        las pantallas no representan resultados de AlDía.
+      </p>
       <div className="status-panel">
         <h3>El estado se lee, también sin color.</h3>
         <ul className="states">
@@ -332,15 +412,23 @@ export function Municipalities({ config }) {
       <div>
         <p className="kicker">Para municipalidades</p>
         <h2>
-          El trabajo tiene
-          <br />
-          responsable e historial.
+          El trabajo tiene{' '}
+          <span className="heading-muted">responsable e historial.</span>
         </h2>
         <p>
           El portal reúne los reportes para que su equipo decida qué atender, a
           quién asignarlo y cómo comunicar el avance.
         </p>
         <ConfigLink url={config.portal}>Portal municipal</ConfigLink>
+      </div>
+      <div className="municipal-product">
+        <ProductBrowser screen="portal-triage" />
+        <div className="municipal-phone">
+          <ProductPhone screen="app-explore" />
+        </div>
+        <p className="product-note">
+          Del mapa ciudadano a la cola municipal · Datos de demostración.
+        </p>
       </div>
       <ol className="workflow">
         <li>
@@ -385,13 +473,19 @@ export function Architecture() {
       >
         <div className="arch-row">
           <span className="arch-node">
-            App ciudadana<small>Flutter · Android / iOS</small>
+            App ciudadana
+            <small>
+              <code>Flutter</code> · Android / iOS
+            </small>
           </span>
           <span className="arch-arrow" aria-hidden="true">
             →
           </span>
           <span className="arch-node">
-            API<small>FastAPI · Python</small>
+            API
+            <small>
+              <code>FastAPI</code> · Python
+            </small>
           </span>
           <span className="arch-arrow" aria-hidden="true">
             →
@@ -413,7 +507,8 @@ export function Architecture() {
         </div>
         <div className="arch-row">
           <span className="arch-node">
-            Open311<small>GeoReport v2 · lectura</small>
+            <code>Open311</code>
+            <small>GeoReport v2 · lectura</small>
           </span>
           <span className="arch-arrow" aria-hidden="true">
             →
