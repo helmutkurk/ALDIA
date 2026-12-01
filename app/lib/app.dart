@@ -52,7 +52,7 @@ class AldiaApp extends StatefulWidget {
   /// Map tiles source. Tests inject an offline provider.
   final TileProvider? tileProvider;
 
-  /// Shows the three first-run slides before Home.
+  /// Shows the first-run guide before Home.
   final bool showOnboarding;
 
   /// Called once when the slides end or are skipped (to remember it).

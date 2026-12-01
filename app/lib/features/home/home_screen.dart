@@ -15,6 +15,7 @@ import '../detail/report_detail_screen.dart';
 import '../drafts/draft_record.dart';
 import '../drafts/draft_store.dart';
 import '../mine/my_reports_screen.dart';
+import '../onboarding/onboarding_screen.dart';
 import '../report/report_flow_screen.dart';
 import 'bottom_navigation_reselect.dart';
 import 'explore_query.dart';
@@ -162,6 +163,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 HomeTab.mine => S.myReports,
                 _ => 'Perfil',
               }),
+              actions: [
+                if (_tab == HomeTab.home)
+                  IconButton(
+                    tooltip: S.onboardingInfo,
+                    icon: const Icon(Icons.info_outline),
+                    onPressed: () => showOnboardingGuide(context),
+                  ),
+              ],
             ),
       body: Column(
         children: [

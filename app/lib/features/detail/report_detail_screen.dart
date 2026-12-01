@@ -232,7 +232,8 @@ class _DetailBody extends StatelessWidget {
             );
           },
         ),
-        if (report.verification != null) ...[
+        if (report.verification?.checks.any((check) => !check.passed) ==
+            true) ...[
           const SizedBox(height: AldiaSpace.xxl),
           Semantics(
             header: true,
