@@ -90,10 +90,10 @@ labels and reaches `EMBEDDING_MIN_SIMILARITY`.
 
 Providers (`app/embeddings/`, plain `httpx`, no SDK):
 
-| `EMBEDDING_PROVIDER` | Model | Key variable |
-| --- | --- | --- |
-| `google` | `gemini-embedding-2` via the Gemini API (`x-goog-api-key`) | `GEMINI_API_KEY` |
-| `amazon` | `amazon.nova-2-multimodal-embeddings-v1:0` via Bedrock InvokeModel (Bearer API key) | `AWS_BEARER_TOKEN_BEDROCK` |
+| `EMBEDDING_PROVIDER` | Model | Key variable | Account requirement |
+| --- | --- | --- | --- |
+| `google` | `gemini-embedding-2` via the Gemini API (`x-goog-api-key`) | `GEMINI_API_KEY` | Paid tier only (Cloud Billing on the key's project). Never run model mode on a free-tier key: Google may use free-tier inputs to improve its products. |
+| `amazon` | `amazon.nova-2-multimodal-embeddings-v1:0` via Bedrock InvokeModel (Bearer API key) | `AWS_BEARER_TOKEN_BEDROCK` | Paid AWS account with Bedrock access; per AWS, Bedrock does not use inputs to train models. |
 
 Startup fails without provider or key, and when the category texts cannot be
 embedded. During `/verify`, a provider failure answers `503 classifier_unavailable`;
@@ -109,9 +109,12 @@ VERIFIER_MODE=model EMBEDDING_PROVIDER=google uv run uvicorn app.main:create_app
 ```
 
 Privacy: in model mode every citizen photo leaves the server for Google or
-Amazon (US regions). That needs the team's data-protection decision and the
-app's consent text before real use; the Gemini API free tier may use content
-to improve Google products, so production needs a paid tier.
+Amazon (US regions). That needs the team's data-protection decision, a consent
+line in the app before the first report and a note in the privacy text before
+real use. Model mode must never run on a Gemini free-tier key (see the table).
+What is sent: the API strips EXIF/GPS and re-encodes the photo; the verifier
+re-encodes it again at most 512 px. **Faces, licence plates and other visible
+personal details are not blurred or removed** before the embedding call.
 
 Training notebooks, data preparation and training scripts belong in
 [`training/`](training/README.md). Runtime prediction code belongs in `app/`.

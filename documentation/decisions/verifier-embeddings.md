@@ -50,9 +50,15 @@ Amazon: not measured yet; the new AWS account was still in verification (HTTP 40
 
 ## Open points for the team
 
-1. **Privacy.** In model mode every citizen photo goes to Google or Amazon (US regions). Needs a data-protection
-   decision and the app's consent text. The Gemini API free tier may use content to improve Google products:
-   production needs the paid tier. The verifier only sends a re-encoded JPEG of at most 512 px without metadata.
+1. **Privacy** (agenda of the 2026-12-03 weekly). In model mode every citizen photo goes to Google or Amazon
+   (US regions). Needs a data-protection decision, a consent line in the app before the first report and a note
+   in the privacy text.
+   - **Gemini: paid tier only.** Only the paid tier keeps inputs out of Google's product improvement; model mode
+     must never run on a free-tier key. Amazon Bedrock does not use inputs for training.
+   - **What is sent:** a JPEG without EXIF/GPS (the API re-encodes it), re-encoded again by the verifier at
+     most 512 px; never coordinates or notes. **Faces and licence plates are not blurred**; the photo content
+     goes to the provider as taken. Blurring before the call would need a detector (new dependency, team
+     decision); alternative: accept it and say so in the consent text.
 2. **Costs.** Google: about 258 tokens per image at 0.45 USD per million tokens (preview price), roughly
    0.0001 USD per photo. Amazon: around 0.14 USD per million tokens, image price not published.
 3. **Test set.** 30–50 photos per category from Guatemala, taken by the team with consent, then fix
