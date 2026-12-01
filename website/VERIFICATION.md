@@ -1,8 +1,8 @@
 # Browser verification script
 
-Prepared by Codex, 2026-12-01. **Pending: not executed in this environment.**
-The sandbox prohibits launching Chrome/Chromium, Playwright or Puppeteer.
-Do not install a browser or browser automation dependency to bypass that restriction.
+Manual script for visual acceptance. A first, partial run is recorded in
+[Results](#results-2026-12-01-partial); the rows not listed there are still pending.
+Do not install a browser automation dependency for this check.
 
 ## Start outside the sandbox
 
@@ -47,7 +47,7 @@ as visually accepted until these checks and screenshot reviews have been complet
 
 ## Second visual pass — pending browser review
 
-Prepared by Codex, 2026-12-01. Use the same external preview command above.
+Use the same external preview command above.
 Also review the following at each viewport and at 200% zoom:
 
 - Hero: full-bleed scene, white copy at the lower left, readable source links,
@@ -72,5 +72,23 @@ Also review the following at each viewport and at 200% zoom:
 - Footer and team: inspect names, roles, navigation, legal links and the deliberately
   cropped decorative wordmark. Only the decorative wordmark may be clipped.
 
-The automated DOM tests do not establish visual acceptance. No browser has been
-launched and no rendered-page screenshots have been taken in this sandbox.
+The automated DOM tests do not establish visual acceptance.
+
+## Results 2026-12-01 (partial)
+
+Google Chrome 157 on Linux, Vite development server, dark system appearance,
+normal motion. Widths 390, 720 and 1440 px were tested in a same-origin iframe
+(the tiling window manager does not allow resizing the window), at 844 px height.
+
+| Check                                                                                             | Result                                                                     |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Horizontal overflow on `#/`, `#/pitch`, `#/tecnologia`, `#/legal/privacidad` at 390, 720, 1440 px | None (`scrollWidth` equals `clientWidth`)                                  |
+| Every route renders an `h1`, including `#/legal/terminos`, `#/legal/aviso` and an unknown route   | Yes; unknown route shows «Página no encontrada»                            |
+| Images on home (24) and pitch (13)                                                                | All loaded, none broken                                                    |
+| Console after a reload of home and pitch                                                          | No errors or warnings                                                      |
+| Pitch: Page Down from the first block, three times                                                | Progress 1/8 → 4/8, focus moves to each block heading                      |
+| Bento portal card at 720 px                                                                       | The product capture is cropped by the card on purpose; copy is not clipped |
+
+Not checked yet: light appearance, reduced motion, 200% zoom, screen reader and
+contrast measurements, narrow navigation menu, comparison slider, configured
+build-time links, and screenshot review at each width.
