@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:aldia_app/core/strings.dart';
 import 'package:aldia_app/data/report.dart';
 import 'package:aldia_app/features/drafts/draft_record.dart';
 import 'package:aldia_app/features/report/report_flow_controller.dart';
 import 'package:aldia_app/features/report/verification_feedback.dart';
-import 'package:aldia_app/services/connectivity_service.dart';
 import 'package:aldia_app/services/location_service.dart';
+import 'package:aldia_app/services/photo_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
@@ -12,16 +14,63 @@ import 'package:latlong2/latlong.dart';
 import '../support/fakes.dart';
 import '../support/memory_draft_store.dart';
 
-class _Connectivity implements ConnectivityService {
-  _Connectivity(this.isOnline);
+class _RestorationStore extends MemoryDraftStore {
+  final Completer<CapturedPhoto?> read = Completer<CapturedPhoto?>();
+  bool fail = false;
+  int saves = 0;
+
   @override
-  bool isOnline;
+  Future<CapturedPhoto?> readPhoto(DraftRecord draft) {
+    if (fail) throw StateError('synthetic storage failure');
+    return read.future;
+  }
+
   @override
-  Stream<bool> get changes => const Stream.empty();
+  Future<void> save(DraftRecord draft) async {
+    saves++;
+    await super.save(draft);
+  }
+}
+
+class _DeleteFailStore extends MemoryDraftStore {
+  bool failDelete = true;
+
   @override
-  Future<void> initialize() async {}
+  Future<void> delete(String id) async {
+    if (failDelete) throw StateError('synthetic delete failure');
+    await super.delete(id);
+  }
+}
+
+class _StaleIntegrityStore extends MemoryDraftStore {
+  final Completer<void> readStarted = Completer<void>();
+  final Completer<CapturedPhoto?> read = Completer<CapturedPhoto?>();
+
   @override
-  void dispose() {}
+  Future<CapturedPhoto?> readPhoto(DraftRecord draft) {
+    if (!readStarted.isCompleted) readStarted.complete();
+    return read.future;
+  }
+}
+
+class _PendingLocation implements LocationService, LocationDiagnostics {
+  final Completer<LocationFix> result = Completer<LocationFix>();
+  @override
+  Future<LatLng?> currentPosition() async => (await result.future).position;
+  @override
+  Future<LocationFix> locate() => result.future;
+  @override
+  Future<void> openSettings() async {}
+}
+
+class _PendingPhotos implements PhotoService {
+  final Completer<CapturedPhoto?> result = Completer<CapturedPhoto?>();
+  int calls = 0;
+  @override
+  Future<CapturedPhoto?> takePhoto() {
+    calls++;
+    return result.future;
+  }
 }
 
 ReportFlowController build({
@@ -34,7 +83,6 @@ ReportFlowController build({
   List<http.BaseRequest>? requests,
   bool Function()? failCreateWhen,
   MemoryDraftStore? drafts,
-  ConnectivityService? connectivity,
   LocationService? location,
 }) => ReportFlowController(
   repository: fakeRepository(
@@ -49,7 +97,6 @@ ReportFlowController build({
   location: location ?? FakeLocation(gps),
   photos: FakePhotos(),
   drafts: drafts,
-  connectivity: connectivity,
   newId: () => 'key-${DateTime.now().microsecondsSinceEpoch}',
 );
 
@@ -60,19 +107,15 @@ Future<void> toCategory(ReportFlowController c) async {
 }
 
 void main() {
-  test(
-    'the wizard order is place, category, duplicates, photo, details, review',
-    () {
-      expect(FlowStep.values, [
-        FlowStep.location,
-        FlowStep.category,
-        FlowStep.duplicates,
-        FlowStep.photo,
-        FlowStep.note,
-        FlowStep.review,
-      ]);
-    },
-  );
+  test('the wizard order is place, category, photo, details, review', () {
+    expect(FlowStep.values, [
+      FlowStep.location,
+      FlowStep.category,
+      FlowStep.photo,
+      FlowStep.note,
+      FlowStep.review,
+    ]);
+  });
 
   test('cannot advance until each step is complete', () async {
     final c = build();
@@ -85,10 +128,8 @@ void main() {
     expect(c.canAdvance, isFalse);
     c.setCategory('pothole');
     await c.next();
-    expect(c.step, FlowStep.duplicates);
-    expect(c.photo, isNull);
-    await c.next();
     expect(c.step, FlowStep.photo);
+    expect(c.photo, isNull);
     expect(c.canAdvance, isFalse);
     await c.takePhoto();
     await c.next();
@@ -141,87 +182,29 @@ void main() {
     expect(c.note.length, 280);
   });
 
-  group('duplicates step', () {
-    test('remains visible when nothing is nearby', () async {
-      final requests = <http.BaseRequest>[];
-      final c = build(requests: requests);
-      await toCategory(c);
-      await c.next();
-      expect(c.step, FlowStep.duplicates);
-      final nearby = requests.singleWhere(
-        (r) => r.url.path.endsWith('/nearby'),
-      );
-      expect(nearby.url.queryParameters, {
-        'lat': '14.61',
-        'lon': '-90.52',
-        'category': 'pothole',
-        'radius_m': '150',
-      });
-    });
+  test('category goes straight to the photo without a nearby lookup', () async {
+    final requests = <http.BaseRequest>[];
+    final c = build(requests: requests);
+    await toCategory(c);
+    await c.next();
+    expect(c.step, FlowStep.photo);
+    expect(requests.where((r) => r.url.path.endsWith('/nearby')), isEmpty);
+    c.back();
+    expect(c.step, FlowStep.category);
+  });
 
-    test('remains visible when the lookup fails', () async {
-      final c = build(failNearby: true);
-      await toCategory(c);
-      await c.next();
-      expect(c.step, FlowStep.duplicates);
-      expect(c.duplicates, isEmpty);
-    });
-
-    test('remains visible without a request when offline', () async {
-      final requests = <http.BaseRequest>[];
-      final c = build(requests: requests, connectivity: _Connectivity(false));
-      await toCategory(c);
-      await c.next();
-      expect(c.step, FlowStep.duplicates);
-      expect(requests.where((r) => r.url.path.endsWith('/nearby')), isEmpty);
-    });
-
-    test(
-      'lists nearby reports; "different problem" continues to the live photo',
-      () async {
-        final c = build(
-          nearby: [reportJson(id: 'aaaa1111-1111-4111-8111-111111111111')],
-        );
-        await toCategory(c);
-        await c.next();
-        expect(c.step, FlowStep.duplicates);
-        expect(c.duplicates, hasLength(1));
-        await c.next();
-        expect(c.step, FlowStep.photo);
-        c.back();
-        expect(c.step, FlowStep.duplicates);
-      },
+  test('following a report ends the wizard without sending', () async {
+    final store = MemoryStore();
+    final requests = <http.BaseRequest>[];
+    final c = build(store: store, requests: requests);
+    await toCategory(c);
+    await c.follow(
+      Report.fromJson(reportJson(id: 'aaaa1111-1111-4111-8111-111111111111')),
     );
-
-    test('following a nearby report ends the wizard without sending', () async {
-      final store = MemoryStore();
-      final requests = <http.BaseRequest>[];
-      final c = build(
-        store: store,
-        requests: requests,
-        nearby: [reportJson(id: 'aaaa1111-1111-4111-8111-111111111111')],
-      );
-      await toCategory(c);
-      await c.next();
-      await c.follow(c.duplicates.single);
-      expect(c.submitState, SubmitState.followed);
-      // A follow remains separate from the ids of authored reports.
-      expect(store.saved, isEmpty);
-      expect(requests.where((r) => r.method == 'POST'), isEmpty);
-    });
-
-    test(
-      'back from the photo returns to empty duplicate suggestions',
-      () async {
-        final c = build();
-        await toCategory(c);
-        await c.next();
-        await c.next();
-        expect(c.step, FlowStep.photo);
-        c.back();
-        expect(c.step, FlowStep.duplicates);
-      },
-    );
+    expect(c.submitState, SubmitState.followed);
+    // A follow remains separate from the ids of authored reports.
+    expect(store.saved, isEmpty);
+    expect(requests.where((r) => r.method == 'POST'), isEmpty);
   });
 
   test('submit stores the id on the device and exposes the result', () async {
@@ -299,6 +282,47 @@ void main() {
   });
 
   group('drafts', () {
+    test(
+      'restoration is atomic, skips lifecycle saves, and can retry errors',
+      () async {
+        final drafts = _RestorationStore();
+        final record = DraftRecord(
+          id: 'restored-id',
+          step: 'note',
+          position: const LatLng(5, 6),
+          createdAt: DateTime.utc(2026),
+          locationConfirmed: true,
+          categoryId: 'pothole',
+          note: 'persisted note',
+          photoPath: '/photo.jpg',
+        );
+        final c = build(drafts: drafts);
+        final restore = c.restore(record);
+        expect(c.restoring, isTrue);
+        expect(c.note, '');
+        await c.saveDraft();
+        expect(drafts.saves, 0);
+        drafts.read.complete(null);
+        await restore;
+        expect(c.note, 'persisted note');
+        expect(c.step, FlowStep.photo);
+        expect(drafts.saves, 1);
+
+        final retryStore = _RestorationStore()..fail = true;
+        final retry = build(drafts: retryStore);
+        await retry.restore(record);
+        expect(retry.restoreFailed, isTrue);
+        await retry.saveDraft();
+        expect(retryStore.saves, 0);
+        retryStore.fail = false;
+        final retryRestore = retry.restore(record);
+        retryStore.read.complete(null);
+        await retryRestore;
+        expect(retry.restoreFailed, isFalse);
+        expect(retry.note, 'persisted note');
+      },
+    );
+
     test('every step change and edit autosaves the draft', () async {
       final drafts = MemoryDraftStore();
       final c = build(drafts: drafts);
@@ -315,6 +339,24 @@ void main() {
       await c.saveDraft();
       expect(drafts.records.values.single.note, 'hola');
     });
+
+    test(
+      'a draft saved on the removed duplicates step resumes at the photo',
+      () async {
+        final drafts = MemoryDraftStore();
+        final first = build(drafts: drafts);
+        await toCategory(first);
+        await first.saveDraft();
+        final record = drafts.records.values.single.copyWith(
+          step: 'duplicates',
+        );
+
+        final resumed = build(drafts: drafts);
+        await resumed.restore(record);
+        expect(resumed.step, FlowStep.photo);
+        expect(resumed.categoryId, 'pothole');
+      },
+    );
 
     test('resume restores fields and photo at the saved step', () async {
       final drafts = MemoryDraftStore();
@@ -397,6 +439,97 @@ void main() {
       );
       expect(DraftRecord.fromJson(record.toJson()).id, 'k');
     });
+  });
+
+  test('manual location wins while GPS remains pending', () async {
+    final location = _PendingLocation();
+    final c = build(location: location);
+    final pending = c.useMyLocation();
+    expect(c.locating, isTrue);
+    await c.useMyLocation();
+    c.setPosition(const LatLng(1, 2), label: 'Lugar manual');
+    c.locationIssue = LocationIssue.serviceOff;
+    location.result.complete(const LocationFix(position: LatLng(14, -90)));
+    await pending;
+    expect(c.locating, isFalse);
+    expect(c.position, const LatLng(1, 2));
+    expect(c.placeLabel, 'Lugar manual');
+    expect(c.locationIssue, LocationIssue.serviceOff);
+  });
+
+  test(
+    'camera is single flight and late capture after dispose is discarded',
+    () async {
+      final photos = _PendingPhotos();
+      final drafts = MemoryDraftStore();
+      final c = ReportFlowController(
+        repository: fakeRepository(),
+        location: FakeLocation(null),
+        photos: photos,
+        drafts: drafts,
+      );
+      final first = c.takePhoto();
+      await c.takePhoto();
+      expect(photos.calls, 1);
+      expect(c.takingPhoto, isTrue);
+      c.dispose();
+      photos.result.complete(await FakePhotos().takePhoto());
+      await first;
+      expect(c.photo, isNull);
+      expect(drafts.records, isEmpty);
+      expect(drafts.photos, isEmpty);
+    },
+  );
+
+  test(
+    'follow persistence failure stays recoverable and can be retried',
+    () async {
+      final drafts = _DeleteFailStore();
+      final c = build(drafts: drafts);
+      final report = Report.fromJson(reportJson());
+      await c.follow(report);
+      expect(c.followError, isTrue);
+      expect(c.following, isFalse);
+      expect(c.submitState, SubmitState.editing);
+      drafts.failDelete = false;
+      await c.follow(report);
+      expect(c.followError, isFalse);
+      expect(c.submitState, SubmitState.followed);
+      expect(c.result?.id, report.id);
+    },
+  );
+
+  test('stale integrity read cannot reset a submitted outcome', () async {
+    final drafts = _StaleIntegrityStore();
+    final c = build(drafts: drafts);
+    await c.takePhoto();
+    final photo = c.photo;
+    final integrity = c.checkPhotoIntegrity();
+    await drafts.readStarted.future;
+    c
+      ..submitState = SubmitState.done
+      ..result = Report.fromJson(reportJson());
+    drafts.read.complete(null);
+    await integrity;
+    expect(c.submitState, SubmitState.done);
+    expect(identical(c.photo, photo), isTrue);
+  });
+
+  test('stale integrity read cannot clear a newer captured photo', () async {
+    final drafts = _StaleIntegrityStore();
+    final c = build(drafts: drafts);
+    await c.takePhoto();
+    final firstPhoto = c.photo;
+    final integrity = c.checkPhotoIntegrity();
+    await drafts.readStarted.future;
+    c.retakePhoto();
+    await c.takePhoto();
+    final currentPhoto = c.photo;
+    expect(identical(currentPhoto, firstPhoto), isFalse);
+    drafts.read.complete(null);
+    await integrity;
+    expect(identical(c.photo, currentPhoto), isTrue);
+    expect(c.missingPhoto, isFalse);
   });
 
   group('verifier feedback', () {

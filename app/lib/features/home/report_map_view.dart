@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -8,123 +7,72 @@ import 'package:provider/provider.dart';
 import '../../core/config.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
-import '../../data/clusters_api.dart';
 import '../../data/report.dart';
 import '../../data/report_repository.dart';
+import '../../services/haptics.dart';
 import '../../services/location_service.dart';
+import '../../core/citizen_states.dart';
+import '../../widgets/aldia_banner.dart';
 import '../../widgets/map_layers_button.dart';
+import '../../widgets/status_chips.dart';
+import 'explore_query.dart';
 import 'report_map_widgets.dart';
 
-/// Clusters for the visible viewport; plain reports when clusters are not
-/// available or a filter is active (the clusters endpoint has no filters).
+/// The Explorar map. [query] decides what it shows; the map reports the
+/// visible area to it and draws clusters or pins from its state.
 class MapView extends StatefulWidget {
   const MapView({
     super.key,
-    required this.state,
-    required this.category,
+    required this.query,
     required this.onOpen,
+    this.overlayTop = 0,
   });
 
-  final String? state;
-  final String? category;
+  final ExploreQuery query;
   final void Function(Report) onOpen;
 
+  /// Height covered by the floating Explorar controls; overlays start below.
+  final double overlayTop;
+
   @override
-  State<MapView> createState() => MapViewState();
+  State<MapView> createState() => _MapViewState();
 }
 
-class MapViewState extends State<MapView> {
+class _MapViewState extends State<MapView> {
   final _controller = MapController();
-  Timer? _debounce;
-  var _token = 0;
   var _ready = false;
-  List<ReportCluster> _clusters = const [];
-  List<Report> _pins = const [];
-  bool _clustersFailed = false;
   bool _showReports = true;
 
   @override
-  void didUpdateWidget(MapView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.state != widget.state ||
-        oldWidget.category != widget.category) {
-      unawaited(_load());
-    }
-  }
-
-  @override
   void dispose() {
-    _debounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  Future<void> locate() async {
+  Future<void> _locate() async {
     final point = await context.read<LocationService>().currentPosition();
     if (!mounted) return;
     if (point != null) {
       _controller.move(point, 16);
     } else {
+      unawaited(HapticsHelper.error());
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text(S.locationUnavailable)));
     }
   }
 
-  void _scheduleLoad() {
-    if (!_ready) return;
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 400), _load);
-  }
-
-  Future<void> _load() async {
+  void _reportArea() {
     final camera = _controller.camera;
     final bounds = camera.visibleBounds;
-    final token = ++_token;
-    final api = context.read<ClustersApi?>();
-    final repository = context.read<ReportRepository>();
-    final filtered = widget.state != null || widget.category != null;
-    if (api != null && !filtered) {
-      try {
-        final clusters = await api.clusters(
-          southWest: bounds.southWest,
-          northEast: bounds.northEast,
-          zoom: camera.zoom,
-        );
-        if (!mounted || token != _token) return;
-        setState(() {
-          _clusters = clusters;
-          _pins = const [];
-          _clustersFailed = false;
-        });
-        return;
-      } catch (_) {
-        // Fall through to the plain list below.
-      }
-    }
-    try {
-      final reports = await repository.nearby(
-        southWest: bounds.southWest,
-        northEast: bounds.northEast,
-        state: widget.state,
-        category: widget.category,
-      );
-      if (!mounted || token != _token) return;
-      setState(() {
-        _clusters = const [];
-        _pins = reports;
-        _clustersFailed = api != null && !filtered;
-      });
-    } catch (_) {
-      if (!mounted || token != _token) return;
-      setState(() {
-        _clusters = const [];
-        _pins = const [];
-        _clustersFailed = false;
-      });
-    }
+    widget.query.setArea((
+      southWest: bounds.southWest,
+      northEast: bounds.northEast,
+      zoom: camera.zoom,
+    ));
   }
 
   Future<void> _showSummary(Report report) {
+    FocusManager.instance.primaryFocus?.unfocus();
     return showModalBottomSheet<void>(
       context: context,
       sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
@@ -150,18 +98,38 @@ class MapViewState extends State<MapView> {
         if (mounted) await _showSummary(report);
       } catch (_) {
         if (mounted) {
+          unawaited(HapticsHelper.error());
           ScaffoldMessenger.of(context)
               .showSnackBar(const SnackBar(content: Text(S.loadError)));
         }
       }
       return;
     }
-    final zoom = math.min(_controller.camera.zoom + 2, 18).toDouble();
-    _controller.move(cluster.position, zoom);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
+      builder: (_) => ClusterReportsSheet(
+        query: widget.query,
+        cluster: cluster,
+        onOpen: widget.onOpen,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.query,
+      builder: (context, _) => _build(context, widget.query.state),
+    );
+  }
+
+  Widget _build(BuildContext context, ExploreState state) {
     return Stack(
       children: [
         Semantics(
@@ -173,9 +141,11 @@ class MapViewState extends State<MapView> {
               initialZoom: AppConfig.defaultZoom,
               onMapReady: () {
                 _ready = true;
-                unawaited(_load());
+                _reportArea();
               },
-              onPositionChanged: (_, _) => _scheduleLoad(),
+              onPositionChanged: (_, _) {
+                if (_ready) _reportArea();
+              },
             ),
             children: [
               TileLayer(
@@ -186,7 +156,7 @@ class MapViewState extends State<MapView> {
               if (_showReports)
                 MarkerLayer(
                   markers: [
-                    for (final report in _pins)
+                    for (final report in state.pins)
                       Marker(
                         point: report.position,
                         width: 104,
@@ -196,7 +166,7 @@ class MapViewState extends State<MapView> {
                           onTap: () => _showSummary(report),
                         ),
                       ),
-                    for (final cluster in _clusters)
+                    for (final cluster in state.clusters)
                       Marker(
                         point: cluster.position,
                         width: 56,
@@ -212,66 +182,184 @@ class MapViewState extends State<MapView> {
           ),
         ),
         Positioned(
-          right: 8,
-          bottom: 16,
-          child: Card(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                MapLayersButton(
+          left: AldiaSpace.l,
+          right: AldiaSpace.l,
+          top: widget.overlayTop,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (state.loading && _ready)
+                const _Floating(child: AldiaBanner(S.mapLoading))
+              else if (state.failed && !state.showsClusters)
+                _Floating(
+                  child: Semantics(
+                    button: true,
+                    onTap: widget.query.retry,
+                    child: GestureDetector(
+                      onTap: widget.query.retry,
+                      child: const AldiaBanner(
+                        S.mapError,
+                        kind: BannerKind.error,
+                      ),
+                    ),
+                  ),
+                )
+              else if (_ready && state.pins.isEmpty && state.clusters.isEmpty)
+                const _Floating(
+                  child: AldiaBanner(S.mapEmpty, kind: BannerKind.warning),
+                ),
+              if (state.clustersUnavailable)
+                const _Floating(child: AldiaBanner(S.mapFallback)),
+              if (!state.showsClusters &&
+                  state.hasMore &&
+                  !state.loading &&
+                  !state.failed)
+                _Floating(child: AldiaBanner(S.mapCapped(state.loaded))),
+            ],
+          ),
+        ),
+        const Positioned(
+          left: AldiaSpace.l,
+          bottom: AldiaSpace.l,
+          child: _Legend(),
+        ),
+        Positioned(
+          right: AldiaSpace.l,
+          bottom: AldiaSpace.xxl,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _Floating(
+                radius: AldiaRadius.tile,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: S.zoomIn,
+                      onPressed: () => _controller.move(
+                        _controller.camera.center,
+                        (_controller.camera.zoom + 1).clamp(3, 19),
+                      ),
+                      icon: const Icon(Icons.add),
+                    ),
+                    const SizedBox(width: 32, child: Divider(height: 1)),
+                    IconButton(
+                      tooltip: S.zoomOut,
+                      onPressed: () => _controller.move(
+                        _controller.camera.center,
+                        (_controller.camera.zoom - 1).clamp(3, 19),
+                      ),
+                      icon: const Icon(Icons.remove),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AldiaSpace.m),
+              _Floating(
+                radius: 26,
+                child: IconButton(
+                  tooltip: S.useMyLocation,
+                  onPressed: _locate,
+                  icon: const Icon(Icons.my_location),
+                ),
+              ),
+              const SizedBox(height: AldiaSpace.m),
+              _Floating(
+                radius: 26,
+                child: MapLayersButton(
                   overlay: 'Reportes de la comunidad',
                   visible: _showReports,
                   onChanged: (value) => setState(() => _showReports = value),
                 ),
-                IconButton(
-                  tooltip: 'Acercar mapa',
-                  onPressed: () => _controller.move(
-                    _controller.camera.center,
-                    (_controller.camera.zoom + 1).clamp(3, 19),
-                  ),
-                  icon: const Icon(Icons.add),
-                ),
-                IconButton(
-                  tooltip: 'Alejar mapa',
-                  onPressed: () => _controller.move(
-                    _controller.camera.center,
-                    (_controller.camera.zoom - 1).clamp(3, 19),
-                  ),
-                  icon: const Icon(Icons.remove),
-                ),
-                IconButton(
-                  tooltip: S.useMyLocation,
-                  onPressed: locate,
-                  icon: const Icon(Icons.my_location),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        const Positioned(
-          left: 4,
-          bottom: 4,
-          child: ColoredBox(
-            color: Colors.white,
-            child: Text(
-              '© OpenStreetMap contributors',
-              style: TextStyle(color: AldiaColors.text, fontSize: 11),
+        Positioned(
+          right: AldiaSpace.s,
+          bottom: AldiaSpace.xs,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(8),
             ),
-          ),
-        ),
-        if (_clustersFailed)
-          const Positioned(
-            left: 8,
-            right: 8,
-            top: 8,
-            child: Card(
-              child: Padding(
-                padding: EdgeInsets.all(8),
-                child: Text(S.mapFallback),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              child: Text(
+                '© OpenStreetMap contributors',
+                style: TextStyle(color: AldiaColors.text, fontSize: 11),
               ),
             ),
           ),
+        ),
       ],
+    );
+  }
+}
+
+/// Surface with a soft shadow for controls floating over the map.
+class _Floating extends StatelessWidget {
+  const _Floating({required this.child, this.radius = AldiaRadius.input});
+  final Widget child;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AldiaSpace.s),
+    child: Material(
+      color: Theme.of(context).colorScheme.surface,
+      elevation: 3,
+      shadowColor: Colors.black45,
+      borderRadius: BorderRadius.circular(radius),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+  );
+}
+
+/// Map key: one dot and word per public state group.
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return _Floating(
+      radius: AldiaRadius.tile,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AldiaSpace.m,
+          AldiaSpace.s,
+          AldiaSpace.l,
+          AldiaSpace.s,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(S.legendTitle, style: theme.textTheme.labelLarge),
+            ),
+            for (final group in const ['open', 'in_work', 'resolved', 'closed'])
+              Padding(
+                padding: const EdgeInsets.only(top: AldiaSpace.xs),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    StatusDot(state: stateGroups[group]!.$2),
+                    const SizedBox(width: AldiaSpace.s),
+                    Text(
+                      stateGroups[group]!.$1,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

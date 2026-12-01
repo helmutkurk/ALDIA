@@ -46,30 +46,36 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final landing = find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       find.text('Explorar mi ciudad'),
       180,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).first,
-            matching: find.byType(Scrollable),
-          )
-          .first,
+      scrollable: landing,
     );
+    // "Visible" includes the area behind the bottom bar; scroll the action
+    // clear of it, as a person would, before tapping.
+    await tester.drag(landing, const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Explorar mi ciudad'));
     await tester.pumpAndSettle();
     expect(find.text('Corresponde a otra entidad'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('LISTA'));
-    await tester.tap(find.text('LISTA'));
+    await tester.ensureVisible(find.text('Lista'));
+    await tester.tap(find.text('Lista'));
     await tester.pumpAndSettle();
     expect(find.byType(ReportTile), findsWidgets);
 
     await tester.ensureVisible(find.byTooltip(S.filtersLabel));
     await tester.tap(find.byTooltip(S.filtersLabel));
     await tester.pumpAndSettle();
-    expect(find.text(S.apply), findsOneWidget);
-    await tester.tapAt(const Offset(5, 5));
+    expect(find.text(S.applyFilters), findsOneWidget);
+    await tester.ensureVisible(find.text(S.applyFilters));
+    await tester.tap(find.text(S.applyFilters));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Avisos'));
     await tester.pumpAndSettle();
@@ -81,7 +87,7 @@ void main() {
     expect(find.text('Actualizar avisos'), findsOneWidget);
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
-    expect(find.text('Tu perfil en Aldia'), findsOneWidget);
+    expect(find.text('Tu perfil en AlDía'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -128,8 +134,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(S.waitingNetwork), findsOneWidget);
-    await tester.scrollUntilVisible(find.text(S.sentReports), 200);
-    expect(find.text(S.sentReports), findsOneWidget);
+    final sent = find.text(S.sentReports.toUpperCase());
+    await tester.scrollUntilVisible(sent, 200);
+    expect(sent, findsOneWidget);
   });
 
   testWidgets('my reports empty state at 200 % text', (tester) async {

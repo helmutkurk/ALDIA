@@ -6,20 +6,25 @@ import 'api_client.dart';
 import 'my_reports_store.dart';
 import 'report.dart';
 import 'local_citizen_store.dart';
-import '../core/config.dart';
 import '../services/identity_services.dart';
+import '../services/test_account.dart';
 
 class ReportRepository {
   ReportRepository({
     required this._api,
     required this._store,
     LocalCitizenStore? local,
-    this.requireCitizenLogin = AppConfig.requireCitizenLogin,
+    this.requireCitizenLogin = false,
+    this.testAccount,
   }) : local = local ?? LocalCitizenStore();
 
   final LocalCitizenStore local;
   final bool requireCitizenLogin;
+  final TestAccountSession? testAccount;
   AuthService get auth => _api.auth;
+
+  /// A verified phone session or the MVP test account.
+  bool get hasAccount => auth.isSignedIn || (testAccount?.active ?? false);
   Future<int?> resolvedCount() => _api.resolvedCount();
 
   Future<void> clearLocalData() async {
@@ -42,24 +47,25 @@ class ReportRepository {
 
   String photoUrl(Report report) => _api.photoUrl(report.photoUrl);
 
-  Future<List<Report>> nearby({
+  /// One page of public reports, newest first. [offset] pages through
+  /// [ReportPage.total] in steps of the API limit (100).
+  Future<ReportPage> nearby({
     LatLng? southWest,
     LatLng? northEast,
+    int offset = 0,
     String? state,
+    String? stateGroup,
     String? category,
   }) => _api.listReports(
     southWest: southWest,
     northEast: northEast,
+    offset: offset,
     state: state,
+    stateGroup: stateGroup,
     category: category,
   );
   Future<List<Report>> duplicates(LatLng position, String category) =>
       _api.nearbyReports(position: position, category: category);
-  Future<List<ReportCluster>> clusters(
-    LatLng southWest,
-    LatLng northEast,
-    double zoom,
-  ) => _api.clusters(southWest: southWest, northEast: northEast, zoom: zoom);
   Future<Report> get(String id) async {
     final report = await _api.getReport(id);
     if ((await _store.ids()).contains(id) || local.follows(id)) {
@@ -114,7 +120,7 @@ class ReportRepository {
     String? note,
     String? idempotencyKey,
   }) async {
-    if (requireCitizenLogin && !auth.isSignedIn) {
+    if (requireCitizenLogin && !hasAccount) {
       throw const ApiException(
         'Verifica tu número antes de enviar el reporte.',
         statusCode: 401,

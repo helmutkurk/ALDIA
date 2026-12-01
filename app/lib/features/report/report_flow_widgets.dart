@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/text_x.dart';
 import '../../core/theme.dart';
+import '../../widgets/aldia_banner.dart';
+import '../../widgets/place_text.dart';
 import 'report_flow_controller.dart';
 
 class SummaryRow extends StatelessWidget {
@@ -10,30 +13,29 @@ class SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    final place =
-        c.placeLabel ??
-        (c.locationConfirmed
-            ? '${c.position.latitude.toStringAsFixed(5)}, ${c.position.longitude.toStringAsFixed(5)}'
-            : 'Elige el lugar del problema');
+    final style = Theme.of(context).textTheme.bodyMedium;
+    final Widget place = c.placeLabel.isUsable || c.locationConfirmed
+        ? PlaceText(position: c.position, label: c.placeLabel, style: style)
+        : Text('Elige el lugar del problema', style: style);
     final category = c.categories
         .where((item) => item.id == c.categoryId)
         .firstOrNull;
     return Semantics(
       container: true,
       child: Container(
-        padding: const EdgeInsets.all(AldiaSpace.m),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer,
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
+            ExcludeSemantics(
               child: Icon(
-                c.photo == null
-                    ? Icons.add_a_photo_outlined
-                    : Icons.photo_camera,
+                Icons.location_on_outlined,
+                size: 24,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(width: 12),
@@ -41,14 +43,16 @@ class SummaryRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    c.step == FlowStep.location
-                        ? '¿Es este el lugar correcto?'
-                        : 'Tu reporte',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(place),
-                  if (category != null) Text(category.label),
+                  place,
+                  if (category != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      category.label,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -59,19 +63,14 @@ class SummaryRow extends StatelessWidget {
   }
 }
 
+/// Notice inside a wizard step; an [AldiaBanner] with vertical spacing.
 class FlowNotice extends StatelessWidget {
-  const FlowNotice(this.text, {super.key});
+  const FlowNotice(this.text, {super.key, this.kind = BannerKind.info});
   final String text;
+  final BannerKind kind;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(Icons.info_outline),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text)),
-      ],
-    ),
+    padding: const EdgeInsets.symmetric(vertical: AldiaSpace.s),
+    child: AldiaBanner(text, kind: kind),
   );
 }

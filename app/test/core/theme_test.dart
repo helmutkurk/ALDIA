@@ -28,25 +28,27 @@ void main() {
     expect(_contrast(Colors.white, Colors.white), 1);
   });
 
-  test('light palette matches the shared calm design tokens', () {
+  test('light palette matches the approved Guatemala sky-blue tokens', () {
     final theme = buildTheme();
     final scheme = theme.colorScheme;
-    expect(AldiaColors.bar, const Color(0xFF3A3F44));
-    expect(AldiaColors.accent, const Color(0xFFE8731A));
-    expect(scheme.primary, const Color(0xFF0F7A99));
+    expect(AldiaColors.bar, const Color(0xFF235E8F));
+    expect(AldiaColors.brand, const Color(0xFF4997D0));
+    expect(AldiaColors.accent, const Color(0xFFFF7A59));
+    expect(scheme.primary, const Color(0xFF2A6FA8));
     expect(scheme.onPrimary, Colors.white);
     expect(scheme.surface, Colors.white);
-    expect(theme.scaffoldBackgroundColor, const Color(0xFFF3F4F6));
-    expect(scheme.outlineVariant, const Color(0xFFD9DEE3));
+    expect(scheme.surfaceContainerLow, const Color(0xFFEAF4FB));
+    expect(theme.scaffoldBackgroundColor, Colors.white);
+    expect(scheme.outlineVariant, const Color(0xFFC5D9E8));
     expect(scheme.onSurface, const Color(0xFF1F2933));
     expect(scheme.onSurfaceVariant, const Color(0xFF52606D));
     expect(theme.tabBarTheme.indicatorColor, AldiaColors.accent);
     for (final (state, color) in [
-      ('nuevo', const Color(0xFFE8731A)),
-      ('en_revision', const Color(0xFFE8731A)),
-      ('programado', const Color(0xFF3F9A47)),
-      ('en_proceso', const Color(0xFF3F9A47)),
-      ('resuelto', const Color(0xFF2D8CD0)),
+      ('nuevo', const Color(0xFFB26A00)),
+      ('en_revision', const Color(0xFFB26A00)),
+      ('programado', const Color(0xFF7E57C2)),
+      ('en_proceso', const Color(0xFF7E57C2)),
+      ('resuelto', const Color(0xFF17735A)),
       ('no_procede', const Color(0xFF6B7280)),
       ('rechazado_verificador', const Color(0xFFB91C1C)),
     ]) {
@@ -56,7 +58,78 @@ void main() {
     expect(AldiaColors.statusIsHollow('nuevo'), isFalse);
   });
 
+  test('buttons and chips are pills; cards use the large radius', () {
+    final theme = buildTheme();
+    expect(
+      theme.filledButtonTheme.style!.shape!.resolve({}),
+      isA<StadiumBorder>(),
+    );
+    expect(
+      theme.outlinedButtonTheme.style!.shape!.resolve({}),
+      isA<StadiumBorder>(),
+    );
+    expect(theme.chipTheme.shape, isA<StadiumBorder>());
+    final card = theme.cardTheme.shape! as RoundedRectangleBorder;
+    expect(card.borderRadius, BorderRadius.circular(AldiaRadius.card));
+  });
+
   for (final theme in [buildTheme(), buildDarkTheme()]) {
+    test('${theme.brightness.name} selection uses primary theme colors', () {
+      final selection = theme.textSelectionTheme;
+      expect(selection.cursorColor, theme.colorScheme.primary);
+      expect(selection.selectionHandleColor, theme.colorScheme.primary);
+      expect(
+        selection.selectionColor,
+        theme.colorScheme.primary.withValues(alpha: 0.25),
+      );
+    });
+
+    test('${theme.brightness.name} focused button boundaries are visible', () {
+      final scheme = theme.colorScheme;
+      final filledSide = theme.filledButtonTheme.style!.side!.resolve({
+        WidgetState.focused,
+      })!;
+      final outlinedSide = theme.outlinedButtonTheme.style!.side!.resolve({
+        WidgetState.focused,
+      })!;
+      final textSide = theme.textButtonTheme.style!.side!.resolve({
+        WidgetState.focused,
+      })!;
+      final iconSide = theme.iconButtonTheme.style!.side!.resolve({
+        WidgetState.focused,
+      })!;
+      expect(
+        _contrast(filledSide.color, scheme.primary),
+        greaterThanOrEqualTo(3),
+      );
+      for (final side in [outlinedSide, textSide, iconSide]) {
+        expect(_contrast(side.color, scheme.surface), greaterThanOrEqualTo(3));
+      }
+    });
+
+    test(
+      '${theme.brightness.name} disabled filled colors use Material defaults',
+      () {
+        final style = theme.filledButtonTheme.style!;
+        expect(style.backgroundColor!.resolve({WidgetState.disabled}), isNull);
+        expect(style.foregroundColor!.resolve({WidgetState.disabled}), isNull);
+        expect(
+          theme.outlinedButtonTheme.style!.side!.resolve({
+            WidgetState.disabled,
+          }),
+          isNull,
+        );
+        expect(
+          theme.textButtonTheme.style!.side!.resolve({WidgetState.disabled}),
+          isNull,
+        );
+        expect(
+          theme.iconButtonTheme.style!.side!.resolve({WidgetState.disabled}),
+          isNull,
+        );
+      },
+    );
+
     test('${theme.brightness.name} text token pairs meet 4.5:1', () {
       final s = theme.colorScheme;
       final pairs = <String, (Color, Color)>{
@@ -80,8 +153,21 @@ void main() {
           AldiaColors.barOfBrightness(theme.brightness),
         ),
         'tab label on bar': (
-          const Color(0xFFD9DEE3),
+          AldiaColors.onBarMuted,
           AldiaColors.barOfBrightness(theme.brightness),
+        ),
+        'text on coral': (AldiaColors.onAccent, AldiaColors.accent),
+        'warning banner text': (
+          s.onSurface,
+          theme.brightness == Brightness.dark
+              ? AldiaColors.darkWarningContainer
+              : AldiaColors.warningContainer,
+        ),
+        'error banner text': (s.onSurface, s.errorContainer),
+        'text on dark coral': (AldiaColors.onAccent, AldiaColors.darkAccent),
+        'fab': (
+          theme.floatingActionButtonTheme.foregroundColor!,
+          theme.floatingActionButtonTheme.backgroundColor!,
         ),
         'pin letter': (AldiaColors.text, Colors.white),
         for (final background in [
@@ -119,6 +205,30 @@ void main() {
   }
 
   for (final theme in [buildTheme(), buildDarkTheme()]) {
+    test(
+      '${theme.brightness.name} banner icons are visible (3:1 non-text)',
+      () {
+        final s = theme.colorScheme;
+        final dark = theme.brightness == Brightness.dark;
+        final pairs = {
+          'info': (s.onPrimaryContainer, s.primaryContainer),
+          'warning': (
+            dark ? AldiaColors.darkOpen : AldiaColors.open,
+            dark
+                ? AldiaColors.darkWarningContainer
+                : AldiaColors.warningContainer,
+          ),
+          'error': (s.error, s.errorContainer),
+        };
+        for (final MapEntry(:key, value: (icon, background)) in pairs.entries) {
+          final ratio = _contrast(icon, background);
+          expect(ratio, greaterThanOrEqualTo(3), reason: '$key $ratio');
+        }
+      },
+    );
+  }
+
+  for (final theme in [buildTheme(), buildDarkTheme()]) {
     test('${theme.brightness.name} status dots are visible (3:1 non-text)', () {
       for (final state in [
         ...citizenStates.keys,
@@ -129,8 +239,13 @@ void main() {
         'unknown',
       ]) {
         final dot = AldiaColors.status(state, theme.brightness);
-        final ratio = _contrast(dot, theme.colorScheme.surface);
-        expect(ratio, greaterThanOrEqualTo(3), reason: '$state $ratio');
+        for (final background in [
+          theme.colorScheme.surface,
+          theme.colorScheme.surfaceContainerLow,
+        ]) {
+          final ratio = _contrast(dot, background);
+          expect(ratio, greaterThanOrEqualTo(3), reason: '$state $ratio');
+        }
       }
     });
   }

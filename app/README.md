@@ -11,24 +11,38 @@ No reference assets, copy or code are included.
 - Inicio shows the resolved count from `GET /api/stats` (`resueltos`, with a v0.1 fallback). A failed request shows an
   unavailable marker and leaves both actions usable. The counter follows the server's default reporting period;
   it does not claim to be an all-time total.
-- **Explorar mi ciudad** opens **MAPA / LISTA** tabs with an accent underline. Map clusters fall back to individual
-  reports; filters use citizen state and category. Map controls offer zoom, location and report-overlay visibility.
-- Wizard: **Ubicación → Categoría → Duplicados → Foto → Detalles → Revisar y enviar**. Every step has a summary of
-  the chosen place/category. Location supports explicit address search, GPS, map pin and accessible coordinate inputs;
+- **Explorar mi ciudad** opens a full-screen map with floating controls: back, a **Mapa | Lista** switch and a
+  filter button with the number of active filters. The map adds zoom, my location, layers, a state legend and
+  loading/empty/error messages; pins show the category icon on the state color with the state word below. One
+  `ExploreQuery` (`features/home/explore_query.dart`, see `app/GLOSSARY.md`) decides what both modes show: Mapa and
+  Lista always show the same reports for the visible area. Without filters the map shows clusters (requested 3 zoom
+  levels out, so they sit about 128 px apart); tapping one lists every report in its grid cell, and a one-report
+  cluster is drawn as its state pin when its report is among the newest 100 of the area. Clusters fall back to
+  individual reports. **Filtros** opens a sheet with search plus category and state-group chips (`state_group`);
+  any filter or search switches the map to pins, and search is matched in the app on the loaded reports. Results
+  come 100 at a time: the map says when more exist, and Lista has **Ver más**.
+- Wizard: **Ubicación → Categoría → Foto → Detalles → Revisar y enviar** (the nearby-duplicates step was removed). Every step has a summary of
+  the chosen place/category. Location supports explicit address search, GPS and the map pin; the app never
+  shows or asks for coordinates;
   **CONFIRMAR UBICACIÓN** remains at the bottom. Categories and groups come from `GET /api/categories`, with offline
-  contract defaults. Nearby suggestions reuse `GET /api/reports/nearby`; empty/offline lookups allow continuing.
+  contract defaults. A report rejected by the verifier as a duplicate still shows the existing report.
   A live photo is mandatory. Retake and verifier feedback remain available.
-- Cards show a large photo (icon fallback), status dot **and word**, category, coordinates, note, date and reference.
-  The API has no address field, so public cards display coordinates without inventing street addresses.
-  Hearts are device-local follows; followed reports appear in Mis reportes and feed the local inbox. The nearby step also offers **Seguir este reporte** to finish without creating a
-  duplicate and save it in Mis reportes.
+- Cards show a large photo (with **Foto verificada** when verified), status dot **and word** beside follow and share,
+  category, street address, note and **Enviado hace…**. The API has no address field, so the app looks the address
+  up with `GeocoderService.reverse` (see below); until it answers, or when there is none, it says **Punto marcado en
+  el mapa**. Mis reportes groups queued reports and drafts under **Sin enviar (n)**.
+  Hearts are device-local follows; followed reports appear in Mis reportes and feed the local inbox.
 - Sharing uses Android/iOS system sheets (WhatsApp when installed), Linux's WhatsApp web handler, and a copied public
   link as fallback. Configure `PUBLIC_PORTAL_URL` before sharing outside the development laptop.
 - Avisos records state changes observed when refreshing the device's own/followed reports or opening their details. The first
   observation establishes a quiet baseline. Inbox/follows survive restarts; there is no push or background polling.
-- At submit, phone-code verification uses Guatemala's `+502` prefix and eight national digits. The code has six digits;
-  resending is disabled for 60 seconds. An optional display name stays private unless explicitly opted into publication.
-  **Continuar sin avisos** sends anonymously when login is optional.
+- Login comes first: after onboarding, the app shows **Entra a Aldia** until the citizen has an account, and the
+  report flow never asks for a phone. Phone-code verification uses Guatemala's `+502` prefix and eight national digits;
+  the code has six digits and resending is disabled for 60 seconds. An optional display name stays private unless
+  explicitly opted into publication. Logging out returns to the login screen.
+- **MVP test account:** while the login method (citizen ID or email) is undecided, **Entrar con cuenta de prueba**
+  enters without a server login. It is local to the device and reports are sent without credentials, so the API must
+  keep `REQUIRE_CITIZEN_LOGIN=false` (its default). Build with `--dart-define=ALLOW_TEST_ACCOUNT=false` to hide it.
 - Perfil shows only the verified number's masked last two digits and **Cerrar sesión**. **Borrar mis datos** confirms
   before deleting local drafts/photos, outbox, follows, notices, sent-report ids and the local login session. Already
   submitted public reports remain on the server; this does not delete the citizen account.
@@ -53,7 +67,7 @@ include `X-Device-ID` with the bearer, including outbox retries. Offline logout 
 explains that server revocation could not be confirmed; verify again online to rotate the server token.
 It defaults to memory in tests. Inbox storage failures do not trigger another upload of an accepted report.
 
-Aldia's shared palette remains in `lib/core/theme.dart` and `../documentation/design-tokens.md`. Screens preserve semantics, 48 dp targets, light/dark schemes,
+Aldia's shared palette remains in `lib/core/theme.dart` and `../documentation/design-tokens.md`. Screens preserve semantics, 48 dp targets, the light scheme (the app is light only, as in Figma; the dark scheme is kept unused),
 scrollable layouts at 200% text and reduced-motion routes, sheets and tabs. Tests inject offline map tiles, GPS, camera
 and geocoder; they never query Nominatim.
 
@@ -62,6 +76,9 @@ and geocoder; they never query Nominatim.
 The demo injects `GeocoderService` with a shared `NominatimGeocoder`. Searches require **Buscar** or Enter, debounce
 450 ms, serialize requests at most once per second, cache up to 50 queries, identify Aldia and restrict countries to
 `gt,co,mx`. Typing does not issue autocomplete requests. Results and maps display OpenStreetMap attribution.
+`reverse()` turns a report's point into a short address ("road number, area, city") through the same 1/s queue,
+cached per point (about 10 m) for the session, up to 200 points. A long Explorar list therefore fills addresses
+in about one card per second; an `address` field in the API would remove these requests.
 
 The [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/) prohibits autocomplete and caps
 traffic at one request/second **across the whole app**, not per user. This implementation is for a single-device demo;
@@ -99,9 +116,8 @@ The six-digit development code appears only in the API log under a loud DEV bann
 message is sent. Use synthetic numbers only. The default `null` provider refuses delivery. Read the code
 locally; never paste it, phone numbers or bearer credentials into shared logs or screenshots.
 
-API `REQUIRE_CITIZEN_LOGIN=true` must match app `--dart-define=REQUIRE_CITIZEN_LOGIN=true`.
-The default is false in both. Required mode blocks submission/queuing until verification; optional mode
-offers **Continuar sin avisos**. A valid session automatically authenticates later submissions. Signing
+The app requires an account by default (`REQUIRE_CITIZEN_LOGIN=true`); `--dart-define=REQUIRE_CITIZEN_LOGIN=false`
+restores anonymous use for demos. The API default stays false, which the MVP test account needs. A valid session automatically authenticates later submissions. Signing
 out preserves local report references; account reports become available again after verification.
 
 Provisional outbox behavior: queued reports use the session active when actually sent. Switching accounts while
