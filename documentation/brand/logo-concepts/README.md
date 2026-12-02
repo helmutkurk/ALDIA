@@ -2,7 +2,7 @@
 
 Status: concepts for team choice at the weekly of 2026-12-03; none adopted
 
-Drawn and rendered by Codex, 2026-12-02. These concepts start from the product name and terminology in [GLOSSARY.md](../../../GLOSSARY.md), the existing blue-square A favicon direction, and the shared [design tokens](../../design-tokens.md). All symbols and the shared **AlDía** wordmark were drawn as vectors without external assets. The wordmark consists of hand-written paths, including the acute accent on **í**; it requires no installed fonts.
+These concepts start from the product name and terminology in [GLOSSARY.md](../../../GLOSSARY.md), the existing blue-square A favicon direction, and the shared [design tokens](../../design-tokens.md). All symbols and the shared **AlDía** wordmark were drawn as vectors without external assets. The wordmark consists of hand-written paths, including the acute accent on **í**; it requires no installed fonts.
 
 ## Concepts
 
