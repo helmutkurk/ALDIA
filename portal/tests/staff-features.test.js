@@ -536,3 +536,41 @@ describe('triage quick move', () => {
     expect(notice.hidden).toBe(true);
   });
 });
+
+describe('triage "Más" panel', () => {
+  it('closes on a click outside and on Escape', async () => {
+    const staff = session('supervisor');
+    const root = mount();
+    const fetchImpl = vi.fn(async () =>
+      json({
+        items: [report({ state: 'nuevo' })],
+        total: 1,
+        limit: 25,
+        offset: 0,
+      }),
+    );
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    const more = root.querySelector('.queue-more');
+    more.open = true;
+    more
+      .querySelector('select')
+      .dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    expect(more.open).toBe(true);
+    document.body.dispatchEvent(
+      new window.Event('pointerdown', { bubbles: true }),
+    );
+    expect(more.open).toBe(false);
+    more.open = true;
+    more
+      .querySelector('select')
+      .dispatchEvent(
+        new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+    expect(more.open).toBe(false);
+  });
+});

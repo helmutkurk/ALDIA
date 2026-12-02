@@ -2694,3 +2694,25 @@ body.landing-open {
     text-align: left;
   }
 }
+
+/* Triage: the "Más" panel may extend past the card instead of being cut off. */
+.triage-card {
+  overflow: visible;
+}
+.queue-more[open] .queue-more-panel {
+  max-width: calc(100vw - 32px);
+}
+
+/* Padding audit (2026-12-03): text never closer than 12px to a box edge, 8px inside controls. */
+.map-legend {
+  padding: 8px 12px;
+}
+.stub-warning {
+  padding: 10px 12px;
+}
+@media (max-width: 700px) {
+  .site-nav a,
+  .site-nav button {
+    padding-inline: 12px;
+  }
+}

@@ -46,18 +46,23 @@ export function createPanel(
   // On phones the same disclosure sits inline in the filter sheet, so it stays open there.
   const closeMore = (event) => {
     if (!moreFilters.open) return;
-    if (getComputedStyle(moreBody).position !== 'absolute') return;
+    if (window.getComputedStyle(moreBody).position !== 'absolute') return;
     if (event.type === 'keydown') {
       if (event.key !== 'Escape') return;
       moreFilters.open = false;
       moreFilters.querySelector('summary').focus();
       return;
     }
-    if (!moreFilters.contains(/** @type {Node} */ (event.target)))
+    // Tab out of the popover closes it; a window refocus (no relatedTarget) does not.
+    const target =
+      event.type === 'focusout'
+        ? /** @type {FocusEvent} */ (event).relatedTarget
+        : event.target;
+    if (target && !moreFilters.contains(/** @type {Node} */ (target)))
       moreFilters.open = false;
   };
   document.addEventListener('pointerdown', closeMore);
-  document.addEventListener('focusin', closeMore);
+  moreFilters.addEventListener('focusout', closeMore);
   moreFilters.addEventListener('keydown', closeMore);
   function select(id, label, allLabel, options, target = moreBody) {
     const group = element('div', 'filter-field');
@@ -350,7 +355,6 @@ export function createPanel(
     destroy() {
       sheet.destroy();
       document.removeEventListener('pointerdown', closeMore);
-      document.removeEventListener('focusin', closeMore);
       photos.abort();
       filters.removeEventListener('change', onChange, true);
       retry.removeEventListener('click', onRetry);

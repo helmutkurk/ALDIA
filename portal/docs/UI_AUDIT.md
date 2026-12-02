@@ -95,3 +95,17 @@ Apple and Material, visible focus ring (`:focus-visible`, existing test), colour
 flights), keyboard: native `details`/`summary`, buttons and selects, Escape closes the popup.
 
 `npm run check`: lint, format, 204 tests and build pass.
+
+## 6. Follow-up (2026-12-03): triage, popovers, padding
+
+| #   | Screen / component                | Problem                                                                                                                                       | Fix                                                                                                                                      | Status |
+| --- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 26  | Triage, "Pasar a revisión"        | The move worked (API 200 with dev token, operator and supervisor sessions), but the row vanished without a word, so it looked broken or lost. | Button shows "Pasando…"; a status notice names the new state ("… pasó a «En revisión»") with "Abrir reporte" and a close button.         | ✅     |
+| 27  | Triage, "Más" panel               | The panel was cut off by the card (`overflow: hidden`).                                                                                       | Card overflow visible; panel capped at the viewport width; closes on a click outside or Escape.                                          | ✅     |
+| 28  | Map, "Más filtros" popover        | Stayed open after clicking elsewhere.                                                                                                         | Closes on a click outside, on Tab out of it, or Escape (focus back on "Más filtros"); inline section in the phone sheet stays as it was. | ✅     |
+| 29  | Filter fields (bar and popover)   | The select sat right against its label ("Resultado del verificador" / "Todos los estados").                                                   | 10px gap between label and control, 4px inner end padding; popover fields stretch the control and keep labels visible.                   | ✅     |
+| 30  | Padding audit, all screens/widths | Measured text-to-edge distance in every boxed element: map legend 9px, mobile menu links 7px, stub warning 11px.                              | Legend 8/12px, menu links 12px inline, stub warning 10/12px. Pills (8-9px) and top-border-only rows are fine and left as is.             | ✅     |
+
+The padding probe now runs in the audit script on every screen (rule: at least 12px from text to
+a box edge, 8px inside controls, 6px between a label and its control). After the fixes it reports
+nothing outside the accepted pills and rule-only rows at 1440, 1024 and 390.

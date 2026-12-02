@@ -74,6 +74,19 @@ export function createTriage(
   content.id = 'queue-content';
   content.setAttribute('role', 'tabpanel');
   const footnote = element('p', 'triage-foot', ui.triageFoot);
+  // "Más" panels behave like popovers: a click elsewhere or Escape closes them.
+  const closeMore = (event) => {
+    for (const more of root.querySelectorAll('.queue-more[open]')) {
+      if (event.type === 'keydown') {
+        if (event.key !== 'Escape' || !more.contains(event.target)) continue;
+        more.open = false;
+        more.querySelector('summary').focus();
+      } else if (!more.contains(/** @type {Node} */ (event.target)))
+        more.open = false;
+    }
+  };
+  document.addEventListener('pointerdown', closeMore);
+  root.addEventListener('keydown', closeMore);
   // Visible confirmation after a move: the row leaves this queue, so say where it went.
   const notice = element('div', 'triage-notice');
   notice.setAttribute('role', 'status');
@@ -308,6 +321,8 @@ export function createTriage(
   return {
     destroy() {
       generation++;
+      document.removeEventListener('pointerdown', closeMore);
+      root.removeEventListener('keydown', closeMore);
       controller?.abort();
       actions.forEach((action) => action.destroy());
       root.replaceChildren();
