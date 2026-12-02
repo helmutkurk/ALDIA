@@ -42,7 +42,7 @@
 }
 .queue-title {
   font-weight: 650;
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
 }
 .queue-photo {
   width: 8rem;

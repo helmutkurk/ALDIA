@@ -21,7 +21,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-raised);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   pointer-events: none;
 }
 .map-legend {
@@ -40,7 +40,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-raised);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   pointer-events: none;
 }
 .map-legend li {
@@ -130,7 +130,7 @@
   width: 44px;
   height: 44px;
   line-height: 44px;
-  font-size: 24px;
+  font-size: var(--text-2xl);
   color: var(--text-muted);
 }
 .leaflet-popup-content {
@@ -212,7 +212,7 @@
   color: var(--on-primary);
   background: var(--primary);
   font-weight: 800;
-  font-size: 1rem;
+  font-size: var(--text-lg);
 }
 
 /* ---------- popup and report details ---------- */
@@ -226,7 +226,7 @@
 .report-details h2 {
   padding-right: 1.5rem;
   margin-bottom: 0.5rem;
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
 }
 .report-details h3 {
   margin-top: 1rem;
@@ -273,7 +273,7 @@
 .detail-link {
   display: block;
   padding: 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 /* ---------- place search ---------- */
@@ -301,7 +301,7 @@
   display: none;
 }
 .search-status {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 .place-results {
   list-style: none;
