@@ -344,10 +344,8 @@ String _resultTitle(ReportFlowController c) => switch (c.submitState) {
   SubmitState.manualSaved => S.draft,
   SubmitState.followed => S.following,
   _ => switch (c.result?.status) {
-    'verified' =>
-      '${S.resultVerified}${c.result?.verification?.isStub == true ? ' (prueba)' : ''}',
-    'rejected' =>
-      '${S.resultRejected}${c.result?.verification?.isStub == true ? ' (prueba)' : ''}',
+    'verified' => S.resultVerified,
+    'rejected' => S.resultRejected,
     _ => S.resultPending,
   },
 };
