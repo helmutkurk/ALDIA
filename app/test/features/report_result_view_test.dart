@@ -7,6 +7,7 @@ import 'package:aldia_app/data/report_repository.dart';
 import 'package:aldia_app/features/report/report_flow_controller.dart';
 import 'package:aldia_app/features/report/report_result_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -16,6 +17,119 @@ import 'package:provider/provider.dart';
 import '../support/fakes.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final haptics = <String>[];
+  setUp(() {
+    haptics.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('haptic_feedback'), (
+          call,
+        ) async {
+          if (call.method == 'canVibrate') return true;
+          haptics.add(call.method);
+          return null;
+        });
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('haptic_feedback'), null);
+  });
+
+  for (final reducedMotion in [false, true]) {
+    for (final status in ['verified', 'pending']) {
+      testWidgets('$status send feedback with reduced motion: $reducedMotion', (
+        tester,
+      ) async {
+        final repository = fakeRepository();
+        addTearDown(repository.local.dispose);
+        final controller =
+            ReportFlowController(
+                repository: repository,
+                location: FakeLocation(null),
+                photos: FakePhotos(),
+              )
+              ..submitState = SubmitState.done
+              ..result = Report.fromJson(reportJson(status: status));
+        addTearDown(controller.dispose);
+        Widget result({required bool disableAnimations}) => MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: disableAnimations),
+            child: Scaffold(body: ResultView(controller: controller)),
+          ),
+        );
+        await tester.pumpWidget(result(disableAnimations: reducedMotion));
+        final pulse = find.descendant(
+          of: find.byType(ResultView),
+          matching: find.byType(ScaleTransition),
+        );
+        expect(haptics, ['success']);
+        if (reducedMotion) {
+          expect(pulse, findsNothing);
+        } else {
+          expect(
+            tester.widget<ScaleTransition>(pulse).scale.value,
+            lessThan(1),
+          );
+          await tester.pump(const Duration(milliseconds: 250));
+          expect(
+            tester.widget<ScaleTransition>(pulse).scale.value,
+            greaterThan(1),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.widget<ScaleTransition>(pulse).scale.value, 1);
+        }
+        await tester.pumpWidget(result(disableAnimations: true));
+        await tester.pumpAndSettle();
+        expect(pulse, findsNothing);
+        expect(haptics, [
+          'success',
+        ], reason: 'rebuilds must not repeat feedback');
+        expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+      });
+    }
+  }
+
+  for (final state in [
+    SubmitState.queued,
+    SubmitState.manualSaved,
+    SubmitState.followed,
+    SubmitState.done,
+  ]) {
+    testWidgets('$state without an accepted send does not celebrate', (
+      tester,
+    ) async {
+      final repository = fakeRepository();
+      addTearDown(repository.local.dispose);
+      final controller = ReportFlowController(
+        repository: repository,
+        location: FakeLocation(null),
+        photos: FakePhotos(),
+      )..submitState = state;
+      if (state == SubmitState.done) {
+        controller.result = Report.fromJson(reportJson(status: 'rejected'));
+      }
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ResultView(controller: controller),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(ResultView),
+          matching: find.byType(ScaleTransition),
+        ),
+        findsNothing,
+      );
+      expect(haptics, isEmpty);
+    });
+  }
+
   for (final linked in [false, true]) {
     testWidgets(
       'rejected duplicates use ${linked ? 'linked report' : 'nearby suggestions'} and can be followed',

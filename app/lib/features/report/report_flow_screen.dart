@@ -75,11 +75,7 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
     _lastHeading = key;
     switch (c.submitState) {
       case SubmitState.done:
-        unawaited(
-          c.result?.status == 'rejected'
-              ? HapticsHelper.error()
-              : HapticsHelper.success(),
-        );
+        if (c.result?.status == 'rejected') unawaited(HapticsHelper.error());
       case SubmitState.queued ||
           SubmitState.manualSaved ||
           SubmitState.followed:

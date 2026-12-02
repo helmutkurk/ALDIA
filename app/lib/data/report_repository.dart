@@ -27,6 +27,15 @@ class ReportRepository {
   bool get hasAccount => auth.isSignedIn || (testAccount?.active ?? false);
   Future<int?> resolvedCount() => _api.resolvedCount();
 
+  Future<int?> reportsTodayCount({
+    required LatLng southWest,
+    required LatLng northEast,
+  }) => _api.reportsTodayCount(
+    southWest: southWest,
+    northEast: northEast,
+    now: DateTime.now(),
+  );
+
   Future<void> clearLocalData() async {
     if (_store case final PrefsMyReportsStore prefs) await prefs.clear();
     await local.clear();

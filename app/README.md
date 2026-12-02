@@ -11,6 +11,13 @@ No reference assets, copy or code are included.
 - Inicio shows the resolved count from `GET /api/stats` (`resueltos`, with a v0.1 fallback). A failed request shows an
   unavailable marker and leaves both actions usable. The counter follows the server's default reporting period;
   it does not claim to be an all-time total.
+- Inicio's passive map preview uses the last known location without requesting a new fix or permission, falling back
+  to Guatemala City. Its pins and daily count share the preview's visible bounding box. The count uses
+  `GET /api/reports` with `created_from`/`created_to` for today's Guatemala date (UTC-6) and the response's full `total`;
+  unavailable totals stay hidden. The info button explains Reportar, Explorar and Mis reportes.
+- Successful delivery gets one 560 ms icon pulse and a success haptic. Reduced motion keeps the static icon and haptic;
+  queued, followed, saved and verifier-rejected results do not play the delivery animation. Points, discounts and a
+  daily hint are not implemented; there is no points system.
 - **Explorar mi ciudad** opens a full-screen map with floating controls: back, a **Mapa | Lista** switch and a
   filter button with the number of active filters. The map adds zoom, my location, layers, a state legend and
   loading/empty/error messages; pins show the category icon on the state color with the state word below. One
