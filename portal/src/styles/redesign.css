@@ -2622,3 +2622,75 @@ body.landing-open {
     background: transparent;
   }
 }
+
+/* Triage: confirmation after a move, so a row that leaves the queue is not a mystery. */
+.triage-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px 8px 10px 16px;
+  border: 1px solid var(--success);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--success-container);
+  color: var(--text);
+  font-size: var(--text-md);
+}
+.triage-notice[hidden] {
+  display: none;
+}
+.triage-notice > span {
+  flex: 1 1 auto;
+}
+.triage-notice-link {
+  flex: none;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+.triage-notice-close {
+  flex: none;
+  width: var(--control-h);
+  height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-xl);
+  cursor: pointer;
+}
+.triage-notice-close:hover {
+  background: rgb(0 0 0 / 5%);
+}
+@media (max-width: 700px) {
+  .triage-notice {
+    flex-wrap: wrap;
+  }
+  .triage-notice-close {
+    width: var(--control-touch);
+    height: var(--control-touch);
+  }
+}
+
+/* Padding audit: a filter's label and its control never touch, and the control keeps
+   room for its focus ring inside the field. */
+@media (min-width: 1001px) {
+  .filter-field {
+    gap: 10px;
+    padding-right: 4px;
+  }
+  .filter-field select {
+    padding-left: 6px;
+  }
+  .filters-more-body {
+    gap: 10px;
+  }
+  .filters-more-body .filter-field {
+    justify-content: space-between;
+  }
+  .filters-more-body .filter-field select {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+  }
+}

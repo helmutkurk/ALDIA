@@ -407,6 +407,12 @@ export const ui = Object.freeze({
     pending: 'Verificación pendiente',
   }),
   queueQuick: 'Pasar a revisión',
+  queueQuickBusy: 'Pasando…',
+  queueMoved: (title, state) =>
+    `${title} pasó a «${state}». Ya no está en esta cola.`,
+  queueSaved: 'Cambio guardado.',
+  openReport: 'Abrir reporte',
+  closeNotice: 'Cerrar aviso',
   stats: Object.freeze({
     title: 'Estadísticas',
     scope: 'Zona visible en el mapa · filtros actuales · hora de Guatemala',

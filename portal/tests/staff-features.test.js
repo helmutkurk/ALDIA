@@ -492,3 +492,47 @@ describe('shareable contract filters', () => {
     expect(parseFilters('#/?assignee=' + 'a'.repeat(61))).toEqual({});
   });
 });
+
+describe('triage quick move', () => {
+  it('"Pasar a revisión" posts the move, reloads the queue and says where the report went', async () => {
+    const staff = session('operator');
+    const root = mount();
+    const item = report({ state: 'nuevo' });
+    let moved = false;
+    const fetchImpl = vi.fn(async (url, init = {}) => {
+      if (String(url).endsWith('/transition')) {
+        moved = true;
+        expect(JSON.parse(init.body)).toEqual({ to: 'en_revision' });
+        return json(report({ id: item.id, state: 'en_revision' }));
+      }
+      return json({
+        items: moved ? [] : [item],
+        total: moved ? 0 : 1,
+        limit: 25,
+        offset: 0,
+      });
+    });
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    const quick = root.querySelector('.queue-quick');
+    expect(quick.textContent).toBe('Pasar a revisión');
+    quick.click();
+    expect(quick.disabled).toBe(true);
+    for (let i = 0; i < 6; i++) await flush();
+    const notice = root.querySelector('.triage-notice');
+    expect(notice.hidden).toBe(false);
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.textContent).toContain('En revisión');
+    expect(notice.querySelector('a').getAttribute('href')).toContain(
+      `#/reports/${item.id}`,
+    );
+    expect(root.querySelector('.queue-quick')).toBeNull();
+    expect(root.textContent).toContain(ui.queueEmptyReview);
+    notice.querySelector('button').click();
+    expect(notice.hidden).toBe(true);
+  });
+});

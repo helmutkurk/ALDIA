@@ -201,3 +201,38 @@ it('shows a relative date with the Guatemala absolute date as a title and a cate
     root.querySelector('.report-category svg[aria-hidden="true"]'),
   ).not.toBeNull();
 });
+
+describe('"Más filtros" popover', () => {
+  it('closes on a click outside or Escape, and stays open for clicks inside', () => {
+    const { root } = setup();
+    const more = root.querySelector('.filters-more');
+    const body = more.querySelector('.filters-more-body');
+    body.style.position = 'absolute'; // desktop popover layout
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    more.open = true;
+    body
+      .querySelector('select')
+      .dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    expect(more.open).toBe(true);
+    outside.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    expect(more.open).toBe(false);
+    more.open = true;
+    body
+      .querySelector('select')
+      .dispatchEvent(
+        new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+    expect(more.open).toBe(false);
+    expect(document.activeElement).toBe(more.querySelector('summary'));
+  });
+  it('stays open as an inline section in the phone filter sheet', () => {
+    const { root } = setup();
+    const more = root.querySelector('.filters-more');
+    more.open = true;
+    document.body.dispatchEvent(
+      new window.Event('pointerdown', { bubbles: true }),
+    );
+    expect(more.open).toBe(true);
+  });
+});

@@ -3,7 +3,12 @@ import { createStaffActions } from './actions.js';
 import { filtersHash } from './filters.js';
 import { categoryLabel } from './categories.js';
 import { createPhoto } from './photo.js';
-import { legalNextStates, noteRequirement, reportState } from './states.js';
+import {
+  legalNextStates,
+  noteRequirement,
+  reportState,
+  stateLabel,
+} from './states.js';
 import { ui, t, staffError, formatDate } from './i18n.js';
 
 const PAGE = 25;
@@ -69,6 +74,27 @@ export function createTriage(
   content.id = 'queue-content';
   content.setAttribute('role', 'tabpanel');
   const footnote = element('p', 'triage-foot', ui.triageFoot);
+  // Visible confirmation after a move: the row leaves this queue, so say where it went.
+  const notice = element('div', 'triage-notice');
+  notice.setAttribute('role', 'status');
+  notice.hidden = true;
+  const showNotice = (text, report) => {
+    const close = element('button', 'triage-notice-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', ui.closeNotice);
+    close.addEventListener('click', () => {
+      notice.hidden = true;
+      notice.replaceChildren();
+    });
+    const parts = [element('span', '', text)];
+    if (report) {
+      const open = element('a', 'triage-notice-link', ui.openReport);
+      open.href = filtersHash(`#/reports/${report.id}`, filters);
+      parts.push(open);
+    }
+    notice.replaceChildren(...parts, close);
+    notice.hidden = false;
+  };
   const counts = { review: null, rejected: null };
   const buttons = ['review', 'rejected'].map((id) => {
     const button = element('button');
@@ -149,12 +175,18 @@ export function createTriage(
     more.append(element('summary', '', ui.queueMore));
     const controls = element('div', 'queue-more-panel');
     more.append(controls);
-    const saved = () => {
+    const saved = (message = ui.queueSaved, moved = null) => {
+      showNotice(message, moved);
       onChanged();
       reload();
     };
     actions.push(
-      createStaffActions(controls, { report, api, staff, onSaved: saved }),
+      createStaffActions(controls, {
+        report,
+        api,
+        staff,
+        onSaved: () => saved(ui.queueSaved, report),
+      }),
     );
     // Assignment sits in its own column; the status line stays with the other controls.
     const assignment = controls.querySelector('.assignment-form');
@@ -171,12 +203,17 @@ export function createTriage(
       quickStatus.setAttribute('role', 'status');
       quick.addEventListener('click', async () => {
         quick.disabled = true;
+        quick.textContent = ui.queueQuickBusy;
         try {
           await api.transition(report.id, { to: target }, { signal });
-          saved();
+          saved(
+            ui.queueMoved(categoryLabel(report.category), stateLabel(target)),
+            report,
+          );
         } catch (error) {
           if (error.name === 'AbortError') return;
           quick.disabled = false;
+          quick.textContent = ui.queueQuick;
           quickStatus.textContent = staffError(error);
           more.open = true;
           const status = controls.querySelector('[role="status"]');
@@ -197,7 +234,7 @@ export function createTriage(
     const current = ++generation;
     actions.forEach((action) => action.destroy());
     actions = [];
-    root.replaceChildren(head, content, footnote);
+    root.replaceChildren(head, notice, content, footnote);
     renderTabs();
     content.setAttribute('aria-labelledby', `queue-${tab}`);
     if (!(staff?.getRole?.() || staff?.getToken())) {

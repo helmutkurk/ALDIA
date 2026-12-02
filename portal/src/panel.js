@@ -42,6 +42,23 @@ export function createPanel(
   const moreBody = element('div', 'filters-more-body');
   moreFilters.append(moreBody);
   filters.append(mainFilters, moreFilters);
+  // "Más filtros" behaves like a popover: a click elsewhere or Escape closes it.
+  // On phones the same disclosure sits inline in the filter sheet, so it stays open there.
+  const closeMore = (event) => {
+    if (!moreFilters.open) return;
+    if (getComputedStyle(moreBody).position !== 'absolute') return;
+    if (event.type === 'keydown') {
+      if (event.key !== 'Escape') return;
+      moreFilters.open = false;
+      moreFilters.querySelector('summary').focus();
+      return;
+    }
+    if (!moreFilters.contains(/** @type {Node} */ (event.target)))
+      moreFilters.open = false;
+  };
+  document.addEventListener('pointerdown', closeMore);
+  document.addEventListener('focusin', closeMore);
+  moreFilters.addEventListener('keydown', closeMore);
   function select(id, label, allLabel, options, target = moreBody) {
     const group = element('div', 'filter-field');
     const labelNode = element('label', '', label);
@@ -332,6 +349,8 @@ export function createPanel(
     render,
     destroy() {
       sheet.destroy();
+      document.removeEventListener('pointerdown', closeMore);
+      document.removeEventListener('focusin', closeMore);
       photos.abort();
       filters.removeEventListener('change', onChange, true);
       retry.removeEventListener('click', onRetry);
