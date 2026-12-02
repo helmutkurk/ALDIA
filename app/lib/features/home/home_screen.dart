@@ -130,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
               )
             : Landing(
                 resolved: _resolved,
+                reloadToken: _mineToken,
                 onExplore: () => setState(() => _exploring = true),
                 onReport: _startReport,
               ),
