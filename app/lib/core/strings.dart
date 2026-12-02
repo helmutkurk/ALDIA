@@ -11,14 +11,24 @@ class S {
 
   static const onboardingSkip = 'Omitir';
   static const onboardingStart = 'Empezar';
+  static const onboardingReplay = 'Ver la guía de nuevo';
+  static const onboardingInfo = 'Guía de AlDía';
   static const onboardingTitles = [
-    'Reporta lo que ves en tu calle',
-    'La foto se toma en el momento',
+    'Inicio',
+    'Explorar: mapa y lista',
+    'Reportar',
+    'Mis reportes',
+    'Avisos',
+    'Perfil',
     'Tu privacidad',
   ];
   static const onboardingBodies = [
-    'Baches, banquetas, postes de luz y más. Envías una foto y el punto en el mapa; el municipio da seguimiento.',
-    'Toma la foto desde la banqueta, justo donde está el problema. No se aceptan fotos de la galería ni de personas.',
+    'Desde Inicio puedes reportar un problema, explorar tu ciudad o continuar un borrador. Tu participación ayuda al municipio a conocer lo que pasa en las calles.',
+    'En Inicio, toca «Explorar mi ciudad» para ver los reportes en el mapa o en una lista. Filtra por categoría o estado y sigue un problema cercano para evitar reportarlo de nuevo.',
+    'Usa Reportar para enviar un bache, una banqueta en mal estado o un poste de luz dañado con su ubicación. Toma una foto nueva desde un lugar seguro, con buena luz y el problema visible. No se aceptan fotos de la galería ni de personas. Así ayudas al municipio a localizar el problema.',
+    'En Mis reportes puedes continuar borradores, consultar envíos pendientes y seguir el estado de los reportes enviados o que sigues. Dar seguimiento ayuda a conocer los avances en tu ciudad.',
+    'En Avisos aparecen los cambios de estado detectados al actualizar tus reportes en este dispositivo. Abre esta sección y toca «Actualizar avisos» para consultar avances; todavía no hay notificaciones push.',
+    'En Perfil puedes verificar tu número, consultar la información de tu cuenta y borrar tus datos locales. También puedes volver a esta guía cuando lo necesites para seguir participando.',
     'La foto y el punto del reporte son públicos. Entras con tu número de celular, que nunca se publica.',
   ];
   static String onboardingPage(int current, int total) =>
@@ -226,5 +236,6 @@ class S {
       'Cambia la categoría o toma otra foto que muestre el problema.';
   static const imageReason =
       'No se pudo leer la foto o no tiene suficiente detalle.';
-  static const imageFix = 'Toma otra foto con buena luz y el problema visible.';
+  static const imageFix =
+      'Acércate y mantén el celular quieto, con buena luz y el problema visible.';
 }

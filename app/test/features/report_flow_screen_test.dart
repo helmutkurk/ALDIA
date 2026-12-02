@@ -293,7 +293,10 @@ void main() {
       await advanceToReview(tester);
       await tapText(tester, S.send);
 
-      expect(find.textContaining('(prueba)'), findsWidgets);
+      expect(find.textContaining('(prueba)'), findsNothing);
+      expect(find.text(S.stubNotice), findsNothing);
+      expect(find.text(S.checkPassed), findsNothing);
+      expect(find.text(S.checkTitles['place']!), findsNothing);
       expect(find.text(S.freshnessReason), findsOneWidget);
       expect(find.text(S.freshnessFix), findsOneWidget);
       expect(find.text(S.categoryReason('Bache')), findsOneWidget);
