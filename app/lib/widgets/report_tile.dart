@@ -18,9 +18,17 @@ import '../services/share_service.dart';
 
 /// Public report card. Actions remain separate semantic targets from the detail.
 class ReportTile extends StatelessWidget {
-  const ReportTile({super.key, required this.report, required this.onTap});
+  const ReportTile({
+    super.key,
+    required this.report,
+    required this.onTap,
+    this.statusSummary = false,
+    this.updated = false,
+  });
   final Report report;
   final VoidCallback onTap;
+  final bool statusSummary;
+  final bool updated;
 
   @override
   Widget build(BuildContext context) {
@@ -88,14 +96,25 @@ class ReportTile extends StatelessWidget {
                                 ),
                                 child: Align(
                                   alignment: Alignment.centerLeft,
-                                  child: StatusLabel(
-                                    state: report.citizenState,
-                                    style: theme.textTheme.titleSmall,
-                                  ),
+                                  child: statusSummary
+                                      ? StatusSummaryChip(
+                                          state: report.citizenState,
+                                        )
+                                      : StatusLabel(
+                                          state: report.citizenState,
+                                          style: theme.textTheme.titleSmall,
+                                        ),
                                 ),
                               ),
                             ),
                             const SizedBox(height: AldiaSpace.s),
+                            if (updated)
+                              Text(
+                                'Actualizado',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
                             Text(
                               category.label,
                               style: theme.textTheme.titleLarge?.copyWith(
