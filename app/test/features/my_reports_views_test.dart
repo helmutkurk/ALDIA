@@ -91,7 +91,7 @@ void main() {
         tester.widget<ReportTile>(find.byType(ReportTile)).report.id,
         detailId,
       );
-      await tester.tap(find.text('Favoritos'));
+      await tester.tap(find.text(S.mineFavorites));
       await tester.pumpAndSettle();
       expect(
         tester.widget<ReportTile>(find.byType(ReportTile)).report.id,
@@ -100,13 +100,13 @@ void main() {
       await tester.tap(find.byTooltip('Dejar de seguir reporte'));
       await tester.pumpAndSettle();
       expect(find.byType(ReportTile), findsNothing);
-      expect(find.text('No tiene reportes favoritos'), findsOneWidget);
+      expect(find.text(S.mineNoFavorites), findsOneWidget);
       expect(find.byType(EmptyState), findsOneWidget);
       await tester.tap(find.text('Mapa'));
       await tester.pumpAndSettle();
-      expect(find.text('No tiene reportes favoritos'), findsOneWidget);
+      expect(find.text(S.mineNoFavorites), findsOneWidget);
       expect(find.byType(ReportPinsMap), findsNothing);
-      await tester.tap(find.text('Favoritos'));
+      await tester.tap(find.text(S.mineFavorites));
       await tester.pumpAndSettle();
       expect(
         tester.widget<StatePin>(find.byType(StatePin)).report.id,
@@ -126,12 +126,9 @@ void main() {
     await tester.tap(find.text('Mapa'));
     await tester.pumpAndSettle();
     expect(find.byType(EmptyState), findsOneWidget);
-    expect(
-      find.text('No tiene reportes enviados para mostrar en el mapa'),
-      findsOneWidget,
-    );
+    expect(find.text(S.mineNoMapReports), findsOneWidget);
     expect(find.text('Lista'), findsOneWidget);
-    expect(find.text('Favoritos'), findsOneWidget);
+    expect(find.text(S.mineFavorites), findsOneWidget);
     expect(find.byType(ReportPinsMap), findsNothing);
   });
 
@@ -157,10 +154,7 @@ void main() {
               .hasReportChanges,
           isTrue,
         );
-        expect(
-          find.bySemanticsLabel(RegExp('Hay cambios en sus reportes')),
-          findsOneWidget,
-        );
+        expect(find.bySemanticsLabel(RegExp(S.mineChanges)), findsOneWidget);
         await tester.tap(find.text(S.myReports));
         await tester.pumpAndSettle();
         expect(repository.local.changedOwnIds, isEmpty);
@@ -170,7 +164,7 @@ void main() {
               .hasReportChanges,
           isFalse,
         );
-        expect(find.text('Actualizado'), findsOneWidget);
+        expect(find.text(S.mineUpdated), findsOneWidget);
         await tester.tap(find.text('Inicio'));
         await tester.pumpAndSettle();
       }

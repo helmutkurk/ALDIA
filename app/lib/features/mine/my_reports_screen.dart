@@ -363,12 +363,12 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                         segments: const [
                           ButtonSegment(
                             value: false,
-                            label: Text('Lista'),
+                            label: Text(S.navList),
                             icon: Icon(Icons.list),
                           ),
                           ButtonSegment(
                             value: true,
-                            label: Text('Mapa'),
+                            label: Text(S.navMap),
                             icon: Icon(Icons.map_outlined),
                           ),
                         ],
@@ -377,7 +377,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                             unawaited(_setMap(value.single)),
                       ),
                       FilterChip(
-                        label: const Text('Favoritos'),
+                        label: const Text(S.mineFavorites),
                         avatar: const Icon(Icons.favorite_border),
                         selected: _favorites,
                         materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -416,13 +416,13 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                     _favorites
                         ? const EmptyState(
                             icon: Icons.favorite_border,
-                            title: 'No tiene reportes favoritos',
-                            help: 'Toque el corazón de un reporte para seguirlo en este dispositivo.',
+                            title: S.mineNoFavorites,
+                            help: S.mineNoFavoritesHelp,
                           )
                         : local.mineMapView
                         ? EmptyState(
                             icon: Icons.map_outlined,
-                            title: 'No tiene reportes enviados para mostrar en el mapa',
+                            title: S.mineNoMapReports,
                             actionLabel: S.firstReport,
                             onAction: _openFlow,
                           )

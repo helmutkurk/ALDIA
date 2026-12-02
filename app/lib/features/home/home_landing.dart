@@ -68,14 +68,14 @@ class Landing extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'Su ciudad, AlDía',
+                  'Tu ciudad, AlDía',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineMedium?.copyWith(color: text),
                 ),
               ),
               const SizedBox(height: AldiaSpace.m),
               Text(
-                'Reporte problemas de su calle con una foto verificada.',
+                'Reporta problemas de tu calle con una foto verificada.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge?.copyWith(color: muted),
               ),
@@ -172,21 +172,21 @@ class Landing extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               title: Text('Reportar'),
               subtitle: Text(
-                'Envíe una foto y la ubicación de un problema para que el municipio lo reciba.',
+                'Envía una foto y la ubicación de un problema para que el municipio lo reciba.',
               ),
             ),
             const ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('Explorar / mapa'),
               subtitle: Text(
-                'Vea los reportes de su zona y el estado de cada uno.',
+                'Mira los reportes de tu zona y el estado de cada uno.',
               ),
             ),
             const ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('Mis reportes'),
               subtitle: Text(
-                'Consulte sus envíos y los avances de los reportes que sigue.',
+                'Consulta tus envíos y los avances de los reportes que sigues.',
               ),
             ),
             TextButton(

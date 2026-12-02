@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:aldia_app/core/config.dart';
+import 'package:aldia_app/core/strings.dart';
 import 'package:aldia_app/core/theme.dart';
 import 'package:aldia_app/data/api_client.dart';
 import 'package:aldia_app/data/report_repository.dart';
@@ -164,7 +165,7 @@ void main() {
     });
   }
 
-  for (final total in [null, 0, 137, 'unavailable']) {
+  for (final total in [null, 0, 1, 137, 'unavailable']) {
     testWidgets('today line uses a known total only ($total)', (tester) async {
       final response = Completer<http.Response>();
       final client = MockClient((request) async {
@@ -194,10 +195,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       if (total is int) {
-        expect(
-          find.text('Hoy se reportaron $total problemas en su zona'),
-          findsOneWidget,
-        );
+        expect(find.text(S.reportsToday(total)), findsOneWidget);
       } else {
         expect(find.textContaining('Hoy se reportaron'), findsNothing);
       }

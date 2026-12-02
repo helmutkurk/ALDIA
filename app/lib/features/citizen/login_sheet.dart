@@ -179,7 +179,7 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
           child: Text(
             widget.standalone
                 ? 'Ingresa tu número de celular y te enviaremos un código de 6 dígitos. Tu número nunca será público.'
-                : 'Tu número no será público. El acceso dura 90 días en este dispositivo. Los avisos se consultan en AlDía; las notificaciones en tu teléfono aún no están disponibles.',
+                : 'Tu número no será público. El acceso dura 90 días en este dispositivo. Los avisos se consultan en AlDía; las notificaciones en tu celular aún no están disponibles.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),

@@ -38,6 +38,17 @@ class S {
   static const navMap = 'Mapa';
   static const navList = 'Lista';
   static const myReports = 'Mis reportes';
+  static const mineFavorites = 'Favoritos';
+  static String reportsToday(int total) => total == 1
+      ? 'Hoy se reportó 1 problema en tu zona'
+      : 'Hoy se reportaron $total problemas en tu zona';
+  static const mineUpdated = 'Actualizado';
+  static const mineChanges = 'Hay cambios en tus reportes';
+  static const mineNoFavorites = 'No tienes reportes favoritos';
+  static const mineNoFavoritesHelp =
+      'Toca el corazón de un reporte para seguirlo en este dispositivo.';
+  static const mineNoMapReports =
+      'No tienes reportes enviados para mostrar en el mapa';
   static const newReport = 'Reportar';
   static const retry = 'Reintentar';
   static const cancel = 'Cancelar';
