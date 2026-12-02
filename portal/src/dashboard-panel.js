@@ -396,7 +396,11 @@ export function agesCard(ages = {}) {
     Number.isSafeInteger(ages[id]) ? ages[id] : 0,
   );
   const max = Math.max(1, ...values);
-  const chart = element('ul', 'stat-columns');
+  // All-zero buckets get a compact chart instead of a tall empty area.
+  const chart = element(
+    'ul',
+    values.some(Boolean) ? 'stat-columns' : 'stat-columns stat-columns--empty',
+  );
   buckets.forEach((id, index) => {
     const item = element('li', 'stat-column');
     const column = element(

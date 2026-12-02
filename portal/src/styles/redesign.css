@@ -2507,3 +2507,69 @@ body.landing-open {
     flex: none;
   }
 }
+
+/* #16: the weekly chart scales down with its card; keep axis text near 12px on screen
+   (the viewBox is 900 units wide). */
+@media (max-width: 1100px) {
+  .stat-axis {
+    font-size: 18px;
+  }
+}
+@media (max-width: 700px) {
+  .stat-axis {
+    font-size: 26px;
+  }
+}
+@media (max-width: 460px) {
+  .stat-axis {
+    font-size: 34px;
+  }
+}
+
+/* #15: "Descargar CSV" stays on one line; it takes its own row on phones. */
+.dash-export .csv-link {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .dash-export .export-box {
+    flex-wrap: wrap;
+  }
+  .dash-export .csv-link {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* #17: the three period totals sit in one row of three on phones. */
+@media (max-width: 700px) {
+  .stat-trend-totals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-total-value {
+    font-size: var(--text-2xl);
+  }
+  .stat-total-label {
+    font-size: var(--text-xs);
+  }
+}
+
+/* #18: response times stack the label above the numbers on phones. */
+@media (max-width: 700px) {
+  .stat-time {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  .stat-time-name {
+    grid-column: 1 / -1;
+  }
+  .stat-time-cell {
+    align-items: flex-start;
+  }
+}
+
+/* #19: all-zero age buckets: compact chart, no tall empty area. */
+.stat-columns--empty {
+  height: 72px;
+}
