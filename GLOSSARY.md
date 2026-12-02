@@ -38,7 +38,7 @@ Staff role that may also override verifier rejections, reopen closed reports and
 **Admin** (`admin`):
 Staff role with all supervisor rights that also manages staff accounts.
 
-**Other entity** (UI *otra entidad*, *otra institución*):
+**Other entity** (UI *otra entidad*):
 An institution that is not the municipality and is responsible for a problem (for example a utility company).
 
 ## Reports
@@ -155,7 +155,7 @@ A message only staff can read.
 **Assignee** (`assignee`):
 The staff member responsible for a report now.
 
-**Duplicate** (`duplicado`, `duplicate_of`, UI *Ya estaba reportado*):
+**Duplicate** (`duplicado`, `duplicate_of`, UI *Ya está reportado*):
 A case state set by staff: the report describes the same problem as another report, the **main report**.
 _Avoid_: using "duplicate" alone; say **duplicate check** or **duplicate (state)**
 
@@ -181,7 +181,7 @@ Citizens and public pages use the **citizen wording**; staff screens use the **o
 | `resuelto` | Resuelto | Resuelto |
 | `no_procede` | Cerrado | No procede |
 | `fuera_de_competencia` | Corresponde a otra entidad | Fuera de competencia |
-| `duplicado` | Ya estaba reportado | Duplicado |
+| `duplicado` | Ya está reportado | Duplicado |
 | `oculto` | No disponible | Oculto |
 
 State group words in legends and filters: En verificación, Abierto, En proceso, Resuelto, Cerrado.

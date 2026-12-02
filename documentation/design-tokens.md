@@ -32,7 +32,7 @@ text color**:
 | open | `#B26A00` amber | `#E0A13A` | Recibido, En revisión |
 | in work | `#7E57C2` violet | `#B39DDB` | Programado, En proceso |
 | resolved | `#17735A` quetzal green | `#4DB38A` | Resuelto |
-| closed | `#6B7280` gray | `#9CA3AF` | Cerrado, Ya estaba reportado |
+| closed | `#6B7280` gray | `#9CA3AF` | Cerrado, Ya está reportado |
 | rejected / error | `#B91C1C` red | `#F2A5A5` | Falta ajustar la foto |
 | pending | outlined `#52606D` | outlined `#C5CDD5` | En verificación |
 

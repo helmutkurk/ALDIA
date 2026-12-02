@@ -11,11 +11,11 @@ per service (`backend/api/app/categories.py`, `app/lib/core/categories.dart`, `p
 | id | Spanish label |
 |---|---|
 | `accessibility` | Accesibilidad (rampas, bordillos) |
-| `sidewalk` | Acera en mal estado |
+| `sidewalk` | Banqueta en mal estado |
 | `pothole` | Bache |
 | `graffiti` | Grafiti |
-| `open_drain` | Alcantarilla abierta |
-| `street_light` | Luminaria dañada |
+| `open_drain` | Tragante abierto |
+| `street_light` | Lámpara (poste de luz) dañada |
 
 ## Services and ports
 
@@ -465,7 +465,7 @@ Additive to v0.1–v0.5; requested by the app (Explorar). Older clients are not 
 - New optional query parameter `q` (at most 100 characters; blank means no filter). Each word of `q` must match at
   least one of: the category label (`GET /api/categories`), the citizen state label, or the report's `note`.
   Matching is case- and accent-insensitive substring matching (`"revision"` finds *En revisión*, `"danada"` finds
-  *Luminaria dañada*, `%` and `_` are literal). Up to eight words are used.
+  *Lámpara (poste de luz) dañada*, `%` and `_` are literal). Up to eight words are used.
 - Citizen state labels are the app's wording (`app/lib/core/citizen_states.dart`, UX decision 4), mirrored in
   `backend/api/app/state_machine.py` as `CITIZEN_STATE_LABELS`; a test keeps both lists equal.
 - `q` combines with every other list filter (`bbox`, `category`, `state`, `state_group`, dates, `sort`) and with
