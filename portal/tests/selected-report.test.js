@@ -30,7 +30,10 @@ it('recovers from detail errors and restores keyboard focus when closed', async 
   for (let i = 0; i < 5; i++) await Promise.resolve();
   expect(side.querySelector('h2').textContent).toBe('Bache');
   expect(document.activeElement.tagName).toBe('H2');
-  side.querySelector('button').click();
+  const close = side.querySelector('.detail-close');
+  expect(close.getAttribute('aria-label')).toBe('Cerrar detalle');
+  expect(close.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  close.click();
   expect(side.childElementCount).toBe(0);
   expect(document.activeElement).toBe(row);
 });

@@ -114,3 +114,14 @@ it('opens filters in a modal sheet, preserves values and restores focus on close
   );
   expect(document.activeElement).toBe(button);
 });
+
+it('UI audit 2026-12-02: popover stays on screen, one detail, phone touch targets', () => {
+  const source = css('redesign');
+  const audit = source.slice(source.indexOf('UI audit 2026-12-02'));
+  expect(audit).toContain('min-height: var(--control-touch)');
+  expect(source).toContain(
+    '.workspace:has(.selected-report:not(:empty)) .leaflet-popup-pane',
+  );
+  expect(source).toContain('width: min(320px, calc(100vw - 32px))');
+  expect(css('tokens')).toContain('--control-touch: 44px');
+});

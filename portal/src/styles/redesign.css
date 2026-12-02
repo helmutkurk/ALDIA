@@ -299,8 +299,9 @@ select {
     position: absolute;
     z-index: 1200;
     top: calc(100% + 6px);
-    left: 0;
-    width: 320px;
+    right: 0;
+    left: auto;
+    width: min(320px, calc(100vw - 32px));
     padding: 14px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -344,6 +345,10 @@ select {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);
+  }
+  /* The side card is the detail on wide screens; the marker popup would repeat it. */
+  .workspace:has(.selected-report:not(:empty)) .leaflet-popup-pane {
+    display: none;
   }
   .selected-report:not(:empty) {
     grid-area: map;
@@ -2289,4 +2294,180 @@ body.landing-open {
 .map-empty-actions button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* ---------- UI audit 2026-12-02 (docs/UI_AUDIT.md) ---------- */
+
+/* #4: "Ver tabla" reads and hits like every other control. */
+.stat-cross summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+/* #3: phones get 44px touch targets on every control. */
+@media (max-width: 700px) {
+  .place-search input,
+  .place-search button,
+  .search-button,
+  .pagination button,
+  .selected-report button,
+  .queue-tabs button,
+  .queue-more summary,
+  .queue-assign input,
+  .queue-assign select,
+  .queue-assign button,
+  .queue-quick,
+  .report-navigation button,
+  .report-navigation a,
+  .account-logout,
+  .stat-cross summary,
+  .dash-export select,
+  .page select,
+  .page input:not([type='checkbox']):not([type='radio']) {
+    box-sizing: border-box;
+    min-height: var(--control-touch);
+    height: auto;
+  }
+}
+
+/* #8: close the detail with an icon button in the top-right corner. */
+.selected-report:not(:empty) {
+  position: relative;
+}
+.selected-report > .detail-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  min-height: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.selected-report > .detail-close:hover {
+  border-color: var(--border);
+  background: var(--background);
+  color: var(--text);
+}
+.selected-report > .detail-close svg {
+  width: 20px;
+  height: 20px;
+}
+.selected-report > .detail-close + * h2,
+.selected-report > .detail-close + h2 {
+  padding-right: 40px;
+}
+@media (max-width: 700px) {
+  .selected-report > .detail-close {
+    width: var(--control-touch);
+    height: var(--control-touch);
+    top: 4px;
+    right: 4px;
+  }
+}
+
+/* #9: one badge style in the detail (pill, dot inside); colours unchanged. */
+.report-details .status-badge,
+.report-details .state-chip,
+.report-details .resolution-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 4px 4px 0;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+}
+.report-details .state-chip::before,
+.report-details .status-badge::before {
+  width: 8px;
+  height: 8px;
+}
+
+/* #10: a fixed-ratio slot when there is no photo, so layouts do not jump. */
+.photo-missing {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  max-height: 12rem;
+  margin: 12px 0 0;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  font-size: var(--text-sm);
+}
+.page .photo-missing {
+  max-height: 18rem;
+}
+
+/* #11 and #14: clear hierarchy inside the detail and on the report page. */
+.report-details {
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+.report-details h2 {
+  margin: 0 0 8px;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.report-details h3,
+.report-evidence h2 {
+  margin: 16px 0 8px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.report-details .detail-link {
+  display: inline-flex;
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+}
+.report-details .captured-date {
+  margin: 12px 0 8px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.report-details .public-note,
+.report-details .report-note {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+}
+.report-details .check-detail {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* #13: the report title matches the other page titles. */
+.page .report-evidence h1 {
+  margin: 0 0 8px;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* #12: the history column stays in view instead of floating mid-page. */
+@media (min-width: 1001px) {
+  .report-handling {
+    position: sticky;
+    top: 24px;
+  }
 }
