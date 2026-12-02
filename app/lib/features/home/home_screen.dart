@@ -136,7 +136,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 onReport: _startReport,
               ),
       HomeTab.notices => NoticesScreen(onOpen: _open),
-      HomeTab.mine => MyReportsScreen(embedded: true, reloadToken: _mineToken),
+      HomeTab.mine => MyReportsScreen(
+        embedded: true,
+        active: _tab == HomeTab.mine,
+        reloadToken: _mineToken,
+      ),
       HomeTab.profile => ProfileScreen(
         onCleared: () {
           setState(() => _mineToken++);
@@ -195,35 +199,44 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: HomeNavigationBar(
-        selected: _tab,
-        onSelected: (tab) {
-          unawaited(HapticsHelper.light());
-          if (tab == HomeTab.report) {
-            unawaited(_startReport());
-            return;
-          }
-          if (tab == _tab) {
-            BottomNavigationReselect.scrollToTop(switch (tab) {
-              HomeTab.home =>
-                _exploring
-                    ? BottomNavigationReselect.exploreListScrollController
-                    : BottomNavigationReselect.landingScrollController,
-              HomeTab.notices =>
-                BottomNavigationReselect.noticesScrollController,
-              HomeTab.mine => BottomNavigationReselect.mineScrollController,
-              _ => BottomNavigationReselect.profileScrollController,
-            }, reduceMotion: MediaQuery.disableAnimationsOf(context));
-            return;
-          }
-          setState(() {
-            _tab = tab;
-            _visited.add(tab);
-          });
-          if (tab == HomeTab.notices || tab == HomeTab.mine) {
-            unawaited(_observeMine());
-          }
-        },
+      bottomNavigationBar: ListenableBuilder(
+        listenable: context.read<ReportRepository>().local,
+        builder: (context, _) => HomeNavigationBar(
+          hasReportChanges: context
+              .read<ReportRepository>()
+              .local
+              .changedOwnIds
+              .isNotEmpty,
+          selected: _tab,
+          onSelected: (tab) {
+            unawaited(HapticsHelper.light());
+            if (tab == HomeTab.report) {
+              unawaited(_startReport());
+              return;
+            }
+            if (tab == _tab) {
+              BottomNavigationReselect.scrollToTop(switch (tab) {
+                HomeTab.home =>
+                  _exploring
+                      ? BottomNavigationReselect.exploreListScrollController
+                      : BottomNavigationReselect.landingScrollController,
+                HomeTab.notices =>
+                  BottomNavigationReselect.noticesScrollController,
+                HomeTab.mine => BottomNavigationReselect.mineScrollController,
+                _ => BottomNavigationReselect.profileScrollController,
+              }, reduceMotion: MediaQuery.disableAnimationsOf(context));
+              return;
+            }
+            setState(() {
+              _tab = tab;
+              _visited.add(tab);
+              if (tab == HomeTab.mine) _mineToken++;
+            });
+            if (tab == HomeTab.notices) {
+              unawaited(_observeMine());
+            }
+          },
+        ),
       ),
     );
   }

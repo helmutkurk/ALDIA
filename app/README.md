@@ -54,7 +54,12 @@ No reference assets, copy or code are included.
   before deleting local drafts/photos, outbox, follows, notices, sent-report ids and the local login session. Already
   submitted public reports remain on the server; this does not delete the citizen account.
 - Mis reportes merges paginated `GET /api/citizens/me/reports` account reports with device-local ids and follows,
-  deduplicated by report id. Local items remain usable when the account endpoint cannot be reached.
+  deduplicated by report id. Local items remain usable when the account endpoint cannot be reached. Sent reports
+  have a **Lista | Mapa** switch remembered on the device; **Favoritos** shows device-local follows, including
+  other citizens' reports, in either view. State changes in own reports add an accessible dot to the bottom
+  destination until Mis reportes opens. Changed reports retain **Actualizado** during that visit, until their
+  detail opens or the citizen leaves the tab. This uses states observed by the existing refresh/detail requests;
+  there is no push, background polling or server-side follow synchronization.
 
 Citizen wording for all 11 states stays in `lib/core/citizen_states.dart`; v0.1 responses derive it from verifier status
 and resolution. A stub verifier is always labeled as a test.

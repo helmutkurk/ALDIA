@@ -4,6 +4,7 @@ import 'package:aldia_app/services/test_account.dart';
 import 'package:aldia_app/core/theme.dart';
 import 'package:aldia_app/data/api_client.dart';
 import 'package:aldia_app/data/clusters_api.dart';
+import 'package:aldia_app/data/local_citizen_store.dart';
 import 'package:aldia_app/data/report.dart';
 import 'package:aldia_app/data/report_repository.dart';
 import 'package:aldia_app/features/drafts/draft_store.dart';
@@ -46,6 +47,8 @@ ReportRepository repositoryWith({
   bool requireCitizenLogin = false,
   TestAccountSession? testAccount,
   VoidCallback? onPost,
+  LocalCitizenStore? local,
+  Iterable<String>? ownIds,
 }) {
   final client = MockClient((request) async {
     requests?.add(request.url);
@@ -102,7 +105,8 @@ ReportRepository repositoryWith({
     api: ApiClient(client: client, baseUrl: 'http://api.test/api', auth: auth),
     requireCitizenLogin: requireCitizenLogin,
     testAccount: testAccount,
-    store: MemoryStore()..saved.addAll(byId.keys),
+    local: local,
+    store: MemoryStore()..saved.addAll(ownIds ?? byId.keys),
   );
 }
 

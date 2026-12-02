@@ -63,6 +63,26 @@ class StatusLabel extends StatelessWidget {
   }
 }
 
+/// Compact neutral pill; only the dot uses the status token color.
+class StatusSummaryChip extends StatelessWidget {
+  const StatusSummaryChip({super.key, required this.state});
+  final String state;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      shape: StadiumBorder(
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: StatusLabel(state: state),
+    ),
+  );
+}
+
 /// Compact state label: functional icon plus text on an opaque surface
 /// (never color alone). Wraps to two lines instead of overflowing.
 class StateChip extends StatelessWidget {

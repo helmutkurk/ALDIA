@@ -44,8 +44,12 @@ class ReportRepository {
   final ApiClient _api;
   final MyReportsStore _store;
 
-  Future<void> _observe(List<Report> reports) async {
+  Future<void> _observe(
+    List<Report> reports, {
+    Iterable<String> ownIds = const [],
+  }) async {
     try {
+      await local.registerOwnIds(ownIds);
       await local.observe(reports);
     } catch (_) {
       /* A local inbox failure must not retry an accepted upload. */
@@ -77,7 +81,9 @@ class ReportRepository {
       _api.nearbyReports(position: position, category: category);
   Future<Report> get(String id) async {
     final report = await _api.getReport(id);
-    if ((await _store.ids()).contains(id) || local.follows(id)) {
+    if (local.owns(id) ||
+        (await _store.ids()).contains(id) ||
+        local.follows(id)) {
       await _observe([report]);
     }
     return report;
@@ -93,7 +99,8 @@ class ReportRepository {
 
   /// Own and locally followed reports. Missing ids are skipped.
   Future<List<Report>> mine() async {
-    final ids = {...await _store.ids(), ...local.followedIds};
+    final ownIds = await _store.ids();
+    final ids = {...ownIds, ...local.followedIds};
     List<Report> remote = const [];
     ApiException? accountError;
     try {
@@ -118,7 +125,7 @@ class ReportRepository {
     if (reports.isEmpty && accountError != null) {
       throw accountError;
     }
-    await _observe(reports);
+    await _observe(reports, ownIds: {...ownIds, ...remote.map((r) => r.id)});
     return reports;
   }
 
@@ -145,7 +152,7 @@ class ReportRepository {
       idempotencyKey: idempotencyKey,
     );
     await _store.add(report.id);
-    await _observe([report]);
+    await _observe([report], ownIds: [report.id]);
     return report;
   }
 }
