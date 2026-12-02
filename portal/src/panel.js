@@ -14,6 +14,7 @@ export { element } from './dom.js';
 export { createReportDetails } from './report-details.js';
 import { CATEGORIES, categoryLabel } from './categories.js';
 import { filterReports } from './state.js';
+import { ZONES } from './zones-gt.js';
 import { RESOLUTIONS, STATUSES, statusLabel, t } from './i18n.js';
 
 /**
@@ -100,6 +101,13 @@ export function createPanel(
     })),
     mainFilters,
   );
+  const zone = select(
+    'zone-filter',
+    ui.zoneFilter,
+    ui.allZones,
+    ZONES.map(({ id }) => ({ id, label: ui.zoneName(id) })),
+    mainFilters,
+  );
   mainFilters.prepend(group.parentElement);
   const controls = {
     category,
@@ -108,6 +116,7 @@ export function createPanel(
     state_group: group,
     state: stateInput,
     sort,
+    zone,
   };
   for (const [name, label, type] of [
     ['created_from', ui.from, 'date'],
@@ -223,7 +232,9 @@ export function createPanel(
                 ? ui.sorts[value]
                 : key === 'include_old'
                   ? ui.includeOld
-                  : value;
+                  : key === 'zone'
+                    ? ui.zoneName(value)
+                    : value;
       const chip = element('button', '', `${label} ×`);
       chip.type = 'button';
       chip.setAttribute('aria-label', ui.removeFilter(label));

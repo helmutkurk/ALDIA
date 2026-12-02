@@ -85,6 +85,7 @@ export function createReportMap(
   let focusReturn = null;
   let refreshing = false;
   let pendingFocus = null;
+  let zoneLayer = null;
   const selectMarker = (id) => {
     for (const [key, marker] of markers) {
       marker
@@ -302,6 +303,21 @@ export function createReportMap(
       refreshing = false;
     },
     /** @param {{latitude: number, longitude: number}} place */
+    /**
+     * Outline a city zone and fit the map to it; null removes the outline.
+     * @param {import('./zones-gt.js').Zone|null|undefined} zone
+     * @param {{fit?: boolean}} [options] fit: false keeps the view (a linked map area wins)
+     */
+    showZone(zone, { fit = true } = {}) {
+      zoneLayer?.remove();
+      zoneLayer = null;
+      if (!zone) return;
+      zoneLayer = L.geoJSON(
+        { type: 'MultiPolygon', coordinates: zone.polygons },
+        { interactive: false, className: 'zone-outline' },
+      ).addTo(map);
+      if (fit) this.setViewBounds(zone.bbox);
+    },
     /** Back to the start view: Guatemala City at the start zoom. */
     showStart() {
       map.setView(center, zoom, { animate: false });

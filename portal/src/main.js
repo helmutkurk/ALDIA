@@ -15,6 +15,7 @@ import { parseFilters, filtersHash } from './filters.js';
 import { createStaffSession, createStaffPanel } from './staff.js';
 import { getAdjacentReport } from './adjacent-report.js';
 import { createSelection } from './selected-report.js';
+import { zoneById } from './zones-gt.js';
 import { createSiteHeader } from './header.js';
 import { mountPortal } from './mount.js';
 import { createTriage } from './triage.js';
@@ -89,6 +90,13 @@ export function createPortal({
     if (pageElement && active && currentRoute === 'map' && !applyingRoute)
       window.history.replaceState(null, '', filtersHash('#/', query()));
   };
+  // The zone filter only moves the map and draws the outline; the list follows the map area.
+  let shownZone = '';
+  const syncZone = (id = '', fit = true) => {
+    if (id === shownZone) return;
+    shownZone = id;
+    map.showZone?.(zoneById(id) ?? null, { fit });
+  };
   const getAdjacent = (id, direction, signal) =>
     getAdjacentReport(api, query, id, direction, signal);
   function scheduleLoad() {
@@ -147,6 +155,7 @@ export function createPortal({
     onClearFilters: () => {
       const { sort } = store.getState().filters;
       store.setFilters(sort ? { sort } : {});
+      syncZone('');
       store.setOffset(0);
       syncHash();
       scheduleLoad();
@@ -156,6 +165,7 @@ export function createPortal({
     api,
     onFiltersChange(filters) {
       store.setFilters(filters);
+      syncZone(filters.zone);
       syncHash();
       scheduleLoad();
     },
@@ -279,6 +289,10 @@ export function createPortal({
       map.setViewBounds?.(bbox);
       needsLoad = true;
     }
+    if ((parsed.zone ?? '') !== shownZone) {
+      syncZone(parsed.zone, !bbox);
+      needsLoad = true;
+    }
     applyingRoute = false;
     if (route.name === 'map' && currentRoute === 'map') {
       scheduleLoad();
@@ -344,6 +358,11 @@ export function createPortal({
   if (initialBounds) {
     applyingRoute = true;
     map.setViewBounds?.(initialBounds);
+    applyingRoute = false;
+  }
+  if (initial.zone) {
+    applyingRoute = true;
+    syncZone(initial.zone, !initialBounds);
     applyingRoute = false;
   }
   if (pageElement && workspaceElement) router = createRouter(renderRoute);

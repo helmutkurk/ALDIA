@@ -83,6 +83,7 @@ describe('list layout', () => {
       'Estado',
       'Categoría',
       'Ordenar',
+      'Zona',
       'Incluir reportes antiguos',
     ]);
     expect(

@@ -1,4 +1,4 @@
-import { FILTER_KEYS } from './filters.js';
+import { API_FILTER_KEYS } from './filters.js';
 import { createRequest } from './api-request.js';
 export { ApiError } from './api-request.js';
 
@@ -40,7 +40,7 @@ export function createApiClient({
   function filteredUrl(path, query) {
     const url = new URL(path, base);
     if (query.bbox) url.searchParams.set('bbox', query.bbox.join(','));
-    for (const name of FILTER_KEYS.filter((key) => key !== 'bbox')) {
+    for (const name of API_FILTER_KEYS) {
       if (query[name]) url.searchParams.set(name, query[name]);
     }
     return url;

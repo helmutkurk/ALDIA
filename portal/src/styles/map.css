@@ -320,3 +320,12 @@
 .place-results button:hover {
   background: var(--background);
 }
+
+/* Zone filter outline: a dashed line in the brand colour, no fill over the reports. */
+.zone-outline {
+  fill: var(--primary);
+  fill-opacity: 0.04;
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+}
