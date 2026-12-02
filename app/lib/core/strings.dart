@@ -45,7 +45,7 @@ class S {
   static const useMyLocation = 'Usar mi ubicación';
   static const locationDenied =
       'Permiso de ubicación denegado. Puedes elegir el punto en el mapa.';
-  static const chooseCategory = 'Qué tipo de problema es';
+  static const chooseCategory = '¿Qué tipo de problema es?';
   static const takePhoto = 'Tomar foto';
   static const retakePhoto = 'Tomar otra foto';
   static const photoRequired =
