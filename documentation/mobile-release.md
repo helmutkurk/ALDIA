@@ -12,7 +12,7 @@ is marked **Helmut**. No store account was accessed and no signing credentials w
 | Android release | `mobile-release.yml`: manual only; checks all four secrets, builds signed AAB and APK, retains them and the R8 mapping for 14 days. Does not upload to Google Play. |
 | iOS | `ios-release.yml`: manual only, `macos-latest`; unsigned device archive without Apple secrets; complete credentials permit signed IPA validation and TestFlight upload. Archives/IPA retained 14 days. |
 | Toolchain | Official Flutter release tag `3.47.9`, installed exactly as in `ci.yml`; actions pinned by commit SHA, `contents: read`, checkout credentials not persisted. Android SDK/Java come from the runner image. |
-| Native setup | Android label `Aldia`, R8 minification/resource shrinking, no debug-key release fallback. iOS 15.0 Podfile and Xcode settings, Spanish permission prompts, no background modes, encryption exemption flag, export template. |
+| Native setup | Android label `AlDía`, R8 minification/resource shrinking, no debug-key release fallback. iOS 15.0 Podfile and Xcode settings, Spanish permission prompts, no background modes, encryption exemption flag, export template. |
 | Artwork | Original geometric white A on graphite `#242424`; Android adaptive/legacy/monochrome icons, pre-12 and Android 12+ splash, all iOS AppIcon sizes (opaque RGB, including 1024 px) and neutral LaunchScreen. |
 | Versions | `app/pubspec.yaml` currently `0.1.0+1`: Android versionName `0.1.0` / versionCode `1`; iOS short version `0.1.0` / build `1`. No CI override. Increase the build number for each uploaded build, including reruns after a successful upload. |
 
@@ -128,7 +128,7 @@ mise exec -- flutter build apk --release \
 
 1. **Helmut (Google):** create/verify a Google Play Console developer account, choose the appropriate individual or
    organization publisher, complete identity/contact checks and accept the current agreements.
-2. **Helmut (Play Console):** **All apps → Create app**; name **Aldia**, default language Spanish, app type **App**,
+2. **Helmut (Play Console):** **All apps → Create app**; name **AlDía**, default language Spanish, app type **App**,
    free distribution, and complete the declarations. Confirm the permanent application ID before first AAB upload.
 3. **Helmut (Play Console):** **Testing → Internal testing → Create new release**; enroll in Play App Signing,
    upload `app-release.aab`, add Spanish release notes, resolve Console validation errors, review and roll out to
@@ -186,7 +186,7 @@ The encryption exemption assumes standard platform HTTPS only; reassess it if cu
    App ID and that distribution certificate; download the `.mobileprovision`. No device registration is required
    for this profile. The workflow checks team, bundle, expiry and distribution type. See
    [Apple's profile guide](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile).
-5. **Helmut (App Store Connect):** **Apps → + → New App**, iOS, name **Aldia**, Spanish primary language, the matching
+5. **Helmut (App Store Connect):** **Apps → + → New App**, iOS, name **AlDía**, Spanish primary language, the matching
    Bundle ID, unique internal SKU (for example `aldia-ios`), and access for the release team.
 6. **Helmut (App Store Connect → Users and Access → Integrations → App Store Connect API):** create a **team API key**
    with an upload-capable role (App Manager), note its **Key ID** and **Issuer ID**, download its `.p8` once and back
@@ -251,11 +251,13 @@ backend/providers at submission time, especially if the parallel phone-login job
 | Camera/photos | Live photo is required to submit; photo is uploaded/stored and publicly viewable with the report. EXIF is stripped server-side, which does not remove visible faces/plates. Google: collected **Photos**, purpose **App functionality**. Apple: **Photos or Videos**, purpose **App Functionality**. No video/audio feature. |
 | Location | Foreground GPS or user-chosen precise report coordinates are sent and public. Google: **Precise location**; also declare **Approximate location** if coarse permission/provider/logging yields it. Apple: **Precise Location** (and **Coarse Location** if actually collected). Purpose: app functionality. Manual map entry works when GPS is denied; report location is still required. No background location. |
 | Written report | Category, note and capture time go to the API. Google: **Other user-generated content**; Apple: **Other User Content**, app functionality. The note is optional. Do not write private personal details. |
-| Phone number | The reviewed app has a phone-account placeholder, not real SMS login. For that binary, do not claim phone collection. **If phone login is enabled before release:** Google **Phone number**, **Account management**; Apple **Phone Number**, **App Functionality**, linked to the account. Include the SMS/identity provider, retention and deletion process. Never mark a collected number as anonymous. |
+| Phone number | Phone login (contract v0.5) is in the app: the number entered goes to the API, which stores only a keyed hash plus the last two digits. It is collected as soon as a citizen requests a code, even while no SMS provider is configured. Google **Phone number**, **Account management** and **App functionality**, optional; Apple **Phone Number**, **App Functionality**, linked to the user. Name the SMS/WhatsApp provider once one is chosen. Never mark a collected number as anonymous. |
+| Alias | Optional display name (1–60 characters), private unless the citizen turns on `alias_public`, then shown on their reports. Google **Name** (optional, app functionality); Apple **Name**, linked. **Helmut:** confirm the category; declaring it is the conservative choice. |
+| Installation ID | The app creates a random UUID (`X-Device-ID`) and sends it with every signed-in request; the server binds sessions to it. Google **Device or other IDs**; Apple **Device ID**, linked, app functionality. Push (not built, [decision](decisions/push-notifications.md)) would add an FCM token in the same category. |
 | Advertising/tracking | No ads, advertising ID, ad SDK, cross-app tracking or analytics SDK in the reviewed app. Google **Contains ads: No**; Apple **Data Used to Track You: No**. Recheck new SDKs and service logs. Permission to access the camera is not itself a separate collected-data type. |
 | Links and identifiers | Reports have public IDs; local follows/inbox/drafts are device-local. No verified anonymous-data guarantee exists. For Apple, conservatively mark submitted content/location **linked to user** unless the final service demonstrably de-identifies it before collection; phone data is linked when enabled. Audit backend identifiers/logs before answering either store's identifier categories. |
-| Sharing | Public photos/coordinates/notes are intentionally published; municipality/hosting/verifier and map/geocoder providers also need disclosure. Google user-initiated transfers and service-provider transfers can qualify for sharing exceptions, but collection remains reportable. **Helmut:** confirm actual consent/provider contracts before choosing any sharing exemption. |
-| Transport, retention, deletion | Release endpoints must use HTTPS. Do not answer **encrypted in transit: Yes** until all actual endpoints/providers satisfy it. **Borrar mis datos** only deletes local data; submitted public reports remain on the server. Do not claim server/account deletion exists. **Helmut:** publish an actual retention/support/deletion process and required URLs before submission; enable compliant account deletion if accounts are added. |
+| Sharing | Public photos/coordinates/notes are intentionally published; municipality/hosting/verifier and map/geocoder providers also need disclosure: address search and reverse lookup send the search text or coordinates to OpenStreetMap Nominatim (`nominatim.openstreetmap.org`), and map tiles come from the configured tile server (`TILE_URL`). Google user-initiated transfers and service-provider transfers can qualify for sharing exceptions, but collection remains reportable. **Helmut:** confirm actual consent/provider contracts before choosing any sharing exemption. |
+| Transport, retention, deletion | Release endpoints must use HTTPS. Do not answer **encrypted in transit: Yes** until all actual endpoints/providers satisfy it. **Borrar mis datos** only deletes local data; submitted public reports remain on the server. Do not claim server/account deletion exists. Logout revokes the session on the server; the phone hash and owned reports stay. **Helmut:** publish an actual retention/support/deletion process and required URLs before submission; enable compliant account deletion if accounts are added. |
 
 **Helmut (Play Console):** use this worksheet in **App content → Data safety**, review each collected data type's
 purpose, required/optional status and sharing, and link an actual privacy policy. See
@@ -270,45 +272,80 @@ No privacy or support URL below is a live policy; replace every placeholder befo
 Use this copy only where the corresponding service is available. It deliberately promises neither automatic AI
 classification, SMS login, push notifications, official municipal participation nor a guaranteed repair deadline.
 
-| Field | Copy |
-| --- | --- |
-| Name (both stores) | Aldia |
-| Google Play short description | Reporta problemas de tu calle con foto y ubicación y consulta su estado. |
-| Apple subtitle | Tu ciudad, al día |
-| Apple keywords | ciudad,reportes,baches,calles,alumbrado,accesibilidad,comunidad,mapa |
-| Google Play category | Tools / Herramientas |
-| Apple primary / secondary category | Utilities / Utilidades; Social Networking / Redes sociales (optional) |
-| Support URL | `https://YOUR-DOMAIN/support` — **Helmut: publish and replace** |
-| Privacy policy URL | `https://YOUR-DOMAIN/privacy` — **Helmut: publish and replace** |
-| Data/account deletion URL if required | `https://YOUR-DOMAIN/delete-data` — **Helmut: implement/publish and replace** |
-| Support email | `SUPPORT_EMAIL_TO_REPLACE` — **Helmut: provide a monitored address** |
+Reviewed 2026-12-02 (Fernando, Notion CC-TASK-66) against the app on `develop` (`04b44b7`): tú register, Guatemalan
+wording from the copy review (PR #48: banqueta, poste de luz, tragante, celular), and the store name matching the
+launcher label `AlDía`. If the category labels change again, update the long description with them.
 
-Long description:
+| Field | Copy | Length / limit |
+| --- | --- | --- |
+| Name (both stores) | AlDía | 5 / 30 |
+| Google Play short description | Reporta problemas de tu calle con foto y ubicación y consulta su estado. | 72 / 80 |
+| Apple subtitle | Tu ciudad, al día | 17 / 30 |
+| Apple promotional text | Reporta baches, banquetas en mal estado o postes de luz dañados con una foto, y sigue su estado en el mapa. | 107 / 170 |
+| Apple keywords | reportes,baches,banquetas,calles,alumbrado,tragantes,accesibilidad,municipalidad,mapa,comunidad | 95 / 100 |
+| Google Play category | Tools / Herramientas | |
+| Apple primary / secondary category | Utilities / Utilidades; Social Networking / Redes sociales (optional) | |
+| Support URL | `https://YOUR-DOMAIN/support` — **Helmut: publish and replace** | |
+| Privacy policy URL | `https://YOUR-DOMAIN/privacy` — **Helmut: publish and replace** | |
+| Data/account deletion URL if required | `https://YOUR-DOMAIN/delete-data` — **Helmut: implement/publish and replace** | |
+| Support email | `SUPPORT_EMAIL_TO_REPLACE` — **Helmut: provide a monitored address** | |
+
+Apple keywords leave out words already in the name and subtitle (Apple indexes those), and use no spaces after commas.
+
+Long description (1,192 / 4,000 characters; paragraphs are single lines so they paste correctly):
 
 ```text
 Ayuda a poner tu ciudad al día.
 
-Con Aldia puedes reportar problemas de la vía pública con una foto tomada en el momento y la ubicación del lugar.
-Señala un bache, una luminaria apagada o una barrera de accesibilidad y consulta los reportes en el mapa o en la lista.
+Con AlDía puedes reportar problemas de la vía pública con una foto tomada en el momento y la ubicación del lugar. Señala un bache, una banqueta en mal estado, un poste de luz dañado o un tragante abierto, y consulta los reportes en el mapa o en la lista.
 
-• Elige el lugar y la categoría del problema.
-• Revisa reportes cercanos para evitar duplicados.
-• Toma una foto, añade una descripción y envía el reporte.
+• Marca el lugar en el mapa y elige la categoría del problema.
+• Revisa los reportes cercanos para no repetir uno que ya existe.
+• Toma una foto nueva, añade una descripción y envía el reporte.
 • Guarda un borrador o deja el envío pendiente cuando no tengas conexión.
-• Sigue reportes y consulta los cambios de estado al actualizar la app.
+• En Mis reportes mira tus envíos en lista o en mapa, y guarda con el corazón los reportes que quieres seguir.
+• Consulta los cambios de estado en Avisos al actualizar la app.
 
-La foto, la ubicación y la descripción del reporte se publican para ayudar a entender el problema. Evita incluir
-personas, placas de vehículos o información privada. Puedes ubicar el punto en el mapa si no deseas usar el GPS.
+Entras con tu número de celular, que nunca se publica.
 
-Aldia no incluye anuncios. La atención de los reportes depende de la disponibilidad del servicio y de la entidad
-responsable en cada lugar; enviar un reporte no garantiza una reparación ni un plazo de respuesta.
+La foto, la ubicación y la descripción del reporte se publican para ayudar a entender el problema. Evita incluir personas, placas de vehículos o información privada. Puedes ubicar el punto en el mapa si no deseas usar el GPS.
+
+AlDía no incluye anuncios. La atención de los reportes depende de la entidad responsable en cada lugar; enviar un reporte no garantiza una reparación ni un plazo de respuesta.
 ```
+
+The line "Entras con tu número de celular…" holds only for a build with `REQUIRE_CITIZEN_LOGIN=true` (the app default)
+and a working code delivery; remove it for an anonymous build. Both stores' reviewers must be able to sign in:
+**Helmut** gives them a demo number or the test account in the review notes.
 
 Initial internal-test release notes:
 
 ```text
-Primera versión de prueba de Aldia: reportes con foto y ubicación, mapa, borradores y consulta de estados.
-La verificación de categoría está en modo de prueba. Comparte tus observaciones con el equipo.
+Primera versión de prueba de AlDía: reportes con foto y ubicación, mapa, borradores y consulta de estados.
+La revisión automática de la foto está en fase de prueba. Comparte tus observaciones con el equipo.
+```
+
+### Privacy summary in Spanish (draft)
+
+A plain-language summary for the privacy policy page and the app's privacy text. It describes the code on `develop`
+(`04b44b7`); it is not legal advice and not a full policy. **Helmut:** fill in the controller, contact, retention and
+hosting before publishing, and have it reviewed.
+
+```text
+Privacidad en AlDía
+
+Qué se publica: la foto, la ubicación, la categoría y la descripción de cada reporte son públicas para que el municipio y los vecinos entiendan el problema. Antes de guardar la foto quitamos sus datos internos (EXIF), pero no podemos ocultar lo que se ve en ella: no fotografíes personas ni placas.
+
+Tu número de celular: lo usas para entrar. Guardamos el número solo como un código protegido (hash) y sus dos últimos dígitos; nunca se publica.
+
+Tu alias: es opcional y privado, salvo que decidas mostrarlo en tus reportes.
+
+Tu dispositivo: la app crea un identificador al azar para mantener tu sesión. Los borradores, los reportes que sigues y los avisos se guardan solo en tu celular.
+
+Servicios de terceros: para buscar direcciones, la app envía el texto de búsqueda o las coordenadas a OpenStreetMap (Nominatim), y los mapas se cargan desde un servidor de mapas.
+
+Lo que no hacemos: no mostramos anuncios, no usamos identificadores de publicidad ni te rastreamos entre otras apps, y no pedimos tu ubicación en segundo plano.
+
+Borrar tus datos: «Borrar mis datos» en Perfil elimina los datos guardados en tu celular. Los reportes enviados siguen publicados. Para pedir que borremos tu cuenta y tus reportes, escríbenos a [CORREO DE SOPORTE].
 ```
 
 **Helmut (both consoles):** paste/review the copy, choose actual supported countries and audience, upload screenshots
