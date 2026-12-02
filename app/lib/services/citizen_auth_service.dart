@@ -230,7 +230,7 @@ class PhoneAuthService extends ChangeNotifier implements AuthService {
       }
     } catch (_) {
       throw const CitizenAuthException(
-        'Sesión borrada de este dispositivo. No se pudo revocar en el servidor; vuelve a verificar tu número cuando tengas conexión.',
+        'Sesión borrada de este dispositivo, pero no se pudo cerrar en el servidor. Vuelve a verificar tu número cuando tengas conexión.',
       );
     }
   }

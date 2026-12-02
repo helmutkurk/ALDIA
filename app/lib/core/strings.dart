@@ -17,9 +17,9 @@ class S {
     'Tu privacidad',
   ];
   static const onboardingBodies = [
-    'Baches, aceras, luminarias y más. Envías una foto y el punto en el mapa; el municipio da seguimiento.',
-    'Toma la foto desde la acera, justo donde está el problema. No se aceptan fotos de la galería ni de personas.',
-    'La foto y el punto del reporte son públicos. Entras con tu número de teléfono, que nunca se publica.',
+    'Baches, banquetas, postes de luz y más. Envías una foto y el punto en el mapa; el municipio da seguimiento.',
+    'Toma la foto desde la banqueta, justo donde está el problema. No se aceptan fotos de la galería ni de personas.',
+    'La foto y el punto del reporte son públicos. Entras con tu número de celular, que nunca se publica.',
   ];
   static String onboardingPage(int current, int total) =>
       'Página $current de $total';
@@ -49,9 +49,9 @@ class S {
   static const takePhoto = 'Tomar foto';
   static const retakePhoto = 'Tomar otra foto';
   static const photoRequired =
-      'La foto se toma en el momento, desde la acera. No fotografíes personas.';
+      'La foto se toma en el momento, desde la banqueta. No fotografíes personas.';
   static const noteLabel = 'Descripción (opcional)';
-  static const noteHint = 'Ej. Hueco grande frente a la escuela';
+  static const noteHint = 'Ej. Bache grande frente a la escuela';
 
   static const sending = 'Enviando…';
   static const resultVerified = 'Reporte verificado';
@@ -78,14 +78,14 @@ class S {
       '¿Eliminar este reporte sin enviar? Se perderá su foto.';
   static const draftBannerHelp = 'Tienes un reporte sin terminar.';
   static const mapFallback =
-      'No se pudo cargar la agrupación del mapa; se muestran reportes sueltos.';
+      'No se pudieron agrupar los reportes del mapa; se muestran uno por uno.';
   static const pinReport = 'Reporte';
   static const openCluster = 'Ver la lista de reportes';
   static String clusterSheetTitle(int count) => count == 1
       ? '1 reporte en esta zona'
       : '${clusterCount(count)} en esta zona';
   static const filtersLabel = 'Filtros de reportes';
-  static const duplicateOfTitle = 'Ya está reportado';
+  static const duplicateOfTitle = 'Reporte principal';
   static const viewMainReport = 'Ver el reporte principal';
   static const officialMessage = 'Mensaje del municipio';
   static const received = 'Recibido';
@@ -103,13 +103,13 @@ class S {
   static const adjustLocation = 'Ajustar ubicación';
   static const openSettings = 'Abrir ajustes';
   static const locationDeniedForever =
-      'Permiso denegado para siempre. Abre ajustes o elige el punto en el mapa.';
+      'El permiso de ubicación está bloqueado. Abre ajustes o elige el punto en el mapa.';
   static const locationServiceOff =
       'GPS apagado. Actívalo o elige el punto en el mapa.';
   static const locationUnavailable =
       'No hay señal de ubicación. Elige el punto en el mapa.';
   static const poorAccuracy =
-      'La precisión supera 50 m. Reintenta el GPS o ajusta el punto en el mapa.';
+      'La ubicación tiene un margen de error de más de 50 m. Reintenta el GPS o ajusta el punto en el mapa.';
   static const confirmLocation = 'Confirmar ubicación';
   static const locating = 'Buscando ubicación…';
   static const edit = 'Editar';
@@ -190,7 +190,8 @@ class S {
       'Tamaño estimado de envío: ${(bytes / 1024).ceil().humanizedCount()} KB';
   static String age(DateTime created, DateTime now) {
     final d = now.difference(created);
-    if (d.inDays > 0) return 'Hace ${d.inDays} días';
+    if (d.inDays == 1) return 'Hace 1 día';
+    if (d.inDays > 1) return 'Hace ${d.inDays} días';
     if (d.inHours > 0) return 'Hace ${d.inHours} h';
     return 'Hace ${d.inMinutes.clamp(0, 59)} min';
   }
