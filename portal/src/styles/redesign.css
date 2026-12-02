@@ -1935,7 +1935,7 @@ body.landing-open {
 .queue-list > li {
   grid-template-columns:
     64px minmax(220px, 1fr) 96px 150px minmax(240px, 300px)
-    auto;
+    184px; /* fixed: an auto column sizes per grid and shifts the header */
   column-gap: 20px;
 }
 .queue-columns > * {
@@ -1963,7 +1963,7 @@ body.landing-open {
   .queue-list > li {
     grid-template-columns:
       64px minmax(220px, 1fr) 96px 150px minmax(240px, 300px)
-      auto;
+      184px;
     grid-template-areas: none;
   }
   .queue-list > li > * {
@@ -2469,5 +2469,41 @@ body.landing-open {
   .report-handling {
     position: sticky;
     top: 24px;
+  }
+}
+
+/* #5: every control in a triage row has the same height. */
+.queue-actions {
+  justify-content: flex-end;
+  align-items: stretch;
+}
+.queue-assign .assignment-form {
+  align-items: stretch;
+}
+@media (max-width: 700px) {
+  .queue-actions {
+    justify-content: flex-start;
+  }
+  .queue-quick,
+  .queue-more summary,
+  .queue-assign input,
+  .queue-assign button {
+    height: var(--control-touch);
+  }
+}
+
+/* #7: on narrower desktops the filters wrap inside their own group, and
+   "Más filtros" stays on the first row instead of getting a row of its own. */
+@media (min-width: 1001px) {
+  .filters {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .filters-main {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .filters-more {
+    flex: none;
   }
 }
