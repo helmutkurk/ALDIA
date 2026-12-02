@@ -183,3 +183,20 @@ it('keeps a real area while the map starts hidden, as on phones', () => {
   view.setViewBounds([-90.6, 14.55, -90.45, 14.7]);
   expect(view.getZoom()).toBeGreaterThan(9);
 });
+
+it('draws the citizen app category glyph inside each pin', () => {
+  const { container } = setup();
+  view.renderReports([report({ category: 'pothole' })]);
+  const icon = container.querySelector('.status-pin .pin-icon');
+  expect(icon.getAttribute('aria-hidden')).toBe('true');
+  expect(icon.querySelector('path').getAttribute('d')).toContain('19.53');
+});
+
+it('returns to the Guatemala City start view', () => {
+  setup();
+  view.flyToPlace({ latitude: 15.5, longitude: -88 });
+  view.showStart();
+  const [west, south, east, north] = view.getBbox();
+  expect((west + east) / 2).toBeCloseTo(-90.5069, 3);
+  expect((south + north) / 2).toBeCloseTo(14.6349, 2);
+});

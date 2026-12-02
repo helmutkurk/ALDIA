@@ -1,7 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import { t } from './src/i18n.js';
 
-const proxy = { '/api': 'http://localhost:8000' };
+// 127.0.0.1, not localhost: Node may resolve localhost to ::1, where another
+// local service (e.g. a WSL relay) can answer instead of the API.
+const proxy = { '/api': 'http://127.0.0.1:8000' };
 
 export default defineConfig(({ mode }) => ({
   // The one-command local stack receives configuration from its parent only.

@@ -22,6 +22,7 @@ import { ui, t } from './i18n.js';
 import { loadWorkspace } from './workspace-load.js';
 import { createMapKpis } from './map-kpis.js';
 import { createLanding } from './landing.js';
+import { createMapEmptyNotice } from './map-empty.js';
 
 // Guatemala City and its neighbours. A linked view outside this area, or wider
 // than about one city, opens on the default city view instead.
@@ -141,6 +142,16 @@ export function createPortal({
     detailsFactory: (report) =>
       createReportDetails(report, { api, signal: controller?.signal }),
   });
+  const mapEmpty = createMapEmptyNotice(mapElement.parentElement, {
+    onShowCity: () => map.showStart?.(),
+    onClearFilters: () => {
+      const { sort } = store.getState().filters;
+      store.setFilters(sort ? { sort } : {});
+      store.setOffset(0);
+      syncHash();
+      scheduleLoad();
+    },
+  });
   const panel = createPanel(panelElement, {
     api,
     onFiltersChange(filters) {
@@ -246,6 +257,7 @@ export function createPortal({
   let previousReports, previousFilters;
   const unsubscribe = store.subscribe((state) => {
     panel.render(state);
+    mapEmpty.render(state);
     header?.update(query());
     if (
       state.reports !== previousReports ||
@@ -372,6 +384,7 @@ export function createPortal({
       selection.clear();
       unsubscribeStaff();
       unsubscribe();
+      mapEmpty.destroy();
       landing?.destroy();
       header?.destroy();
       toggle.remove();

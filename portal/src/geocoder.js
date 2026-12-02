@@ -43,24 +43,16 @@ export function createPlaceSearch(
   button.type = 'submit';
   const controls = element('div', 'search-controls');
   controls.append(input, button);
-  const hint = element('details', 'search-hint');
-  const hintToggle = element('summary', '', '?');
-  hintToggle.setAttribute('aria-label', 'Ayuda de búsqueda');
-  hintToggle.title = t.searchHelp;
-  const help = element('p', 'muted', t.searchHelp);
+  // No visible "?" popover: the hint stays for screen readers, and the map
+  // already credits OpenStreetMap, whose data the search uses.
+  const help = element('p', 'sr-only', t.searchHelp);
   help.id = 'place-help';
   const status = element('p', 'search-status');
   status.id = 'place-status';
   status.setAttribute('role', 'status');
   const results = element('ul', 'place-results');
   results.setAttribute('aria-label', t.placeResults);
-  const attribution = element('a', 'search-attribution', t.searchAttribution);
-  attribution.href = 'https://www.openstreetmap.org/copyright';
-  const hintBody = element('div', 'search-hint-body');
-  hintBody.append(help, attribution);
-  hint.append(hintToggle, hintBody);
-  controls.append(hint);
-  form.append(label, controls, status, results);
+  form.append(label, controls, help, status, results);
   root.replaceChildren(form);
   let timer;
   let deadline;

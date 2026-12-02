@@ -126,7 +126,6 @@ export const t = Object.freeze({
   placeResults: 'Lugares encontrados',
   placeCount: (count) =>
     `${count} lugares encontrados. Usa la flecha abajo o Tab para elegir.`,
-  searchAttribution: 'Búsqueda © OpenStreetMap',
   category: 'Categoría',
   allCategories: 'Todas las categorías',
   status: 'Resultado del verificador',
@@ -227,6 +226,15 @@ export const ui = Object.freeze({
     resolved: 'Resueltos',
     closed: 'Cerrados',
     hidden: 'Ocultos',
+  },
+  mapEmpty: {
+    title: 'No hay reportes en esta zona',
+    helpFiltered:
+      'Ningún reporte coincide con los filtros en esta parte del mapa. Quita los filtros o mira toda la ciudad.',
+    helpArea:
+      'Nadie ha reportado problemas aquí todavía. Mueve el mapa o vuelve a ver toda la ciudad.',
+    clear: 'Quitar filtros',
+    city: 'Ver toda la ciudad',
   },
   groupLetters: {
     pending: 'P',

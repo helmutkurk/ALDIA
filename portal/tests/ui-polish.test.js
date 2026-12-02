@@ -45,7 +45,6 @@ it('reserves square thumbnails, two note lines, selection and large touch target
     'min-height: 44px',
   );
   expect(rule(source, '.report-button')).toContain('min-height: 96px');
-  expect(rule(css('map'), '.search-hint summary')).toContain('width: 44px');
 });
 
 it('defines a 1100px twelve-column dashboard with cards and mobile/tablet boundaries', () => {

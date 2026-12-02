@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { reportState, STATE_GROUPS, stateLabel } from './states.js';
 import { ui } from './i18n.js';
-import { categoryLabel } from './categories.js';
+import { categoryIcon, categoryLabel } from './categories.js';
 import { createReportDetails } from './report-details.js';
 import { statusLabel, t } from './i18n.js';
 
@@ -248,6 +248,8 @@ export function createReportMap(
         pin.className = `status-pin status-pin--${report.status} state-pin--${STATE_GROUPS[reportState(report)]}`;
         pin.dataset.letter = ui.groupLetters[STATE_GROUPS[reportState(report)]];
         pin.setAttribute('aria-hidden', 'true');
+        // Same category glyph as the citizen app's pins; the letter badge keeps the state readable without color.
+        pin.append(categoryIcon(report.category, 'pin-icon'));
         const label = t.selectReport(
           categoryLabel(report.category),
           `${stateLabel(reportState(report))}. ${statusLabel(report)}`,
@@ -300,6 +302,10 @@ export function createReportMap(
       refreshing = false;
     },
     /** @param {{latitude: number, longitude: number}} place */
+    /** Back to the start view: Guatemala City at the start zoom. */
+    showStart() {
+      map.setView(center, zoom, { animate: false });
+    },
     flyToPlace({ latitude, longitude }) {
       map.flyTo([latitude, longitude], 15, {
         animate: !(

@@ -2038,24 +2038,6 @@ body.landing-open {
   font-size: 14px;
 }
 
-/* Map search: the help toggle is a real round button aligned with the field. */
-.search-hint > summary {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-.search-hint > summary::-webkit-details-marker {
-  display: none;
-}
 .search-controls {
   align-items: center;
 }
@@ -2171,11 +2153,6 @@ body.landing-open {
     display: none;
   }
 }
-.search-hint > summary {
-  min-height: 0;
-  min-width: 0;
-  box-sizing: border-box;
-}
 /* Tablet top bar: avatar, name and "Cerrar sesión" in one compact row. */
 @media (min-width: 701px) and (max-width: 1000px) {
   .account-card:has(.account-logout) {
@@ -2222,4 +2199,94 @@ body.landing-open {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
   }
+}
+
+/* Empty map: a clear card over the map, not only a line in the list. The
+   wrapper lets the map pan; only the card takes clicks. */
+.map-region {
+  position: relative;
+}
+.map-empty {
+  position: absolute;
+  inset: 0;
+  /* above Leaflet controls (1000); top-anchored so the zoom buttons stay free */
+  z-index: 1001;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding: 56px 16px 16px;
+  pointer-events: none;
+}
+.map-empty[hidden] {
+  display: none;
+}
+.map-empty-card {
+  pointer-events: auto;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(380px, 100%);
+  box-sizing: border-box;
+  padding: 20px 20px 18px;
+  border-radius: 16px;
+  border-top: 6px solid var(--state-work);
+  background: var(--surface);
+  box-shadow:
+    0 12px 32px rgb(31 41 51 / 22%),
+    0 0 0 1px rgb(31 41 51 / 8%);
+  text-align: center;
+}
+.map-empty-icon {
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  border-radius: 50%;
+  background: var(--warning-container);
+  color: var(--state-work);
+}
+.map-empty-title {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+.map-empty-help {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.map-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.map-empty-actions button {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-empty-actions button[hidden] {
+  display: none;
+}
+.map-empty-primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.map-empty-secondary {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+.map-empty-actions button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
