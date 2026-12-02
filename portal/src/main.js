@@ -79,7 +79,12 @@ export function createPortal({
   staffRoot.id = 'staff-access';
   const staffPanel = createStaffPanel(staffRoot, staff, api);
   staffRoot.hidden = true;
-  const query = () => ({ ...store.getState().filters, bbox: map.getBbox() });
+  // With a zone chosen, the list covers that zone's box, not whatever else the map shows.
+  const query = () => {
+    const filters = store.getState().filters;
+    const bbox = zoneById(filters.zone)?.bbox ?? map.getBbox();
+    return { ...filters, bbox: [...bbox] };
+  };
   const selection = createSelection(side, {
     api,
     staff,
@@ -151,7 +156,15 @@ export function createPortal({
       createReportDetails(report, { api, signal: controller?.signal }),
   });
   const mapEmpty = createMapEmptyNotice(mapElement.parentElement, {
-    onShowCity: () => map.showStart?.(),
+    onShowCity: () => {
+      // The whole city means no zone either.
+      const { zone, ...rest } = store.getState().filters;
+      if (zone) {
+        store.setFilters(rest);
+        syncZone('');
+      }
+      map.showStart?.();
+    },
     onClearFilters: () => {
       const { sort } = store.getState().filters;
       store.setFilters(sort ? { sort } : {});

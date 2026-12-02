@@ -117,3 +117,37 @@ it('moves the map when a zone is chosen in the filter and keeps it in the filter
   select.dispatchEvent(new window.Event('change', { bubbles: true }));
   expect(map.showZone).toHaveBeenLastCalledWith(null, { fit: true });
 });
+
+it('"Ver toda la ciudad" also drops the zone', async () => {
+  vi.useFakeTimers();
+  window.history.replaceState(null, '', '/#/?zone=10');
+  const panelElement = document.createElement('aside');
+  const mapElement = document.createElement('div');
+  const wrapper = document.createElement('div');
+  wrapper.append(panelElement, mapElement);
+  document.body.append(wrapper);
+  const map = {
+    getBbox: vi.fn(() => [-91, 14, -90, 15]),
+    renderReports: vi.fn(),
+    focusReport: vi.fn(),
+    showZone: vi.fn(),
+    showStart: vi.fn(),
+    invalidateSize: vi.fn(),
+    destroy: vi.fn(),
+  };
+  const api = {
+    getReports: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+    getReport: vi.fn(),
+    getStats: vi.fn().mockResolvedValue(null),
+  };
+  app = createPortal({ panelElement, mapElement, api, mapFactory: () => map });
+  expect(map.showZone).toHaveBeenLastCalledWith(zoneById('10'), { fit: true });
+  await vi.advanceTimersByTimeAsync(300);
+  const city = [...wrapper.querySelectorAll('.map-empty button')].find(
+    (button) => button.textContent === 'Ver toda la ciudad',
+  );
+  city.click();
+  expect(map.showZone).toHaveBeenLastCalledWith(null, { fit: true });
+  expect(map.showStart).toHaveBeenCalled();
+  expect(panelElement.querySelector('#zone-filter').value).toBe('');
+});

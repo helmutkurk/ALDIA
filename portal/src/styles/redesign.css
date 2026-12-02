@@ -2582,3 +2582,43 @@ body.landing-open {
 .timeline {
   overflow-wrap: anywhere;
 }
+
+/* #3 (follow-up): search and filter chips also reach 44px on phones. */
+@media (max-width: 700px) {
+  .place-search .search-controls input,
+  .place-search .search-button,
+  .filter-chips button {
+    min-height: var(--control-touch);
+  }
+}
+
+/* Responsive check: the category table scrolls sideways on phones instead of
+   breaking headers letter by letter. */
+.stat-cross .category-groups {
+  overflow-x: auto;
+}
+.stat-cross .category-groups table {
+  min-width: 560px;
+}
+.stat-cross .category-groups th,
+.stat-cross .category-groups td {
+  white-space: nowrap;
+}
+
+/* Responsive check: "Más filtros" is wide enough for its labels and dates. */
+@media (min-width: 1001px) {
+  .filters-more[open] .filters-more-body {
+    width: min(420px, calc(100vw - 32px));
+  }
+}
+@media (min-width: 1001px) {
+  .filters-more-body label.filter-field input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    min-height: 34px;
+    margin-left: 8px;
+    border: 0;
+    background: transparent;
+  }
+}
