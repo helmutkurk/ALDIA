@@ -7,6 +7,7 @@ import {
 } from './states.js';
 import { uuidPattern } from './api.js';
 import { ui, staffError } from './i18n.js';
+import { DEPARTMENTS, suggestedDepartment } from './departments.js';
 
 /** Shared, cancellable staff controls for details and triage rows. Server validates roles.
  * @param {HTMLElement} root @param {{report: object, api: object, staff: object, onSaved?: () => void, duplicateOf?: string}} options
@@ -20,11 +21,22 @@ export function createStaffActions(
   let alive = true;
   const form = element('form', 'transition-form');
   form.append(element('h3', '', ui.transition));
+  const current = reportState(report);
+  form.append(
+    element('p', 'current-state', `${ui.currentState}: ${stateLabel(current)}`),
+  );
   const status = element('p');
   status.setAttribute('role', 'status');
   const next = element('select');
   next.name = 'to';
   const targets = legalNextStates(report, staff.getRole());
+  // A placeholder, so "Nuevo estado" never looks already chosen (e.g. "Nuevo").
+  const placeholder = element('option', '', ui.chooseState);
+  placeholder.value = '';
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  next.append(placeholder);
+  next.required = true;
   for (const id of targets) {
     const option = element('option', '', stateLabel(id));
     option.value = id;
@@ -38,6 +50,10 @@ export function createStaffActions(
     return input;
   };
   field(ui.nextState, next, 'to');
+  if (current === 'oculto' && targets.length)
+    form.append(
+      element('p', 'muted', ui.hiddenRestoreOnly(stateLabel(targets[0]))),
+    );
   const publicNote = field(ui.publicNote, element('textarea'), 'public_note');
   publicNote.maxLength = 280;
   const internalNote = field(
@@ -73,15 +89,41 @@ export function createStaffActions(
     root.append(element('p', 'muted', ui.noTransitions));
   }
   const assignment = element('form', 'assignment-form');
-  const assignLabel = element('label', '', ui.assignee);
+  const assignLabel = element('label', '', ui.assignTo);
   const assignee = element('input');
   assignee.name = 'assignee';
   assignee.maxLength = 60;
   assignee.value = report.assignee ?? '';
-  assignLabel.append(assignee);
+  assignee.autocomplete = 'off';
+  // Department suggestions; any other crew or person can still be typed.
+  const departments = element('datalist');
+  departments.id = `departments-${report.id}`;
+  for (const name of DEPARTMENTS) {
+    const option = element('option');
+    option.value = name;
+    departments.append(option);
+  }
+  assignee.setAttribute('list', departments.id);
+  const suggestion = suggestedDepartment(report.category);
+  if (suggestion) assignee.placeholder = suggestion;
+  assignLabel.append(assignee, departments);
   const assign = element('button', '', ui.assign);
   assign.type = 'submit';
-  assignment.append(assignLabel, assign);
+  assignment.append(assignLabel);
+  if (suggestion && assignee.value !== suggestion) {
+    const suggest = element(
+      'button',
+      'assign-suggest',
+      ui.suggestedDepartment(suggestion),
+    );
+    suggest.type = 'button';
+    suggest.addEventListener('click', () => {
+      assignee.value = suggestion;
+      assignee.focus();
+    });
+    assignment.append(suggest);
+  }
+  assignment.append(assign);
   /** @param {() => Promise<unknown>} perform @param {HTMLButtonElement} button */
   async function save(perform, button) {
     button.disabled = true;
@@ -101,6 +143,10 @@ export function createStaffActions(
   }
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (!next.value) {
+      status.textContent = ui.chooseStateFirst;
+      return;
+    }
     if (!legalNextStates(report, staff.getRole()).includes(next.value)) return;
     const requirement = noteRequirement(reportState(report), next.value);
     if (requirement === 'internal' && !internalNote.value.trim()) {

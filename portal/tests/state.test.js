@@ -46,7 +46,7 @@ describe('report store and filters', () => {
     store.setReports({ items: [report()], total: 1 });
     store.selectReport(report().id);
     expect(store.getState().selectedId).toBe(report().id);
-    store.setFilters({ category: 'graffiti', status: 'pending' });
+    store.setFilters({ category: 'graffiti' });
     expect(store.getState()).toMatchObject({
       reports: [],
       total: 0,

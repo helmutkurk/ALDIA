@@ -151,3 +151,13 @@ it('ignores late results after editing, handles malformed data and honors a cust
   );
   expect(root.textContent).toContain('No se encontraron lugares');
 });
+
+it('has no visible help popover and keeps the hint for screen readers', () => {
+  setup();
+  expect(document.querySelector('details, summary')).toBeNull();
+  const help = document.getElementById('place-help');
+  expect(help.className).toBe('sr-only');
+  expect(
+    document.querySelector('input').getAttribute('aria-describedby'),
+  ).toContain('place-help');
+});

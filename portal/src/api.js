@@ -1,4 +1,4 @@
-import { FILTER_KEYS } from './filters.js';
+import { API_FILTER_KEYS } from './filters.js';
 import { createRequest } from './api-request.js';
 export { ApiError } from './api-request.js';
 
@@ -40,9 +40,11 @@ export function createApiClient({
   function filteredUrl(path, query) {
     const url = new URL(path, base);
     if (query.bbox) url.searchParams.set('bbox', query.bbox.join(','));
-    for (const name of FILTER_KEYS.filter((key) => key !== 'bbox')) {
+    for (const name of API_FILTER_KEYS) {
       if (query[name]) url.searchParams.set(name, query[name]);
     }
+    // The government sees only reports whose photo passed verification.
+    url.searchParams.set('status', 'verified');
     return url;
   }
   return {
@@ -108,7 +110,7 @@ export function createApiClient({
         options,
       );
     },
-    /** @param {'review'|'rejected'} tab @param {ReportQuery} [query] @param {import('./api-types.js').ReadOptions} [options] @returns {Promise<ReportPage>} */
+    /** @param {'review'|'in_review'} tab @param {ReportQuery} [query] @param {import('./api-types.js').ReadOptions} [options] @returns {Promise<ReportPage>} */
     getQueue(tab, query = {}, options) {
       const url = new URL('queue', base);
       url.searchParams.set('tab', tab);

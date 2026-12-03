@@ -17,7 +17,7 @@ npm run dev
 ```
 
 Open <http://localhost:5173>. The map starts in Guatemala City at
-`[14.6349, -90.5069]`. Vite proxies `/api` to `http://localhost:8000`.
+`[14.6349, -90.5069]`. Vite proxies `/api` to `http://127.0.0.1:8000`.
 Run the API separately; development and production include no bundled reports or
 photographs. Tests use synthetic fixtures and mocked fetch.
 For HTTP development the API needs `ENV=dev` so its session cookie can work

@@ -44,7 +44,8 @@ describe('reports API client', () => {
     const url = new URL(fetchImpl.mock.calls[0][0]);
     expect(url.origin).toBe('https://api.example.test');
     expect(url.searchParams.has('category')).toBe(false);
-    expect(url.searchParams.has('status')).toBe(false);
+    // Only verified reports reach the government portal.
+    expect(url.searchParams.get('status')).toBe('verified');
   });
 
   it('preserves the contract error object and HTTP status', async () => {

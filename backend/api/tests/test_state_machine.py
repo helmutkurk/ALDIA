@@ -90,11 +90,9 @@ def test_operator_permissions(source: str, target: str) -> None:
 
 @pytest.mark.parametrize(("source", "target"), sorted(LEGAL))
 def test_required_notes(source: str, target: str) -> None:
-    skip = (
-        source in FLOW
-        and target in FLOW
-        and FLOW.index(target) - FLOW.index(source) > 1
-    )
+    rank = {"nuevo": 0, "en_revision": 1, "programado": 2, "en_proceso": 2}
+    rank["resuelto"] = 3
+    skip = source in rank and target in rank and rank[target] - rank[source] > 1
     required = (
         skip
         or target in {"no_procede", "fuera_de_competencia"}

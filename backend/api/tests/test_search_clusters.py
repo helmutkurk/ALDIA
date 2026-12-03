@@ -121,14 +121,15 @@ def test_q_combines_with_filters_and_paging(client: TestClient) -> None:
 def test_q_treats_wildcards_literally_and_hides_hidden(client: TestClient) -> None:
     add(client, note="50% del carril")
     add(client, note="sin porcentaje")
-    hidden = add(client, state="oculto", note="oculto secreto")
+    add(client, state="oculto", note="oculto secreto")
     assert len(ids(client, q="50%")) == 1
     assert ids(client, q="%") == ids(client, q="50%")
     assert ids(client, q="_") == set()
     assert ids(client, q="secreto") == set()
     enable_staff(client)
     staff = client.get("/api/reports", params={"q": "secreto"}, headers=OPERATOR)
-    assert {i["id"] for i in staff.json()["items"]} == {hidden}
+    # Hidden reports stay out of the list for staff too (portal shows no "Ocultos").
+    assert staff.json()["items"] == []
 
 
 def test_q_is_limited_and_not_serialized(client: TestClient) -> None:

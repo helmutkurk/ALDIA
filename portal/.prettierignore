@@ -5,3 +5,5 @@ package-lock.json
 .env
 .env.*
 !.env.example
+# Generated zone outlines (OpenStreetMap), kept compact.
+src/zones-gt.data.json

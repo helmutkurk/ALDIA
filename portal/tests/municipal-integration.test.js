@@ -161,7 +161,7 @@ it('serializes every filter safely, paginates on server and restores filters fro
   );
 });
 
-it('clears private timelines immediately when staff mode ends on a deep report link', async () => {
+it('shows no status history (verified photos only) and clears staff controls when staff mode ends', async () => {
   const report = municipalReport({
     events: [
       {
@@ -194,11 +194,12 @@ it('clears private timelines immediately when staff mode ends on a deep report l
   const { pageElement } = setupPortal(fetchImpl);
   staff.setToken('x'.repeat(32));
   await flush();
-  expect(pageElement.textContent).toContain('Solo personal');
-  staff.clear();
+  expect(pageElement.querySelector('.timeline, #report-timeline')).toBeNull();
+  expect(pageElement.textContent).not.toContain('Historial de estados');
   expect(pageElement.textContent).not.toContain('Solo personal');
+  staff.clear();
   await flush();
-  expect(pageElement.textContent).toContain('Público');
+  expect(pageElement.textContent).not.toContain('Solo personal');
   expect(pageElement.querySelector('.transition-form')).toBeNull();
   expect(
     document.querySelector('#staff-username').closest('[hidden]'),
@@ -244,7 +245,7 @@ it('renders hostile timeline and nearby data literally, selects duplicates and s
     mapFactory: () => ({ destroy() {} }),
   });
   await flush();
-  expect(root.textContent).toContain('<svg onload=bad>');
+  expect(root.textContent).not.toContain('<svg onload=bad>');
   expect(root.querySelector('[onload]')).toBeNull();
   expect(root.querySelector('.nearby-thumbnail')).toBeNull();
   [...root.querySelectorAll('button')]
@@ -405,6 +406,7 @@ it('refreshes retained map results after changing a report on its detail page', 
   window.history.replaceState(null, '', `/${href}`);
   window.dispatchEvent(new window.HashChangeEvent('hashchange'));
   await flush();
+  pageElement.querySelector('[name=to]').value = 'en_revision';
   submit(pageElement.querySelector('.transition-form'));
   await flush();
   expect(current.state).toBe('en_revision');

@@ -58,3 +58,10 @@ cases, report page, triage, statistics).
 - Toolbar controls share one height (36 px on desktop, 44 px touch targets on phones): period buttons, CSV separator and download, triage inputs and buttons.
 - Report page: both columns start on the same line, primary actions ("Guardar", "Asignar") are filled buttons, the test-verification notice is a calm warning box, one column on phones.
 - Phones: title first, then a 2 x 2 summary strip, then the "Ver mapa" button. Tablets: summary strip on top, list and map side by side.
+
+## Map icons and empty map (2026-12-02)
+
+- Map pins and list rows use the citizen app's category icons (Material Icons, the same glyphs as `app/lib/core/categories.dart`). The pin color is the state, and a small letter badge on top keeps the state readable without color.
+- When the visible map area has no reports, a card over the map says so, with "Quitar filtros" (only when filters are set) and "Ver toda la ciudad". The line in the list stays.
+- The search field no longer has the "?" help popover. The hint stays for screen readers, and the map credits OpenStreetMap.
+- The dev proxy targets `127.0.0.1:8000` instead of `localhost:8000`, so a service on `[::1]:8000` (for example a WSL relay) cannot answer in place of the API.

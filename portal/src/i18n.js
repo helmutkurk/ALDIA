@@ -126,7 +126,6 @@ export const t = Object.freeze({
   placeResults: 'Lugares encontrados',
   placeCount: (count) =>
     `${count} lugares encontrados. Usa la flecha abajo o Tab para elegir.`,
-  searchAttribution: 'Búsqueda © OpenStreetMap',
   category: 'Categoría',
   allCategories: 'Todas las categorías',
   status: 'Resultado del verificador',
@@ -153,7 +152,6 @@ export const t = Object.freeze({
   verification: 'Comprobaciones de verificación',
   verificationPending: 'Verificación pendiente.',
   stubWarning: 'Verificación de prueba: no es una verificación real.',
-  stubSuffix: ' (prueba)',
   modelVerification: 'Verificación automática',
   heuristicVerification:
     'Verificación técnica automática (lugar, hora, nitidez, exposición). No clasifica el tipo de problema.',
@@ -181,14 +179,6 @@ export const t = Object.freeze({
 export const RESOLUTIONS = Object.freeze(Object.keys(t.resolutions));
 
 export const STATUSES = Object.freeze(Object.keys(t.statuses));
-
-/** @param {import('./api.js').Report} report */
-export function statusLabel(report) {
-  return (
-    t.statuses[report.status] +
-    (report.verification?.mode === 'stub' ? t.stubSuffix : '')
-  );
-}
 
 const dateFormatter = new Intl.DateTimeFormat('es-GT', {
   dateStyle: 'medium',
@@ -220,6 +210,7 @@ export const ui = Object.freeze({
     duplicado: 'Duplicado',
     oculto: 'Oculto',
   },
+  closedPrefix: 'Cerrado',
   groups: {
     pending: 'Pendiente',
     open: 'Abiertos',
@@ -227,6 +218,15 @@ export const ui = Object.freeze({
     resolved: 'Resueltos',
     closed: 'Cerrados',
     hidden: 'Ocultos',
+  },
+  mapEmpty: {
+    title: 'No hay reportes en esta zona',
+    helpFiltered:
+      'Ningún reporte coincide con los filtros en esta parte del mapa. Quita los filtros o mira toda la ciudad.',
+    helpArea:
+      'Nadie ha reportado problemas aquí todavía. Mueve el mapa o vuelve a ver toda la ciudad.',
+    clear: 'Quitar filtros',
+    city: 'Ver toda la ciudad',
   },
   groupLetters: {
     pending: 'P',
@@ -283,6 +283,9 @@ export const ui = Object.freeze({
   includeOldLong: 'Incluir reportes antiguos',
   statusFilter: 'Estado',
   moreFilters: 'Más filtros',
+  zoneFilter: 'Zona',
+  allZones: 'Todas las zonas',
+  zoneName: (id) => `Zona ${id}`,
   mainNav: 'Principal',
   brandTagline: 'Portal de gobierno',
   municipality: 'Municipio',
@@ -333,6 +336,16 @@ export const ui = Object.freeze({
   clusterError: 'No se pudieron cargar los grupos del mapa.',
   transition: 'Cambiar estado',
   nextState: 'Nuevo estado',
+  currentState: 'Estado actual',
+  chooseState: 'Elige el nuevo estado',
+  chooseStateFirst: 'Elige primero el nuevo estado.',
+  hiddenRestoreOnly: (state) =>
+    `Este reporte está oculto: solo se puede restaurar a su estado anterior («${state}»).`,
+  assignTo: 'Departamento o cuadrilla',
+  suggestedDepartment: (name) => `Sugerido: ${name}`,
+  reportDetail: 'Detalle del reporte',
+  closeDetail: 'Cerrar detalle',
+  openFullPage: 'Abrir página completa',
   publicNote: 'Nota pública',
   internalNote: 'Nota interna',
   reasonRequired:
@@ -351,18 +364,10 @@ export const ui = Object.freeze({
     'La sesión caducó o las credenciales no son válidas. Inicia sesión de nuevo.',
   unavailable:
     'El modo personal no está disponible en el servidor. Contacta con la administración.',
-  timeline: 'Historial de estados',
-  noEvents: 'No hay eventos registrados.',
   created: 'Creado',
   verified: 'Verificado',
   changed: 'Estado actualizado',
   coordinates: 'Coordenadas',
-  actors: {
-    system: 'Sistema',
-    operator: 'Operador',
-    supervisor: 'Supervisor',
-    admin: 'Administrador',
-  },
   zoomPhoto: 'Ampliar foto',
   closePhoto: 'Cerrar foto ampliada',
   nearby: 'Posibles duplicados cercanos',
@@ -373,13 +378,15 @@ export const ui = Object.freeze({
     'Para marcar un duplicado, lleva primero el reporte a En revisión.',
   triage: 'Bandeja de revisión',
   review: 'Por revisar',
-  rejected: 'Rechazadas por verificador',
+  in_review: 'En revisión',
   age: (hours) =>
     hours >= 48
       ? `hace ${Math.floor(hours / 24)} d`
       : `hace ${Math.max(0, Math.floor(hours))} h`,
   triageSub:
     'Reportes nuevos para revisar, asignar y mover de estado. Los más antiguos primero.',
+  triageSubInReview:
+    'Reportes que ya pasaron a revisión: asígnalos, prográmalos o ciérralos. Los más antiguos primero.',
   triageFoot:
     'Las operadoras no pueden anular un rechazo del verificador; una supervisora sí, con un motivo interno. Cada cambio queda en el historial del reporte.',
   queueColumns: Object.freeze([
@@ -396,6 +403,12 @@ export const ui = Object.freeze({
     pending: 'Verificación pendiente',
   }),
   queueQuick: 'Pasar a revisión',
+  queueQuickBusy: 'Pasando…',
+  queueMoved: (title, state) =>
+    `${title} pasó a «${state}». Lo encuentras en la pestaña «${state}».`,
+  queueSaved: 'Cambio guardado.',
+  openReport: 'Abrir reporte',
+  closeNotice: 'Cerrar aviso',
   stats: Object.freeze({
     title: 'Estadísticas',
     scope: 'Zona visible en el mapa · filtros actuales · hora de Guatemala',
@@ -436,7 +449,7 @@ export const ui = Object.freeze({
   }),
   queueMore: 'Más',
   queueEmptyReview: 'Todo al día. No hay reportes pendientes de revisión.',
-  queueEmptyRejected: 'No hay reportes rechazados para revisar.',
+  queueEmptyInReview: 'No hay reportes en revisión.',
   queueError: 'No se pudo cargar la bandeja.',
   staffNeeded: 'Inicia sesión en Modo personal para gestionar la bandeja.',
   override: 'Anular rechazo',

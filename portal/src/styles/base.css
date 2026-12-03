@@ -81,18 +81,18 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
   line-height: 1.2;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 h2 {
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
   line-height: 1.35;
   font-weight: 600;
 }
 h3 {
-  font-size: 0.9375rem;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 .muted,
@@ -228,7 +228,7 @@ button:disabled {
   min-height: 44px;
   color: var(--on-bar);
   font-weight: 800;
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
   letter-spacing: -0.04em;
   text-decoration: none;
 }
@@ -262,7 +262,7 @@ button:disabled {
   border-radius: var(--radius-sm);
   color: var(--on-bar);
   background: transparent;
-  font-size: 0.95rem;
+  font-size: var(--text-md);
   text-decoration: none;
   transition: background-color 120ms ease-out;
 }

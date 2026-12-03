@@ -1,7 +1,8 @@
 import {
-  STATES,
-  GROUPS,
+  SHOWN_STATES,
+  SHOWN_GROUPS,
   stateLabel,
+  chipLabel,
   reportState,
   STATE_GROUPS,
 } from './states.js';
@@ -14,7 +15,8 @@ export { element } from './dom.js';
 export { createReportDetails } from './report-details.js';
 import { CATEGORIES, categoryLabel } from './categories.js';
 import { filterReports } from './state.js';
-import { RESOLUTIONS, STATUSES, statusLabel, t } from './i18n.js';
+import { ZONES } from './zones-gt.js';
+import { RESOLUTIONS, t } from './i18n.js';
 
 /**
  * @param {HTMLElement} root
@@ -41,6 +43,28 @@ export function createPanel(
   const moreBody = element('div', 'filters-more-body');
   moreFilters.append(moreBody);
   filters.append(mainFilters, moreFilters);
+  // "Más filtros" behaves like a popover: a click elsewhere or Escape closes it.
+  // On phones the same disclosure sits inline in the filter sheet, so it stays open there.
+  const closeMore = (event) => {
+    if (!moreFilters.open) return;
+    if (window.getComputedStyle(moreBody).position !== 'absolute') return;
+    if (event.type === 'keydown') {
+      if (event.key !== 'Escape') return;
+      moreFilters.open = false;
+      moreFilters.querySelector('summary').focus();
+      return;
+    }
+    // Tab out of the popover closes it; a window refocus (no relatedTarget) does not.
+    const target =
+      event.type === 'focusout'
+        ? /** @type {FocusEvent} */ (event).relatedTarget
+        : event.target;
+    if (target && !moreFilters.contains(/** @type {Node} */ (target)))
+      moreFilters.open = false;
+  };
+  document.addEventListener('pointerdown', closeMore);
+  moreFilters.addEventListener('focusout', closeMore);
+  moreFilters.addEventListener('keydown', closeMore);
   function select(id, label, allLabel, options, target = moreBody) {
     const group = element('div', 'filter-field');
     const labelNode = element('label', '', label);
@@ -65,12 +89,6 @@ export function createPanel(
     CATEGORIES,
     mainFilters,
   );
-  const status = select(
-    'status-filter',
-    t.status,
-    t.allStatuses,
-    STATUSES.map((id) => ({ id, label: t.statuses[id] })),
-  );
   const resolution = select(
     'resolution-filter',
     t.resolution,
@@ -81,14 +99,15 @@ export function createPanel(
     'state-group-filter',
     ui.statusFilter,
     ui.allGroups,
-    GROUPS.map((id) => ({ id, label: ui.groups[id] })),
+    // No "Pendiente" (verified only) and no "Ocultos" (hidden reports are left out).
+    SHOWN_GROUPS.map((id) => ({ id, label: ui.groups[id] })),
     mainFilters,
   );
   const stateInput = select(
     'state-filter',
     ui.state,
     ui.allStates,
-    STATES.map((id) => ({ id, label: stateLabel(id) })),
+    SHOWN_STATES.map((id) => ({ id, label: stateLabel(id) })),
   );
   const sort = select(
     'sort-filter',
@@ -100,14 +119,21 @@ export function createPanel(
     })),
     mainFilters,
   );
+  const zone = select(
+    'zone-filter',
+    ui.zoneFilter,
+    ui.allZones,
+    ZONES.map(({ id }) => ({ id, label: ui.zoneName(id) })),
+    mainFilters,
+  );
   mainFilters.prepend(group.parentElement);
   const controls = {
     category,
-    status,
     resolution,
     state_group: group,
     state: stateInput,
     sort,
+    zone,
   };
   for (const [name, label, type] of [
     ['created_from', ui.from, 'date'],
@@ -145,7 +171,6 @@ export function createPanel(
       group.value = STATE_GROUPS[stateInput.value];
     const next = {
       category: category.value,
-      status: status.value,
       resolution: resolution.value,
     };
     for (const [key, input] of Object.entries(controls)) {
@@ -199,7 +224,6 @@ export function createPanel(
   function render(state) {
     root.setAttribute('aria-busy', String(state.phase === 'loading'));
     category.value = state.filters.category;
-    status.value = state.filters.status;
     resolution.value = state.filters.resolution;
     for (const [key, input] of Object.entries(controls)) {
       if (input.type === 'checkbox')
@@ -223,7 +247,9 @@ export function createPanel(
                 ? ui.sorts[value]
                 : key === 'include_old'
                   ? ui.includeOld
-                  : value;
+                  : key === 'zone'
+                    ? ui.zoneName(value)
+                    : value;
       const chip = element('button', '', `${label} ×`);
       chip.type = 'button';
       chip.setAttribute('aria-label', ui.removeFilter(label));
@@ -293,7 +319,7 @@ export function createPanel(
           'aria-label',
           t.selectReport(
             categoryLabel(report.category),
-            `${stateLabel(reportState(report))}. ${statusLabel(report)}`,
+            chipLabel(reportState(report)),
           ),
         );
         button.replaceChildren(
@@ -321,6 +347,7 @@ export function createPanel(
     render,
     destroy() {
       sheet.destroy();
+      document.removeEventListener('pointerdown', closeMore);
       photos.abort();
       filters.removeEventListener('change', onChange, true);
       retry.removeEventListener('click', onRetry);

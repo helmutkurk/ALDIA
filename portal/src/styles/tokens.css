@@ -57,6 +57,18 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2.5rem;
+  /* UI audit 2026-12-02: one scale for controls, radii and type (see docs/UI_AUDIT.md). */
+  --space-7: 2rem;
+  --control-h: 36px;
+  --control-h-sm: 30px;
+  --control-touch: 44px;
+  --radius-pill: 999px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
   --shadow-raised: 0 16px 32px -16px rgb(16 24 40 / 35%);
   --series-received: #2a6aa6;
   --series-resolved: #1e7b4c;

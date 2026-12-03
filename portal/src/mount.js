@@ -1,4 +1,4 @@
-import { GROUPS } from './states.js';
+import { SHOWN_GROUPS } from './states.js';
 import { ui, t } from './i18n.js';
 
 /** Static map chrome is translated here so UI copy stays in i18n.js. */
@@ -34,7 +34,7 @@ export function mountPortal(createPortal) {
   help.textContent = t.mapHelp;
   const legend = document.createElement('ul');
   legend.className = 'map-legend';
-  for (const status of GROUPS) {
+  for (const status of SHOWN_GROUPS) {
     const item = document.createElement('li');
     const dot = document.createElement('span');
     dot.className = `legend-dot state-pin--${status}`;

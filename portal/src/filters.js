@@ -1,11 +1,11 @@
 import { CATEGORIES } from './categories.js';
 import { GROUPS, STATES } from './states.js';
 import { RESOLUTIONS, STATUSES } from './i18n.js';
+import { ZONE_IDS } from './zones-gt.js';
 
 export const FILTER_KEYS = Object.freeze([
   'bbox',
   'category',
-  'status',
   'resolution',
   'state_group',
   'state',
@@ -14,7 +14,13 @@ export const FILTER_KEYS = Object.freeze([
   'assignee',
   'sort',
   'include_old',
+  // Client-only: the map shows this zone; never sent to the API.
+  'zone',
 ]);
+/** Keys the API understands; `zone` only moves the map. */
+export const API_FILTER_KEYS = Object.freeze(
+  FILTER_KEYS.filter((key) => key !== 'bbox' && key !== 'zone'),
+);
 export const SORTS = Object.freeze([
   'newest',
   'oldest',
@@ -38,6 +44,7 @@ export function parseFilters(hash) {
       state_group: GROUPS,
       sort: SORTS,
       include_old: ['true'],
+      zone: ZONE_IDS,
     };
     if (enums[key] && !enums[key].includes(value)) continue;
     if (

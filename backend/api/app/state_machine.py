@@ -48,6 +48,10 @@ CITIZEN_STATE_LABELS: dict[str, str] = {
 }
 OPEN_STATES = ("nuevo", "en_revision", "programado", "en_proceso")
 _FLOW = (*OPEN_STATES, "resuelto")
+# Step size for "a forward skip needs a reason". The portal no longer offers
+# "programado" (2026-12-03), so it ranks with "en_proceso": en_revision ->
+# en_proceso is one step.
+_RANK = {"nuevo": 0, "en_revision": 1, "programado": 2, "en_proceso": 2, "resuelto": 3}
 
 
 class InvalidTransition(ValueError):
@@ -80,7 +84,7 @@ _RULES: dict[tuple[str, str], Rule] = {
         for state in ("no_procede", "fuera_de_competencia", "duplicado")
     },
     **{
-        (source, target): Rule(note_required=target_index - source_index > 1)
+        (source, target): Rule(note_required=_RANK[target] - _RANK[source] > 1)
         for source_index, source in enumerate(_FLOW)
         for target_index, target in enumerate(_FLOW)
         if target_index > source_index
