@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'strings.dart';
+
 /// Report category. Ids are the contract ids (documentation/api-contract.md).
 /// The final MVP list depends on what the verifier can recognize in photos.
 class ReportCategory {
@@ -21,6 +23,14 @@ class ReportCategory {
 
   final String id;
   final String label;
+
+  String labelFor(BuildContext context) {
+    final strings = S.of(context);
+    if (!strings.isEnglish) return label;
+    final canonical = categoryById(id).label;
+    return canonical == id ? label : strings.text(canonical);
+  }
+
   final IconData icon;
 }
 
@@ -60,9 +70,12 @@ ReportCategory categoryById(String id) {
   );
 }
 
-String categoryGroupLabel(String group) => switch (group) {
+String categoryGroupLabel(
+  String group, {
+  LocalizedStrings strings = const LocalizedStrings('es'),
+}) => strings.text(switch (group) {
   'movilidad' => 'Movilidad',
   'espacio_publico' => 'Espacio público',
   'servicios' => 'Servicios',
   _ => group,
-};
+});

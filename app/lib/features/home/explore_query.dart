@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/categories.dart';
+import '../../core/strings.dart';
 import '../../core/citizen_states.dart';
 import '../../data/cluster_query.dart';
 import '../../data/clusters_api.dart';
@@ -279,6 +280,11 @@ class ExploreQuery extends ChangeNotifier {
   static bool _matches(Report r, String needle) => [
     categoryById(r.category).label,
     citizenStateFor(r.citizenState).label,
+    const LocalizedStrings('en').text(categoryById(r.category).label),
+    citizenStateFor(
+      r.citizenState,
+      strings: const LocalizedStrings('en'),
+    ).label,
     r.note ?? '',
   ].any((text) => text.toLowerCase().contains(needle));
 

@@ -55,7 +55,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(S.reportDetail)),
+      appBar: AppBar(title: Text(S.of(context).reportDetail)),
       body: FutureBuilder<Report>(
         future: _detail,
         builder: (context, snapshot) {
@@ -97,7 +97,7 @@ class _DetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final category = categoryById(report.category);
-    final state = citizenStateFor(report.citizenState);
+    final state = citizenStateFor(report.citizenState, strings: S.of(context));
     final events = report.events.where((e) => e.toState != null).toList();
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -109,7 +109,7 @@ class _DetailBody extends StatelessWidget {
       children: [
         if (loading) ...[
           Semantics(
-            label: 'Actualizando reporte',
+            label: S.of(context).text('Actualizando reporte'),
             child: const LinearProgressIndicator(),
           ),
           const SizedBox(height: 8),
@@ -117,15 +117,22 @@ class _DetailBody extends StatelessWidget {
         if (loadFailed) ...[
           Semantics(
             liveRegion: true,
-            child: const Text(
-              'No se pudo actualizar el reporte. Se muestran los últimos datos disponibles.',
+            child: Text(
+              S
+                  .of(context)
+                  .text(
+                    'No se pudo actualizar el reporte. Se muestran los últimos datos disponibles.',
+                  ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text(S.retry)),
+          TextButton(onPressed: onRetry, child: Text(S.of(context).retry)),
         ],
         Semantics(
           header: true,
-          child: Text(category.label, style: theme.textTheme.headlineSmall),
+          child: Text(
+            category.labelFor(context),
+            style: theme.textTheme.headlineSmall,
+          ),
         ),
         const SizedBox(height: AldiaSpace.l),
         ClipRRect(
@@ -137,7 +144,9 @@ class _DetailBody extends StatelessWidget {
               child: ReportPhoto(
                 url: context.read<ReportRepository>().photoUrl(report),
                 fit: BoxFit.contain,
-                semanticLabel: S.photoLabel(category.label, state.label),
+                semanticLabel: S
+                    .of(context)
+                    .photoLabel(category.labelFor(context), state.label),
               ),
             ),
           ),
@@ -148,14 +157,14 @@ class _DetailBody extends StatelessWidget {
         Text(state.explanation, style: theme.textTheme.bodyLarge),
         const SizedBox(height: AldiaSpace.l),
         Text(
-          report.createdAt.formattedDateTime(),
+          report.createdAt.formattedDateTime(S.of(context).languageCode),
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: AldiaSpace.xs),
         Text(
-          S.reference(report.id),
+          S.of(context).reference(report.id),
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -164,7 +173,10 @@ class _DetailBody extends StatelessWidget {
           const SizedBox(height: AldiaSpace.xl),
           Semantics(
             header: true,
-            child: Text('Descripción', style: theme.textTheme.titleMedium),
+            child: Text(
+              S.of(context).text('Descripción'),
+              style: theme.textTheme.titleMedium,
+            ),
           ),
           const SizedBox(height: AldiaSpace.s),
           Text(report.note!, style: theme.textTheme.bodyLarge),
@@ -181,7 +193,7 @@ class _DetailBody extends StatelessWidget {
                   Semantics(
                     header: true,
                     child: Text(
-                      S.officialMessage,
+                      S.of(context).officialMessage,
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
@@ -199,7 +211,10 @@ class _DetailBody extends StatelessWidget {
         const SizedBox(height: AldiaSpace.xxl),
         Semantics(
           header: true,
-          child: Text(S.timeline, style: theme.textTheme.titleLarge),
+          child: Text(
+            S.of(context).timeline,
+            style: theme.textTheme.titleLarge,
+          ),
         ),
         const SizedBox(height: AldiaSpace.m),
         for (final event in events) _TimelineEntry(event: event),
@@ -215,7 +230,10 @@ class _DetailBody extends StatelessWidget {
                 const SizedBox(height: AldiaSpace.xxl),
                 Semantics(
                   header: true,
-                  child: Text(S.nearbyHint, style: theme.textTheme.titleMedium),
+                  child: Text(
+                    S.of(context).nearbyHint,
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
                 const SizedBox(height: AldiaSpace.m),
                 for (final item in items) ...[
@@ -237,12 +255,15 @@ class _DetailBody extends StatelessWidget {
           const SizedBox(height: AldiaSpace.xxl),
           Semantics(
             header: true,
-            child: Text(S.checks, style: theme.textTheme.titleLarge),
+            child: Text(
+              S.of(context).checks,
+              style: theme.textTheme.titleLarge,
+            ),
           ),
           const SizedBox(height: AldiaSpace.m),
           ChecksList(
             verification: report.verification!,
-            category: category.label,
+            category: category.labelFor(context),
           ),
         ],
       ],
@@ -257,7 +278,7 @@ class _TimelineEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = citizenStateFor(event.toState);
+    final state = citizenStateFor(event.toState, strings: S.of(context));
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AldiaSpace.m),
@@ -291,7 +312,7 @@ class _TimelineEntry extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: AldiaSpace.xs),
                       child: Text(
-                        event.at.formattedDateTime(),
+                        event.at.formattedDateTime(S.of(context).languageCode),
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: scheme.onSurfaceVariant),
                       ),
@@ -329,7 +350,7 @@ class _DuplicateHint extends StatelessWidget {
       if (context.mounted) {
         unawaited(HapticsHelper.error());
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text(S.loadError)));
+            .showSnackBar(SnackBar(content: Text(S.of(context).loadError)));
       }
     }
   }
@@ -350,7 +371,7 @@ class _DuplicateHint extends StatelessWidget {
                   child: Semantics(
                     header: true,
                     child: Text(
-                      S.duplicateOfTitle,
+                      S.of(context).duplicateOfTitle,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
@@ -359,7 +380,7 @@ class _DuplicateHint extends StatelessWidget {
             ),
             const SizedBox(height: AldiaSpace.s),
             Text(
-              S.duplicateHint,
+              S.of(context).duplicateHint,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -367,7 +388,7 @@ class _DuplicateHint extends StatelessWidget {
             const SizedBox(height: AldiaSpace.m),
             TextButton(
               onPressed: () => _open(context),
-              child: const Text(S.viewMainReport),
+              child: Text(S.of(context).viewMainReport),
             ),
           ],
         ),

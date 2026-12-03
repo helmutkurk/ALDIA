@@ -95,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (_) {
       if (mounted && token == _draftLoadToken) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text(S.storageError)));
+            .showSnackBar(SnackBar(content: Text(S.of(context).storageError)));
       }
     }
   }
@@ -163,15 +163,15 @@ class _HomeScreenState extends State<HomeScreen> {
           // (decision 15, Figma), matching Inicio's white hero.
           : AppBar(
               title: Text(switch (_tab) {
-                HomeTab.home => S.appName,
-                HomeTab.notices => 'Avisos',
-                HomeTab.mine => S.myReports,
-                _ => 'Perfil',
+                HomeTab.home => S.of(context).appName,
+                HomeTab.notices => S.of(context).text('Avisos'),
+                HomeTab.mine => S.of(context).myReports,
+                _ => S.of(context).text('Perfil'),
               }),
               actions: [
                 if (_tab == HomeTab.home)
                   IconButton(
-                    tooltip: S.onboardingInfo,
+                    tooltip: S.of(context).onboardingInfo,
                     icon: const Icon(Icons.info_outline),
                     onPressed: () => showOnboardingGuide(context),
                   ),

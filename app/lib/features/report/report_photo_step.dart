@@ -17,15 +17,18 @@ class PhotoStep extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(S.photoRequired, style: Theme.of(context).textTheme.bodyLarge),
+      Text(
+        S.of(context).photoRequired,
+        style: Theme.of(context).textTheme.bodyLarge,
+      ),
       if (controller.missingPhoto)
-        const FlowNotice(S.missingPhoto, kind: BannerKind.warning),
+        FlowNotice(S.of(context).missingPhoto, kind: BannerKind.warning),
       if (controller.photoError)
-        const FlowNotice(S.photoError, kind: BannerKind.error),
+        FlowNotice(S.of(context).photoError, kind: BannerKind.error),
       if (controller.takingPhoto) ...[
         const LinearProgressIndicator(),
         const SizedBox(height: 12),
-        const Text('Abriendo cámara…'),
+        Text(S.of(context).text('Abriendo cámara…')),
       ],
       if (controller.photo == null) ...[
         const SizedBox(height: 16),
@@ -49,7 +52,9 @@ class PhotoStep extends StatelessWidget {
           onPressed: controller.takingPhoto ? null : () => _takePhoto(context),
           icon: const Icon(Icons.camera_alt_outlined),
           label: Text(
-            controller.takingPhoto ? 'Abriendo cámara…' : S.takePhoto,
+            controller.takingPhoto
+                ? S.of(context).text('Abriendo cámara…')
+                : S.of(context).takePhoto,
           ),
         ),
       ] else ...[
@@ -64,9 +69,11 @@ class PhotoStep extends StatelessWidget {
               controller.photo!.bytes,
               height: 220,
               fit: BoxFit.contain,
-              semanticLabel: S.photoAlternative,
-              errorBuilder: (_, _, _) =>
-                  const Icon(Icons.broken_image, semanticLabel: S.imageReason),
+              semanticLabel: S.of(context).photoAlternative,
+              errorBuilder: (_, _, _) => Icon(
+                Icons.broken_image,
+                semanticLabel: S.of(context).imageReason,
+              ),
             ),
           ),
         ),
@@ -75,7 +82,9 @@ class PhotoStep extends StatelessWidget {
           onPressed: controller.takingPhoto ? null : () => _takePhoto(context),
           icon: const Icon(Icons.camera_alt),
           label: Text(
-            controller.takingPhoto ? 'Abriendo cámara…' : S.retakePhoto,
+            controller.takingPhoto
+                ? S.of(context).text('Abriendo cámara…')
+                : S.of(context).retakePhoto,
           ),
         ),
       ],

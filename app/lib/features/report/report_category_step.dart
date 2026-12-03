@@ -18,18 +18,24 @@ class _CategoryStepState extends State<CategoryStep> {
   @override
   Widget build(BuildContext context) {
     final categories = widget.controller.categories
-        .where((c) => c.label.toLowerCase().contains(_query.toLowerCase()))
+        .where(
+          (c) =>
+              c.labelFor(context).toLowerCase().contains(_query.toLowerCase()),
+        )
         .toList();
     final groups = categories.map((c) => c.group).toSet();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(S.chooseCategory, style: Theme.of(context).textTheme.bodyLarge),
+        Text(
+          S.of(context).chooseCategory,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
         const SizedBox(height: 16),
         TextField(
           style: Theme.of(context).textTheme.bodyLarge,
-          decoration: const InputDecoration(
-            labelText: 'Buscar categoría',
+          decoration: InputDecoration(
+            labelText: S.of(context).text('Buscar categoría'),
             prefixIcon: Icon(Icons.search),
           ),
           textInputAction: TextInputAction.search,
@@ -37,8 +43,10 @@ class _CategoryStepState extends State<CategoryStep> {
           onChanged: (value) => setState(() => _query = value),
         ),
         if (categories.isEmpty)
-          const FlowNotice(
-            'No encontramos esa categoría. Prueba con otra palabra.',
+          FlowNotice(
+            S
+                .of(context)
+                .text('No encontramos esa categoría. Prueba con otra palabra.'),
           ),
         for (final group in groups) ...[
           Padding(
@@ -46,7 +54,7 @@ class _CategoryStepState extends State<CategoryStep> {
             child: Semantics(
               header: true,
               child: Text(
-                categoryGroupLabel(group),
+                categoryGroupLabel(group, strings: S.of(context)),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -114,7 +122,7 @@ class _CategoryRow extends StatelessWidget {
                   const SizedBox(width: AldiaSpace.l),
                   Expanded(
                     child: Text(
-                      category.label,
+                      category.labelFor(context),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: selected
                             ? scheme.onPrimaryContainer

@@ -28,7 +28,7 @@ class Landing extends StatelessWidget {
     final text = scheme.onSurface;
     final muted = scheme.onSurfaceVariant;
     return ColoredBox(
-      color: scheme.surface,
+      color: theme.scaffoldBackgroundColor,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -53,14 +53,18 @@ class Landing extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'Tu ciudad, AlDía',
+                  S.of(context).text('Tu ciudad, AlDía'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineMedium?.copyWith(color: text),
                 ),
               ),
               const SizedBox(height: AldiaSpace.m),
               Text(
-                'Reporta problemas de tu calle con una foto verificada.',
+                S
+                    .of(context)
+                    .text(
+                      'Reporta problemas de tu calle con una foto verificada.',
+                    ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge?.copyWith(color: muted),
               ),
@@ -74,7 +78,7 @@ class Landing extends StatelessWidget {
                 ),
                 onPressed: onReport,
                 icon: const Icon(Icons.add_a_photo_outlined, size: 24),
-                label: const Text('Reportar un problema'),
+                label: Text(S.of(context).text('Reportar un problema')),
               ),
               const SizedBox(height: AldiaSpace.s),
               OutlinedButton.icon(
@@ -94,7 +98,7 @@ class Landing extends StatelessWidget {
                     ),
                 onPressed: onExplore,
                 icon: const Icon(Icons.explore_outlined),
-                label: const Text('Explorar mi ciudad'),
+                label: Text(S.of(context).text('Explorar mi ciudad')),
               ),
               const SizedBox(height: AldiaSpace.l),
               HomeMapPreview(key: ValueKey(reloadToken), onExplore: onExplore),
@@ -116,8 +120,10 @@ class Landing extends StatelessWidget {
                     ),
                     Text(
                       snapshot.hasData
-                          ? 'reportes resueltos'
-                          : 'Reportes resueltos: dato no disponible',
+                          ? S.of(context).resolvedReports(snapshot.data!)
+                          : S
+                                .of(context)
+                                .text('Reportes resueltos: dato no disponible'),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                     ),
@@ -145,11 +151,11 @@ class DraftBanner extends StatelessWidget {
     final scheme = theme.colorScheme;
     final category = draft.categoryId == null
         ? null
-        : categoryById(draft.categoryId!).label;
+        : categoryById(draft.categoryId!).labelFor(context);
     final width = MediaQuery.sizeOf(context).width;
     final onCard = scheme.onPrimaryContainer;
     return ColoredBox(
-      color: scheme.surface,
+      color: theme.scaffoldBackgroundColor,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -198,7 +204,7 @@ class DraftBanner extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                S.continueDraft,
+                                S.of(context).continueDraft,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: onCard,
                                   fontWeight: FontWeight.w600,
@@ -206,7 +212,7 @@ class DraftBanner extends StatelessWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                S.draftBannerHelp,
+                                S.of(context).draftBannerHelp,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: onCard,
                                 ),
@@ -214,7 +220,9 @@ class DraftBanner extends StatelessWidget {
                               Text(
                                 [
                                   ?category,
-                                  S.age(draft.createdAt, DateTime.now()),
+                                  S
+                                      .of(context)
+                                      .age(draft.createdAt, DateTime.now()),
                                 ].join(' · '),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: onCard,

@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../core/strings.dart';
+
 class CapturedPhoto {
   const CapturedPhoto({
     required this.bytes,
@@ -23,9 +25,11 @@ abstract class PhotoService {
 
 /// Live camera, with an opt-in synthetic image for desktop/web debug demos.
 class CameraPhotoService implements PhotoService {
-  CameraPhotoService({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
+  CameraPhotoService({ImagePicker? picker, this.strings})
+    : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
+  final LocalizedStrings Function()? strings;
 
   @override
   Future<CapturedPhoto?> takePhoto() async {
@@ -33,7 +37,7 @@ class CameraPhotoService implements PhotoService {
         const bool.fromEnvironment('DEV_FAKE_CAMERA') &&
         defaultTargetPlatform != TargetPlatform.android &&
         defaultTargetPlatform != TargetPlatform.iOS) {
-      return _syntheticPhoto();
+      return _syntheticPhoto(strings?.call() ?? const LocalizedStrings('es'));
     }
     final file = await _picker.pickImage(
       source: ImageSource.camera,
@@ -50,7 +54,7 @@ class CameraPhotoService implements PhotoService {
 }
 
 /// Drawn locally: no bundled photo, gallery access or personal data.
-Future<CapturedPhoto> _syntheticPhoto() async {
+Future<CapturedPhoto> _syntheticPhoto(LocalizedStrings strings) async {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
   final paint = ui.Paint();
@@ -84,7 +88,7 @@ Future<CapturedPhoto> _syntheticPhoto() async {
   final label =
       (ui.ParagraphBuilder(ui.ParagraphStyle(fontSize: 23))
             ..pushStyle(ui.TextStyle(color: const ui.Color(0xffffffff)))
-            ..addText('DEMOSTRACIÓN · IMAGEN SINTÉTICA'))
+            ..addText(strings.text('DEMOSTRACIÓN · IMAGEN SINTÉTICA')))
           .build()
         ..layout(const ui.ParagraphConstraints(width: 610));
   canvas.drawParagraph(label, const ui.Offset(15, 12));

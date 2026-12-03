@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 
-/// Language of every date on screen.
+/// Spanish fallback for callers without a UI locale.
 const appLanguageCode = 'es';
 
 extension DateTimeX on DateTime? {
@@ -9,7 +9,7 @@ extension DateTimeX on DateTime? {
     if (this == null) return '—';
 
     return DateFormat(
-      "d 'de' MMMM 'de' y, HH:mm",
+      languageCode == 'en' ? 'MMM d, y, h:mm a' : "d 'de' MMMM 'de' y, HH:mm",
       languageCode,
     ).format(this!.toLocal());
   }
@@ -18,6 +18,9 @@ extension DateTimeX on DateTime? {
   String formattedDate([String languageCode = appLanguageCode]) {
     if (this == null) return '—';
 
-    return DateFormat('d MMM y', languageCode).format(this!.toLocal());
+    return DateFormat(
+      languageCode == 'en' ? 'MMM d, y' : 'd MMM y',
+      languageCode,
+    ).format(this!.toLocal());
   }
 }
