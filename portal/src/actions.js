@@ -129,10 +129,10 @@ export function createStaffActions(
     button.disabled = true;
     status.textContent = '';
     try {
-      await perform();
+      const result = await perform();
       if (alive) {
         status.textContent = ui.saved;
-        onSaved();
+        onSaved(result);
       }
     } catch (error) {
       if (alive && error.name !== 'AbortError')

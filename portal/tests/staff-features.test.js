@@ -547,6 +547,42 @@ describe('triage report detail', () => {
     expect(detail.hidden).toBe(true);
     expect(document.activeElement).toBe(title);
   });
+  it('sending a report back to "Nuevo" says it is in "Por revisar"', async () => {
+    const staff = session('operator');
+    const root = mount();
+    const item = report({ state: 'en_revision', assignee: 'Obras Públicas' });
+    let state = 'en_revision';
+    const fetchImpl = vi.fn(async (url, init = {}) => {
+      const path = new URL(url).pathname;
+      if (path.endsWith('/transition')) {
+        state = JSON.parse(init.body).to;
+        return json({ ...item, state, state_group: 'open' });
+      }
+      if (path.endsWith(`/reports/${item.id}`))
+        return json({ ...item, state, state_group: 'open' });
+      return json({ items: [item], total: 1, limit: 25, offset: 0 });
+    });
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    root
+      .querySelector('.queue-title')
+      .dispatchEvent(
+        new window.MouseEvent('click', { bubbles: true, cancelable: true }),
+      );
+    await flush();
+    const detail = root.querySelector('#triage-detail');
+    detail.querySelector('[name="to"]').value = 'nuevo';
+    submit(detail.querySelector('.transition-form'));
+    await flush();
+    expect(state).toBe('nuevo');
+    expect(root.querySelector('.triage-notice').textContent).toContain(
+      'Bache pasó a «Nuevo». Lo encuentras en la pestaña «Por revisar».',
+    );
+  });
   it('explains that a hidden report can only be restored', () => {
     const root = mount();
     controls(root, {

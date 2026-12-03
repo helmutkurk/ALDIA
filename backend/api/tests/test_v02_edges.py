@@ -270,7 +270,8 @@ def test_queue_rejected_assignment_and_filtering(client: TestClient) -> None:
     rejected = seed(client, state="rechazado_verificador", status="rejected")
     moved = seed(client, state="en_revision")
     result = client.get("/api/queue?tab=review", headers=OPERATOR).json()
-    assert [item["id"] for item in result["items"]] == [older, newer]
+    # Assigned "nuevo" reports stay in "Por revisar" (oldest first).
+    assert [item["id"] for item in result["items"]] == [assigned, older, newer]
     assert result["items"][0]["age_hours"] > result["items"][1]["age_hours"]
     in_review = client.get("/api/queue?tab=in_review", headers=OPERATOR).json()
     assert [item["id"] for item in in_review["items"]] == [moved]
