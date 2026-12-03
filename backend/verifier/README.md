@@ -130,6 +130,10 @@ photos and are sent without detection. If detection fails, the request answers
 | Faces | YuNet `face_detection_yunet_2023mar.onnx` (`cv2.FaceDetectorYN`) | MIT | [opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) |
 | Licence plates | `yolo-v9-t-640-license-plates-end2end.onnx` (`cv2.dnn`, whole frame plus 2 x 2 tiles) | MIT | [open-image-models](https://github.com/ankandrew/open-image-models) |
 
+Licence check before production: the plate weights are released under MIT but
+were trained with the GPL-3.0 YOLOv9 code; whether that reaches the weights is
+not settled. The verifier image grows to about 440 MB with OpenCV.
+
 Both run on the CPU with `opencv-python-headless`; a 4000 x 3000 photo takes
 about 0.4 s. The weights are not in this public repository. Download them and
 check their pinned SHA-256 sums, then mount the folder read-only:
