@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">
+  <title>AlDía</title>
+  <g transform="translate(6 6)">
+    <path
+      fill="#0B2A40"
+      d="M0 100 37 0H61L75 31 62 45 49 14 20 100Z M82 54 100 100H79L68 69Z"
+    />
+    <path fill="#FF7A59" d="M20 61 29 52 45 68 91 20 100 29 45 87Z" />
+  </g>
+</svg>

@@ -1,3 +1,4 @@
+import wordmarkOnDark from './assets/aldia-wordmark-on-dark.svg';
 import { element } from './dom.js';
 import { staffError, ui } from './i18n.js';
 
@@ -19,32 +20,6 @@ function svg(viewBox, shapes, className) {
   return node;
 }
 
-const logo = () =>
-  svg(
-    '0 0 40 40',
-    [
-      [
-        'path',
-        {
-          d: 'M20 3c-7.2 0-13 5.6-13 12.6C7 25 20 37 20 37s13-12 13-21.4C33 8.6 27.2 3 20 3z',
-          fill: '#5AA3DB',
-        },
-      ],
-      [
-        'path',
-        {
-          d: 'M14 16.5l4.2 4.2L26.5 12',
-          fill: 'none',
-          stroke: '#FFFFFF',
-          'stroke-width': '3.4',
-          'stroke-linecap': 'round',
-          'stroke-linejoin': 'round',
-        },
-      ],
-    ],
-    'landing-logo',
-  );
-
 /** First screen on load: staff sign-in on the right, product summary on the left. Anyone can
  * continue to the public map without an account; a restored or new staff session closes it.
  * @param {HTMLElement} root
@@ -61,11 +36,17 @@ export function createLanding(root, { api, staff, onClose, hide = [] }) {
   const intro = element('section', 'landing-intro');
   const brand = element('div', 'landing-brand');
   const brandText = element('div', 'landing-brand-text');
+  const brandName = document.createElement('img');
+  brandName.className = 'landing-brand-name';
+  brandName.src = wordmarkOnDark;
+  brandName.alt = 'AlDía';
+  brandName.width = 168;
+  brandName.height = 53;
   brandText.append(
-    element('span', 'landing-brand-name', 'ALDÍA'),
+    brandName,
     element('span', 'landing-brand-tagline', ui.brandTagline),
   );
-  brand.append(logo(), brandText);
+  brand.append(brandText);
   const pitch = element('div', 'landing-pitch');
   pitch.append(
     element('p', 'landing-headline', ui.landing.headline),

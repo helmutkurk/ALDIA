@@ -14,6 +14,7 @@ import {
   Sources,
   SourceRef,
   Story,
+  Wordmark,
 } from './components.jsx';
 import Legal, { legalTitles } from './Legal.jsx';
 import Technology from './Technology.jsx';
@@ -59,7 +60,7 @@ function Header({ config, path }) {
           aria-label="AlDía, inicio"
           onClick={() => setOpen(false)}
         >
-          AlDía<span aria-hidden="true">.</span>
+          <Wordmark />
         </a>
         <button
           className="menu-toggle"
@@ -516,7 +517,7 @@ function Footer() {
       <div className="site-footer container">
         <div>
           <a className="wordmark" href="#/">
-            AlDía<span aria-hidden="true">.</span>
+            <Wordmark onDark />
           </a>
           <p>La evidencia sigue. La ciudad avanza.</p>
         </div>
@@ -539,7 +540,7 @@ function Footer() {
         </div>
       </div>
       <div className="footer-wordmark" aria-hidden="true">
-        AlDía<span>.</span>
+        <Wordmark onDark decorative />
       </div>
     </footer>
   );

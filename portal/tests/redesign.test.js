@@ -11,11 +11,11 @@ afterEach(() => {
 
 const css = (name) => readFileSync(`src/styles/${name}.css`, 'utf8');
 
-it('shows the brand, municipality card and nav labels as text next to decorative icons', () => {
+it('shows the accessible brand, municipality card and nav labels', () => {
   const root = document.createElement('header');
   document.body.append(root);
   header = createSiteHeader(root, { onStaff: vi.fn() });
-  expect(root.querySelector('.brand-name').textContent).toBe('Aldia');
+  expect(root.querySelector('.brand-name').getAttribute('alt')).toBe('AlDía');
   expect(root.querySelector('.brand-tagline').textContent).toBe(
     'Portal de gobierno',
   );
