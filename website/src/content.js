@@ -7,11 +7,13 @@ export const sources = [
   {
     title: 'Muniguate Al Frente — atención de baches (2026)',
     url: 'https://muniguatealfrente.com/tu-reporte-hace-la-diferencia-asi-se-atienden-los-baches-en-tu-colonia/',
+    metric: { value: '~537', label: 'puntos de bacheo al mes' },
     note: 'Promedio de 537 puntos atendidos al mes entre noviembre de 2025 y enero de 2026; puntos de bacheo, no visitas de verificación medidas.',
   },
   {
     title: 'Memoria de Labores 2025 — Atención al Vecino, p. 12',
     url: 'https://docs.muniguate.com/2026/memoria/MEMORIAS_DE_LABORES_2025/48--MEMORIA-DE-LABORES-DIRECCION-DE-ATENCION-AL-VECINO.pdf#page=14',
+    metric: { value: '178,886', label: 'atenciones en 2025' },
     note: '178,886 atenciones por los canales del Call Center en 2025. Incluye distintos servicios; no es una cifra de baches.',
   },
   {
@@ -120,8 +122,11 @@ export const states = [
 ];
 
 export const team = [
-  ['MS', 'Maria Isabel Sagastume Giron', 'Portal municipal'],
-  ['FM', 'Fernando Mayo', 'App ciudadana'],
-  ['HK', 'Helmut Kurk Sierra', 'App ciudadana'],
-  ['LH', 'Lorenz Hermannstädter', 'Backend y verificador'],
+  ['MS', 'Maria Isabel Sagastume Giron', 'Portal municipal', 'isabel'],
+  ['FM', 'Fernando Mayo', 'App ciudadana', 'fernando'],
+  ['HK', 'Helmut Kurk Sierra', 'App ciudadana', 'helmut'],
+  ['LH', 'Lorenz Hermannstädter', 'Backend y verificador', 'lorenz'],
 ];
+
+// Add a slug only after its consented image is present in public/img/team/.
+export const teamPhotos = [];

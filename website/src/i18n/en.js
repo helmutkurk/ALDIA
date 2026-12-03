@@ -1,0 +1,361 @@
+// Plain US English — Codex, 2026-12-03.
+export default {
+  'AlDía, inicio': 'AlDía, home',
+  'Navegación principal': 'Main navigation',
+  'Descargar la app': 'Get the app',
+  'Portal municipal': 'Municipal portal',
+  'Sigamos la conversación': "Let's talk",
+  '¿Su municipalidad': 'Would your municipality',
+  'quiere probar AlDía?': 'like to try AlDía?',
+  'Estamos construyendo una forma de conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.':
+    'We are building a way to connect citizen evidence with municipal work. Learn about the project and discuss a trial with us.',
+  'Proyecto en desarrollo. La disponibilidad de cada acceso se indica en sus botones.':
+    'Project in development. Each button shows whether access is available.',
+  'De la calle a la solución': 'From the street to a solution',
+  'Problemas de la ciudad. Reportes con evidencia y seguimiento.':
+    'City problems. Reports with evidence and follow-up.',
+  'Baches, luminarias, basura, tragantes y banquetas: una foto para comunicar el problema y un historial para seguirlo. AlDía es un proyecto en desarrollo; las comprobaciones son heurísticas y la foto de cierre sigue pendiente.':
+    'Potholes, streetlights, trash, drains, and sidewalks: a photo to report the problem and a history to follow it. AlDía is in development. Checks use heuristics; closing photos are still pending.',
+  'Conoce la vida de un bache ': 'Follow the life of a pothole ',
+  Foto: 'Photo',
+  'El problema y su ubicación': 'The problem and its location',
+  Historial: 'History',
+  'Decisiones y seguimiento': 'Decisions and follow-up',
+  'Una cuadra. Dos posibilidades.': 'One block. Two possibilities.',
+  'La vida de un bache.': 'The life of a pothole.',
+  'El problema no termina cuando alguien lo reporta. Sigue esta historia ilustrativa desde el primer aviso hasta el cierre que queremos documentar.':
+    'Reporting a problem is just the start. Follow this illustrated story from the first report to the documented closure we want to build.',
+  'Tecnología con los pies en la calle': 'Technology grounded in street work',
+  'Construida para conectar.': 'Built to connect.',
+  'Explicada con claridad.': 'Clearly explained.',
+  'App Flutter, API Python y portal municipal JavaScript. Un verificador heurístico comprueba la foto; las decisiones municipales quedan en el historial.':
+    'A Flutter app, Python API, and JavaScript municipal portal. A heuristic verifier checks the photo; municipal decisions stay in the history.',
+  'Open311 de lectura y exportación CSV ya disponibles. Cuentas nominales, sesiones revocables y fotos sin EXIF. Reconocimiento de imágenes y foto de cierre en desarrollo.':
+    'Open311 read access and CSV exports are available. Individual staff accounts, revocable sessions, and photos without EXIF. Image recognition and closing photos are in development.',
+  'Conoce la tecnología ': 'Explore the technology ',
+  'El equipo': 'The team',
+  'Cuatro personas.': 'Four people.',
+  'Un trabajo compartido.': 'One shared effort.',
+  'Un equipo de estudiantes que desarrolla AlDía desde la app hasta la gestión municipal.':
+    'A student team building AlDía, from the app to municipal management.',
+  'La evidencia sigue. La ciudad avanza.':
+    'Evidence stays. The city moves forward.',
+  'Navegación del pie': 'Footer navigation',
+  'El proyecto': 'The project',
+  Inicio: 'Home',
+  Historia: 'Story',
+  Tecnología: 'Technology',
+  'Documentos legales': 'Legal documents',
+  Legal: 'Legal',
+  Privacidad: 'Privacy',
+  'Términos de uso': 'Terms of use',
+  'Aviso legal': 'Legal notice',
+  'Equipo AlDía': 'AlDía team',
+  'Proyecto en desarrollo': 'Project in development',
+  'Saltar al contenido': 'Skip to content',
+  'Página no encontrada': 'Page not found',
+  'El enlace no corresponde a una página de AlDía.':
+    'This link does not match an AlDía page.',
+  'Volver al inicio': 'Back to home',
+  Próximamente: 'Coming soon',
+  ': enlace aún no disponible.': ': link not yet available.',
+  'Descargar para Android': 'Get it for Android',
+  'Descargar para iOS': 'Get it for iOS',
+  'Imagen ilustrativa': 'Illustration',
+  'Fuentes públicas': 'Public sources',
+  'Fuentes y alcance de las cifras': 'Sources and scope of the figures',
+  'El problema': 'The problem',
+  'Reportar es el inicio.': 'Reporting is the start.',
+  'La evidencia debe seguir.': 'Evidence needs to follow.',
+  'Recibir una solicitud, comprobarla y saber qué pasó después son trabajos distintos.':
+    'Receiving a request, checking it, and finding out what happened next are separate tasks.',
+  'El espacio que queremos cubrir': 'The gap we want to fill',
+  'AlDía busca conectar reportes de baches, luminarias, basura, tragantes y banquetas con el trabajo municipal: comprobar la evidencia disponible, asignar responsables y conservar las decisiones.':
+    'AlDía aims to connect reports of potholes, streetlights, trash, drains, and sidewalks with municipal work: check available evidence, assign people, and keep a record of decisions.',
+  'La verificación no sustituye una inspección técnica. El antes y después con foto de cierre sigue en desarrollo.':
+    'Verification does not replace a technical inspection. Before-and-after views with a closing photo are still in development.',
+  'La solución': 'The solution',
+  'De una foto': 'From a photo',
+  'a un seguimiento claro.': 'to clear follow-up.',
+  '01 / Gestión municipal': '01 / Municipal management',
+  'Mapa, asignación manual, roles e historial para que el personal organice el trabajo y deje constancia de sus decisiones.':
+    'A map, manual assignment, roles, and history help staff organize work and record decisions.',
+  'Conoce el portal municipal': 'Explore the municipal portal',
+  '02 / Desde la calle': '02 / From the street',
+  'App ciudadana': 'Citizen app',
+  'Reporta baches, luminarias, basura, tragantes o banquetas con foto, ubicación, categoría y una descripción opcional. Consulta el estado de tu reporte.':
+    "Report potholes, streetlights, trash, drains, or sidewalks with a photo, location, category, and optional description. Check your report's status.",
+  'Disponibilidad de la app ciudadana': 'Citizen app availability',
+  '03 / Evidencia primero': '03 / Evidence first',
+  'Verificador automático': 'Automatic verifier',
+  'Comprobaciones heurísticas de calidad, lugar y frescura declarados; búsqueda de duplicados en la API.':
+    'Heuristic checks of photo quality, declared location, and declared age; duplicate detection in the API.',
+  'Cómo funciona el verificador': 'How the verifier works',
+  'Comprobaciones disponibles': 'Available checks',
+  Disponible: 'Available',
+  'La categoría se valida como opción admitida: el reconocimiento de imágenes está en desarrollo.':
+    'The category is checked against the allowed list. Image recognition is in development.',
+  '04 / La misma cuadra': '04 / The same block',
+  'Antes y después': 'Before and after',
+  'Objetivo en desarrollo: reunir foto inicial, foto de cierre y fecha. Hoy ya existen la foto inicial y el historial de estados y fechas.':
+    'In development: bring together the first photo, closing photo, and date. The first photo and a history of statuses and dates already exist.',
+  '05 / Datos que conectan': '05 / Connected data',
+  'Open311 y exportación': 'Open311 and exports',
+  'Lectura de reportes verificados y exportación CSV. El envío por entidad y la integración operativa requieren desarrollo.':
+    'Read access to verified reports and CSV exports. Sending to agencies and operational integration need further development.',
+  'Alcance de Open311 y la exportación': 'Scope of Open311 and exports',
+  'Capturas reales del producto con datos de demostración. Las cifras de las pantallas no representan resultados de AlDía.':
+    'Actual product screenshots with demo data. Figures on the screens are not AlDía results.',
+  'El estado se lee, también sin color.':
+    'Read the status, even without color.',
+  '«Verificado» significa que pasó las comprobaciones disponibles. No prueba la autenticidad de la escena ni sustituye una inspección técnica.':
+    '“Verified” means the report passed the available checks. It does not prove the scene is authentic or replace a technical inspection.',
+  'Para municipalidades': 'For municipalities',
+  'El trabajo tiene': 'Every task has',
+  'responsable e historial.': 'an owner and a history.',
+  'El portal reúne distintos problemas urbanos para que su equipo decida qué atender, a quién asignarlo y cómo comunicar el avance.':
+    'The portal brings different urban problems together so your team can choose what to address, who to assign, and how to share progress.',
+  'Del mapa ciudadano a la cola municipal · Datos de demostración.':
+    'From the citizen map to the municipal queue · Demo data.',
+  'Disponible hoy': 'Available now',
+  'Asignación manual y cuentas nominales':
+    'Manual assignment and individual staff accounts',
+  'Operador, supervisor y administrador, con permisos distintos e historial de cambios. El administrador gestiona cuentas mediante la API.':
+    'Operator, supervisor, and administrator roles have different permissions and a change history. Administrators manage accounts through the API.',
+  'En desarrollo': 'In development',
+  'Reglas por zona y categoría': 'Rules by area and category',
+  'El objetivo es orientar el reparto de trabajo según el territorio y el tipo de problema. Hoy la asignación es manual.':
+    'The goal is to route work by area and problem type. Assignment is manual today.',
+  'Lectura disponible · envío en desarrollo':
+    'Read access available · Sending in development',
+  'Integración con sus sistemas': 'Connect with your systems',
+  'Open311 GeoReport v2 permite consultar reportes verificados. El envío por entidad y la integración operativa requieren desarrollo.':
+    'Open311 GeoReport v2 provides read access to verified reports. Sending to agencies and operational integration need further development.',
+  'Cómo se conecta AlDía': 'How AlDía connects',
+  'La app envía a la API; la API consulta al verificador. El portal intercambia datos con la API. Open311 expone lecturas para sistemas municipales.':
+    'The app sends to the API; the API calls the verifier. The portal exchanges data with the API. Open311 provides read access for municipal systems.',
+  Flutter: 'Flutter',
+  ' · Android / iOS': ' · Android / iOS',
+  API: 'API',
+  FastAPI: 'FastAPI',
+  ' · Python': ' · Python',
+  Verificador: 'Verifier',
+  'Python · heurísticas': 'Python · heuristics',
+  'JavaScript · Vite · Leaflet': 'JavaScript · Vite · Leaflet',
+  'Reportes e historial': 'Reports and history',
+  Open311: 'Open311',
+  'GeoReport v2 · lectura': 'GeoReport v2 · Read access',
+  'Sistemas municipales': 'Municipal systems',
+  'Consumo por integrar': 'Integration pending',
+  Estimación: 'Estimate',
+  'Explora tus propios supuestos.': 'Explore your own assumptions.',
+  'Esto es un escenario ajustable. No son resultados medidos de AlDía ni una promesa de recuperación de garantías.':
+    'This is an adjustable scenario, not measured AlDía results or a promise to recover warranty payments.',
+  'Visitas de verificación': 'Verification visits',
+  'Visitas por mes': 'Visits per month',
+  '537 es una referencia de puntos de bacheo, usada aquí como supuesto de visitas. ':
+    '537 is a reference for pothole repair points, used here as an assumption for visits. ',
+  'Costo por visita: ': 'Cost per visit: ',
+  '(Estimación)': '(Estimate)',
+  'Q36–120 por visita · supuesto ajustable':
+    'Q36–120 per visit · Adjustable assumption',
+  'Visitas evitadas: ': 'Visits avoided: ',
+  '10–50 % · supuesto ajustable': '10–50 % · Adjustable assumption',
+  'Ahorro estimado en 12 meses': 'Estimated savings over 12 months',
+  ' × Q': ' × Q',
+  ' % × 12 meses': ' % × 12 months',
+  'Reparaciones documentadas': 'Documented repairs',
+  'Metros cuadrados documentados': 'Documented square meters',
+  'Referencia de obra: Q378.71/m², calculada a partir de un contrato publicado. ':
+    'Work reference: Q378.71/m², calculated from a published contract. ',
+  'Porcentaje cobrado: ': 'Percentage collected: ',
+  '25–50 % del valor documentado · supuesto ajustable':
+    '25–50 % of documented value · Adjustable assumption',
+  'Escenario ilustrativo de recuperación de reparaciones durante el período de responsabilidad de 18 meses. No representa el monto legal de la fianza, que es el 15 % del contrato, ni acredita que un cobro proceda. ':
+    'Illustrative recovery scenario during the 18-month responsibility period. It is not the legal bond amount of 15 % of the contract, or proof that collection is due. ',
+  'Recuperación estimada · escenario de garantía':
+    'Estimated recovery · Warranty scenario',
+  ' m² × Q378.71/m² × ': ' m² × Q378.71/m² × ',
+  'Estimaciones; el ahorro real se medirá en un piloto. No se suman: horizontes distintos.':
+    'Estimates. Actual savings would need to be measured in a pilot. Do not add these outputs: they cover different periods.',
+  'portal.aldia': 'portal.aldia',
+  'Después: reparación terminada en la misma cuadra.':
+    'After: completed repair on the same block.',
+  'Antes: bache abierto frente a las casas de la cuadra.':
+    'Before: open pothole in front of the houses on the block.',
+  Antes: 'Before',
+  Después: 'After',
+  'Desliza para comparar el antes y el después':
+    'Slide to compare before and after',
+  'Imágenes ilustrativas · Foto de cierre en desarrollo.':
+    'Illustrations · Closing photo in development.',
+  '← Volver al inicio': '← Back to home',
+  'Una arquitectura clara.': 'A clear architecture.',
+  'Un alcance verificable.': 'A scope you can check.',
+  'La app, el portal y el verificador se conectan mediante una API. Aquí distinguimos lo implementado de lo que todavía estamos construyendo.':
+    'The app, portal, and verifier connect through an API. Here we explain what is implemented and what we are still building.',
+  'Flutter con destinos Android e iOS. Incluye captura del reporte, ubicación, categoría, descripción opcional, borradores y envíos pendientes en el dispositivo, además de consulta y seguimiento de reportes. La disponibilidad para descargar depende de la publicación en cada plataforma.':
+    'Flutter for Android and iOS. Includes report capture, location, category, optional description, drafts and pending submissions on the device, plus report browsing and tracking. Downloads depend on publication on each platform.',
+  'El inicio de sesión telefónico existe para desarrollo. El envío real de códigos y su puesta en producción siguen sin configurar.':
+    'Phone sign-in exists for development. Sending real codes and production setup are still pending.',
+  'API y datos': 'API and data',
+  'Python con FastAPI, SQLAlchemy y migraciones Alembic. SQLite se usa en desarrollo y pruebas; PostgreSQL es el destino de producción. La validación en una instalación real de producción sigue pendiente.':
+    'Python with FastAPI, SQLAlchemy, and Alembic migrations. SQLite is used for development and tests; PostgreSQL is the production target. Validation in a real production installation is pending.',
+  'La API guarda reportes y su historial, aplica las transiciones permitidas, asignaciones y permisos, y compara huellas de imágenes de la misma categoría en ubicaciones próximas para detectar duplicados.':
+    'The API stores reports and history, applies allowed transitions, assignments, and permissions, and compares image fingerprints within the same category in nearby locations to detect duplicates.',
+  'Verificador: heurísticas hoy': 'Verifier: heuristics today',
+  'El servicio interno en Python comprueba formato, dimensiones, nitidez, exposición, antigüedad declarada y coherencia de los metadatos disponibles. La ubicación se contrasta con áreas geográficas amplias; no demuestra dónde se tomó la foto. La ausencia de EXIF no causa un rechazo por sí sola.':
+    'The internal Python service checks format, dimensions, sharpness, exposure, declared age, and consistency of available metadata. Location is checked against broad geographic areas; it does not prove where the photo was taken. Missing EXIF alone does not cause rejection.',
+  'El reconocimiento visual de la categoría no está implementado: hoy se acepta la categoría si pertenece a la lista admitida. El modo de modelo, incluida la alternativa con embeddings en revisión, no está integrado ni tiene precisión validada. No publicamos métricas de reconocimiento.':
+    'Visual category recognition is not implemented. Today, categories are accepted if they are on the allowed list. Model mode, including an embedding alternative under review, is not integrated and has no validated accuracy. We publish no recognition metrics.',
+  'Las comprobaciones no certifican autenticidad. Ante una caída del verificador, la API conserva el reporte pendiente; todavía no hay un proceso automático de reintento de verificación.':
+    'Checks do not certify authenticity. If the verifier is down, the API keeps the report pending. Automatic verification retries are not implemented yet.',
+  'Portal e interoperabilidad': 'Portal and interoperability',
+  'El portal usa JavaScript, Vite y Leaflet. Ofrece mapa, filtros, consulta, asignación manual, estados e historial; exportación CSV y una vista de lectura Open311 GeoReport v2 de reportes verificados.':
+    'The portal uses JavaScript, Vite, and Leaflet. It offers a map, filters, report details, manual assignment, statuses, history, CSV exports, and an Open311 GeoReport v2 read view of verified reports.',
+  'Las reglas automáticas por zona y categoría y el envío por entidad están en desarrollo. Open311 permite que otros sistemas consulten datos; no implica una integración municipal ya desplegada. La carga de una foto de cierre tampoco está implementada.':
+    'Automatic rules by area and category and sending to agencies are in development. Open311 lets other systems read data; it does not mean a municipal integration is deployed. Closing photo uploads are not implemented either.',
+  'Cuentas del personal': 'Staff accounts',
+  'Privacidad desde la implementación': 'Privacy in the implementation',
+  'Las fotos se vuelven a codificar sin EXIF ni otros metadatos de origen. El almacenamiento de fotos es privado en el servidor y se accede mediante la API. La ubicación y el contenido de un reporte público siguen siendo públicos.':
+    'Photos are re-encoded without EXIF or other original metadata. Photo storage is private on the server and accessed through the API. The location and content of a public report remain public.',
+  'El número de celular no se guarda completo: el inicio de sesión conserva un hash con clave y dos dígitos finales. El alias es privado salvo elección explícita para nuevos reportes. No se han implementado el desenfoque de caras o placas, el borrado automático por retención ni la eliminación de cuentas por autoservicio.':
+    'The full phone number is not stored. Sign-in keeps a keyed hash and the last two digits. Aliases are private unless explicitly enabled for new reports. Face or plate blurring, automatic retention deletion, and self-service account deletion are not implemented.',
+  'Las propuestas de conservación y los responsables de cada despliegue requieren definición antes de usar datos reales. Consulta el':
+    'Retention proposals and deployment operators must be defined before using real data. Read the',
+  'borrador de privacidad': 'privacy draft',
+  'Comprobaciones continuas': 'Continuous checks',
+  'GitHub Actions ejecuta las comprobaciones del repositorio: análisis de código, pruebas y compilaciones según cada componente. La integración continua no es una certificación de seguridad, una garantía de disponibilidad ni evidencia de capacidad en producción.':
+    'GitHub Actions runs repository checks: code analysis, tests, and builds for each component. Continuous integration is not a security certification, uptime guarantee, or evidence of production capacity.',
+  'LCE, Decreto 57-92, artículo 67': 'LCE, Decree 57-92, Article 67',
+  'Garantía del 15 % del valor original del contrato; responsabilidad de conservación por 18 meses desde la recepción. No implica un cobro automático.':
+    'Bond of 15 % of the original contract value; maintenance responsibility for 18 months after acceptance. This does not imply automatic collection.',
+  'Muniguate Al Frente — atención de baches (2026)':
+    'Muniguate Al Frente — Pothole repairs (2026)',
+  'puntos de bacheo al mes': 'pothole repair points per month',
+  'Promedio de 537 puntos atendidos al mes entre noviembre de 2025 y enero de 2026; puntos de bacheo, no visitas de verificación medidas.':
+    'Published average of 537 points repaired per month from November 2025 to January 2026. Repair points, not measured verification visits.',
+  'Memoria de Labores 2025 — Atención al Vecino, p. 12':
+    '2025 Activity Report — Citizen Services, p. 12',
+  'atenciones en 2025': 'service interactions in 2025',
+  '178,886 atenciones por los canales del Call Center en 2025. Incluye distintos servicios; no es una cifra de baches.':
+    '178,886 interactions through the Citizen Services Call Center in 2025. Includes various services; not a pothole count.',
+  'Prensa Comunitaria — bacheo de calles (2025)':
+    'Prensa Comunitaria — Street patching (2025)',
+  'Referencia calculada: Q44,557,066 ÷ 117,654 m² = Q378.71/m². Es un promedio contractual, no una tarifa de AlDía ni un costo universal.':
+    'Calculated reference: Q44,557,066 ÷ 117,654 m² = Q378.71/m². A contract average, not an AlDía price or a universal cost.',
+  'SHRP-H-674 (1993), p. 30, tabla 3-1': 'SHRP-H-674 (1993), p. 30, Table 3-1',
+  'Fallas del 13 % al 52 % a los 18 meses según el material en los ensayos citados de EE. UU. No es una medición de Guatemala.':
+    'Failure rates of 13 % to 52 % at 18 months, depending on material, in the cited US tests. Not a measurement from Guatemala.',
+  'FHWA-RD-98-073 (1998)': 'FHWA-RD-98-073 (1998)',
+  'Seguimiento de largo plazo: el desempeño depende del material, el procedimiento y las condiciones del sitio.':
+    'Long-term monitoring: performance depends on material, procedure, and site conditions.',
+  'Bache abierto en una calle residencial, frente a las casas de la cuadra.':
+    'Open pothole on a residential street in front of the houses on the block.',
+  'Técnico con chaleco midiendo el bache durante una visita a la misma cuadra.':
+    'A technician in a vest measures the pothole during a visit to the same block.',
+  'Parche de asfalto recién colocado en el lugar del bache.':
+    'Fresh asphalt patch where the pothole was.',
+  'El parche de la misma calle vuelve a deteriorarse.':
+    'The patch on the same street deteriorates again.',
+  'Una mano sostiene un celular para fotografiar el bache y su entorno.':
+    'A hand holds a phone to photograph the pothole and its surroundings.',
+  'Reparación terminada en la misma cuadra, como ilustración de un cierre documentado.':
+    'Completed repair on the same block, illustrating a documented closure.',
+  Hoy: 'Today',
+  'Un bache aparece.': 'A pothole appears.',
+  'Una calle que conoces. Un problema que cambia tu recorrido.':
+    'A street you know. A problem that changes your route.',
+  'Primero, ir a comprobar.': 'First, go and check.',
+  'El proceso publicado de la capital incluye una visita de la alcaldía auxiliar para verificar el problema. [2]':
+    "The capital's published process includes a visit from the local municipal office to verify the problem. [2]",
+  'Llega la reparación.': 'The repair arrives.',
+  'Se coloca un parche. Documentar cómo estaba y cómo quedó permite seguir la misma intervención.':
+    'A patch is placed. Documenting its condition before and after helps track the same repair.',
+  '¿Y si vuelve a fallar?': 'What if it fails again?',
+  'Sin evidencia vinculada al lugar y a la fecha, reconstruir lo ocurrido resulta más difícil. Esta historia es ilustrativa.':
+    'Without evidence linked to a place and date, it is harder to reconstruct what happened. This story is illustrative.',
+  'Con AlDía': 'With AlDía',
+  'La evidencia empieza contigo.': 'Evidence starts with you.',
+  'Toma una foto del problema, confirma la ubicación y elige una categoría. Evita personas, placas y datos privados.':
+    'Take a photo of the problem, confirm its location, and choose a category. Avoid people, license plates, and private data.',
+  'Comprobar antes de gestionar.': 'Check before managing.',
+  'El verificador revisa condiciones de la foto, ubicación y antigüedad declaradas. La API busca duplicados. El reconocimiento de la categoría está en desarrollo.':
+    'The verifier checks photo conditions, declared location, and declared age. The API looks for duplicates. Category recognition is in development.',
+  'Un reporte, una persona responsable.': 'One report, one person responsible.',
+  'En el portal, el personal asigna el reporte, actualiza su estado y deja un historial de decisiones.':
+    'In the portal, staff assign the report, update its status, and keep a history of decisions.',
+  'Con AlDía · Objetivo en desarrollo': 'With AlDía · Goal in development',
+  'Cerrar con foto y fecha.': 'Close with a photo and date.',
+  'El historial ya registra cambios y fechas. La carga de una foto de cierre para comparar el antes y el después está pendiente de implementación.':
+    'The history already records changes and dates. Uploading a closing photo to compare before and after is not implemented yet.',
+  Recibido: 'Received',
+  'En revisión': 'Under review',
+  Programado: 'Scheduled',
+  'En proceso': 'In progress',
+  Resuelto: 'Resolved',
+  Cerrado: 'Closed',
+  'Falta ajustar la foto': 'Photo needs adjustment',
+  'Backend y verificador': 'Backend and verifier',
+  Idioma: 'Language',
+  'Cerrar menú': 'Close menu',
+  Menú: 'Menu',
+  Problema: 'Problem',
+  Solución: 'Solution',
+  Municipalidades: 'Municipalities',
+  Equipo: 'Team',
+  'Ciudad por definir': 'City to be confirmed',
+  'Borrador regional': 'Regional draft',
+  Guatemala: 'Guatemala',
+  Colombia: 'Colombia',
+  México: 'Mexico',
+  'Ciudad de Guatemala': 'Guatemala City',
+  Bogotá: 'Bogotá',
+  'Imagen ilustrativa · Producto con datos de demostración':
+    'Illustration · Product with demo data',
+  'Foto de la ciudad · Producto con datos de demostración':
+    'City photo · Product with demo data',
+  'Ilustración de Guatemala; foto local pendiente · Producto con datos de demostración':
+    'Guatemala illustration; local photo pending · Product with demo data',
+  'Historia ilustrativa de Guatemala. La fuente citada describe el proceso de esa ciudad.':
+    'Illustrated story from Guatemala. The cited source describes that city’s process.',
+  'Contacto pendiente de publicación': 'Contact not yet published',
+  'Reportes urbanos y contexto local': 'Urban reports and local context',
+  'Ejemplo: baches en Ciudad de Guatemala':
+    'Example: potholes in Guatemala City',
+  'Atención ciudadana en Ciudad de Guatemala':
+    'Citizen services in Guatemala City',
+  'Cada problema necesita seguimiento': 'Every problem needs follow-up',
+  'Recibir el reporte, revisar su evidencia y documentar las decisiones. Las cifras locales se publicarán cuando tengan una fuente verificable.':
+    'Receive the report, review the evidence, and record decisions. Local figures will be published when a verifiable source is available.',
+  'Fuente de la historia ilustrativa de Guatemala; no aporta cifras para esta edición regional.':
+    'Source for the illustrated Guatemala story; it provides no figures for this regional edition.',
+  'Fuente {number}: {title}': 'Source {number}: {title}',
+  'Calidad de la foto': 'Photo quality',
+  'Ubicación declarada': 'Declared location',
+  'Antigüedad declarada': 'Declared age',
+  'Duplicados · en la API': 'Duplicates · In the API',
+  'Inicio de la app AlDía con las opciones de reportar y explorar.':
+    'AlDía app home with report and explore options.',
+  'Primer paso del reporte: elegir la ubicación en el mapa.':
+    'First report step: choose a location on the map.',
+  'Mapa de la app con grupos de reportes y leyenda de estados.':
+    'App map with report clusters and a status legend.',
+  'Portal AlDía: lista de reportes y mapa de Ciudad de Guatemala.':
+    'AlDía portal: report list and Guatemala City map.',
+  'Cola de triaje del portal con verificación, asignación y acciones.':
+    'Portal triage queue with verification, assignment, and actions.',
+  'Panel del portal con indicadores y gráfico de recibidos y resueltos.':
+    'Portal dashboard with indicators and a chart of received and resolved reports.',
+  '{position} % de la imagen anterior': '{position} % of the before image',
+  'Calle de Guatemala al atardecer, con casas de colores, baches y un volcán al fondo.':
+    'Guatemala street at sunset, with colorful houses, potholes, and a volcano in the background.',
+  'Ilustración de una calle de Guatemala; imagen local pendiente.':
+    'Illustration of a Guatemala street; local image pending.',
+  'Vista de Bogotá.': 'View of Bogotá.',
+  'Vista de la ciudad en México.': 'View of the city in Mexico.',
+  'La versión en español es la referencia. Estos documentos son borradores de un proyecto en desarrollo.':
+    'The Spanish version is the reference. These documents are drafts for a project in development.',
+  'Cuentas nominales con roles de operador, supervisor y administrador. Las contraseñas se guardan mediante Argon2id. Las sesiones tienen vencimiento y son revocables; cerrar sesión o cambiar credenciales o permisos invalida las sesiones correspondientes. Las escrituras del portal usan protección CSRF.':
+    'Individual accounts with operator, supervisor, and administrator roles. Passwords are stored with Argon2id. Sessions expire and can be revoked; signing out or changing credentials or permissions invalidates the relevant sessions. Portal writes use CSRF protection.',
+};
