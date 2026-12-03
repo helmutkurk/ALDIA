@@ -312,11 +312,13 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
             child: const Text('Cambiar número'),
           ),
         ],
-        if (widget.onTestAccount != null && AppConfig.allowTestAccount)
+        if (widget.onTestAccount != null && AppConfig.allowTestAccount) ...[
+          const SizedBox(height: AldiaSpace.s),
           OutlinedButton(
             onPressed: _busy ? null : widget.onTestAccount,
             child: const Text('Entrar con cuenta de prueba'),
           ),
+        ],
         if (!widget.standalone)
           TextButton(
             onPressed: _busy ? null : () => Navigator.pop(context, false),
