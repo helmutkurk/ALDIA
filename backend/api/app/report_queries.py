@@ -41,8 +41,13 @@ def report_query(
     include_hidden: bool = False,
     apply_period: bool = True,
     now: datetime | None = None,
+    verified_only: bool = True,
 ) -> Select[tuple[Report]]:
     query = select(Report)
+    if verified_only:
+        # Government and public reads only see photos that passed the verifier.
+        # Citizens see their own pending and rejected reports via /citizens/me/reports.
+        query = query.where(Report.status == "verified")
     if not include_hidden:
         query = query.where(Report.state != "oculto")
     for name in ("category", "status", "resolution", "state", "assignee"):
@@ -111,12 +116,21 @@ def page(
 
 
 def find_report(
-    report_id: UUID, session: Session, *, staff: bool = False, lock: bool = False
+    report_id: UUID,
+    session: Session,
+    *,
+    staff: bool = False,
+    lock: bool = False,
+    verified_only: bool = True,
 ) -> Report:
     query = select(Report).where(Report.id == report_id)
     if lock:
         query = query.with_for_update()
     report = session.scalar(query)
-    if report is None or (report.state == "oculto" and not staff):
+    if (
+        report is None
+        or (report.state == "oculto" and not staff)
+        or (verified_only and report.status != "verified")
+    ):
         raise HTTPException(404)
     return report

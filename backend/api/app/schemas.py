@@ -350,7 +350,8 @@ class NearbyOut(StrictModel):
 
 
 class QueueFilters(ReportFilters):
-    tab: Literal["review", "rejected"] = "review"
+    # "rejected" was dropped: verifier rejections never reach the government queue.
+    tab: Literal["review"] = "review"
 
 
 class QueueItem(ReportOut):

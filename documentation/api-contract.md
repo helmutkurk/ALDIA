@@ -201,6 +201,18 @@ unreachable verifier keeps `pendiente_verificacion` (`status` stays `pending`). 
 (oldest first); internal notes appear only with a staff token. Reports in state `oculto` are excluded from the public
 list and stats and return `404` on the detail endpoint without a staff token.
 
+**Verified only (2026-12-03).** The government portal only receives photos that passed the verifier. Every
+read in this contract (`/api/reports`, `/api/reports/{id}`, `/api/reports/clusters`, `/api/stats`,
+`/api/reports.csv`, `/api/queue`, nearby suggestions, Open311) returns only reports with `status = verified`,
+with or without a staff session; `/api/reports/{id}` answers `404` for pending and verifier-rejected reports.
+`status` stays a valid filter, so `status=pending|rejected` returns an empty result, and `by_status.pending`,
+`by_status.rejected` and `rechazados_verificador` are kept in the stats schema but are always 0.
+Exceptions: `/photo` and `/thumbnail` still serve any non-hidden report by id (the citizen app shows the
+photos of its own reports), `POST /api/reports` returns the new report whatever its status, and
+`GET /api/citizens/me/reports` lists all of the citizen's own reports. Authenticated staff actions
+(`/transition`, `/assign`) still find a report by id; an override from `rechazado_verificador` keeps
+`status = rejected`, so the report stays out of the reads.
+
 ### Staff authentication (v0.2 stopgap)
 
 Write endpoints and internal notes need the header `X-Staff-Token` equal to env `STAFF_TOKEN` (min 32 chars,
@@ -216,7 +228,7 @@ second token `SUPERVISOR_TOKEN` (optional) gives role `supervisor` for overrides
 | `POST /api/reports/{id}/assign` | staff. Body `{"assignee": str(<=60) or null}`; stores an event-free assignment record (`assigned_at`). |
 | `GET /api/reports/{id}/nearby` | open reports of the same category within 100 m created in the last 30 days (excludes itself), nearest first, max 10, with thumbnail url. For duplicate suggestions. |
 | `GET /api/reports/clusters` | `bbox` (required), `zoom` (0-20). Grid-clustered pins: `{"clusters": [{"lat","lon","count","ids"?: [first 5 ids]}], "total"}`. At zoom >= 15 returns single reports (see v0.5). Max 500 items. Light payload (no photos). |
-| `GET /api/queue` | staff-friendly triage list: `?tab=review|rejected`; `review` = state `nuevo` and no assignee, oldest `verified_at` first, each with `age_hours`; `rejected` = state `rechazado_verificador`. Same pagination as the list. |
+| `GET /api/queue` | staff-friendly triage list: `?tab=review` (the only value; `tab=rejected` was removed on 2026-12-03 and returns 422): state `nuevo`, `status = verified` and no assignee, oldest `verified_at` first, each with `age_hours`. Same pagination as the list. |
 
 ### List, stats and export changes
 

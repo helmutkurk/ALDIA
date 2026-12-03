@@ -135,8 +135,8 @@ def test_supervisor_override_and_reopen_requirements(client: TestClient) -> None
     assert reopened.status_code == 200
     assert reopened.json()["closed_at"] is None
     assert reopened.json()["public_note"] == "No aplica"
-    public = client.get(path)
-    assert all("internal_note" not in event for event in public.json()["events"])
+    # An overridden report keeps status "rejected", so portal reads still hide it.
+    assert client.get(path).status_code == 404
     assert client.get(path, headers={"X-Staff-Token": "bad"}).status_code == 401
 
 
@@ -272,8 +272,9 @@ def test_queue_rejected_assignment_and_filtering(client: TestClient) -> None:
     result = client.get("/api/queue?tab=review", headers=OPERATOR).json()
     assert [item["id"] for item in result["items"]] == [older, newer]
     assert result["items"][0]["age_hours"] > result["items"][1]["age_hours"]
-    result = client.get("/api/queue?tab=rejected", headers=OPERATOR).json()
-    assert [item["id"] for item in result["items"]] == [rejected]
+    # Verifier rejections never reach the government queue.
+    assert client.get("/api/queue?tab=rejected", headers=OPERATOR).status_code == 422
+    assert client.get(f"/api/reports/{rejected}", headers=OPERATOR).status_code == 404
     assert client.get("/api/queue?tab=bad", headers=OPERATOR).status_code == 422
     assert client.get("/api/queue", headers={"X-Staff-Token": "bad"}).status_code == 401
     assert (
@@ -303,3 +304,27 @@ def test_window_and_state_filters_match_stats_export(client: TestClient) -> None
     assert len(csv.splitlines()) == 2
     result = client.get(f"/api/reports?{filters}&include_old=true").json()
     assert result["total"] == 2
+
+
+def test_government_reads_are_verified_only(client: TestClient) -> None:
+    """Pending and verifier-rejected reports never reach the portal reads."""
+    enable_staff(client)
+    verified = seed(client)
+    pending = seed(client, state="pendiente_verificacion", status="pending")
+    rejected = seed(client, state="rechazado_verificador", status="rejected")
+    for headers in ({}, OPERATOR):
+        listed = client.get("/api/reports?include_old=true", headers=headers).json()
+        assert [item["id"] for item in listed["items"]] == [verified]
+        for hidden in (pending, rejected):
+            response = client.get(f"/api/reports/{hidden}", headers=headers)
+            assert response.status_code == 404
+    assert client.get("/api/stats?include_old=true").json()["total"] == 1
+    csv_text = client.get("/api/reports.csv?include_old=true").text
+    assert verified in csv_text
+    assert pending not in csv_text and rejected not in csv_text
+    clusters = client.get(
+        "/api/reports/clusters?bbox=-91,14,-90,15&zoom=18&include_old=true"
+    ).json()
+    assert [cluster["ids"] for cluster in clusters["clusters"]] == [[verified]]
+    queue = client.get("/api/queue", headers=OPERATOR).json()
+    assert [item["id"] for item in queue["items"]] == [verified]
