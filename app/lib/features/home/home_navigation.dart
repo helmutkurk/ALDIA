@@ -18,9 +18,11 @@ class HomeNavigationBar extends StatelessWidget {
     super.key,
     required this.selected,
     required this.onSelected,
+    this.hasReportChanges = false,
   });
   final HomeTab selected;
   final ValueChanged<HomeTab> onSelected;
+  final bool hasReportChanges;
 
   /// Factor (at most 1) that makes the widest label fit in [slot] pixels.
   static double _fit(BuildContext context, TextStyle style, double slot) {
@@ -86,9 +88,9 @@ class HomeNavigationBar extends StatelessWidget {
         label: 'Avisos',
       ),
       const NavigationDestination(icon: _ReportPill(), label: S.newReport),
-      const NavigationDestination(
-        icon: Icon(Icons.assignment_outlined),
-        selectedIcon: Icon(Icons.assignment),
+      NavigationDestination(
+        icon: _mineIcon(context, Icons.assignment_outlined),
+        selectedIcon: _mineIcon(context, Icons.assignment),
         label: S.myReports,
       ),
       const NavigationDestination(
@@ -97,6 +99,15 @@ class HomeNavigationBar extends StatelessWidget {
         label: 'Perfil',
       ),
     ],
+  );
+
+  Widget _mineIcon(BuildContext context, IconData icon) => Semantics(
+    label: hasReportChanges ? 'Hay cambios en sus reportes' : null,
+    child: Badge(
+      isLabelVisible: hasReportChanges,
+      backgroundColor: Theme.of(context).colorScheme.error,
+      child: Icon(icon),
+    ),
   );
 }
 

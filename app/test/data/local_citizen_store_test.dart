@@ -15,6 +15,50 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/harness.dart';
 
 void main() {
+  test(
+    'own changes persist until Mis reportes opens, independently of notices',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final store = LocalCitizenStore(preferences: prefs);
+      final open = Report.fromJson(stateJson('nuevo'));
+      final fixed = Report.fromJson(stateJson('resuelto'));
+      await store.registerOwnIds([open.id]);
+      await store.observe([open]);
+      expect(store.changedOwnIds, isEmpty);
+      await store.markMineSeen([open]);
+      await store.observe([fixed]);
+      await store.observe([fixed]);
+      expect(store.changedOwnIds, {open.id});
+      final restored = LocalCitizenStore(preferences: prefs);
+      expect(restored.changedOwnIds, {open.id});
+      await restored.markMineOpened();
+      expect(restored.changedOwnIds, isEmpty);
+      expect(restored.notices, hasLength(1));
+      expect(LocalCitizenStore(preferences: prefs).changedOwnIds, isEmpty);
+      await restored.observe([open]);
+      expect(restored.changedOwnIds, {open.id});
+      await restored.clear();
+      final cleared = LocalCitizenStore(preferences: prefs);
+      expect(cleared.changedOwnIds, isEmpty);
+      expect(cleared.owns(open.id), isFalse);
+    },
+  );
+
+  test('followed reports do not badge own reports; stale displayed states do not hide newer changes', () async {
+    final store = LocalCitizenStore();
+    final own = Report.fromJson(stateJson('nuevo'));
+    final followed = Report.fromJson(stateJson('nuevo', id: mainId));
+    await store.registerOwnIds([own.id]);
+    await store.setFollow(followed.id, true);
+    await store.observe([own, followed]);
+    await store.observe([Report.fromJson(stateJson('resuelto', id: mainId))]);
+    expect(store.changedOwnIds, isEmpty);
+    await store.observe([Report.fromJson(stateJson('en_proceso'))]);
+    await store.markMineSeen([own]);
+    expect(store.changedOwnIds, {own.id});
+  });
+
   test('following subscribes the local inbox; unfollowing keeps authored reports separate', () async {
     var state = 'nuevo';
     final authored = MemoryStore();
