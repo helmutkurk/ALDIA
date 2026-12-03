@@ -82,7 +82,6 @@ describe('map and request coordination', () => {
       {
         bbox: [-90.6, 14.5, -90.4, 14.7],
         category: '',
-        status: '',
         resolution: '',
       },
       { signal: expect.any(AbortSignal) },
@@ -174,7 +173,6 @@ describe('page coordination', () => {
     const { api, map, headerElement } = setup(true);
     app.store.setFilters({
       category: 'pothole',
-      status: 'verified',
       resolution: 'fixed',
     });
     route(headerElement.querySelector('.dashboard-link').getAttribute('href'));
@@ -182,7 +180,6 @@ describe('page coordination', () => {
     const filters = {
       bbox: map.getBbox(),
       category: 'pothole',
-      status: 'verified',
       resolution: 'fixed',
       ...periodDates(30).current,
       include_old: true,

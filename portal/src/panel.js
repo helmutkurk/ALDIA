@@ -15,7 +15,7 @@ export { createReportDetails } from './report-details.js';
 import { CATEGORIES, categoryLabel } from './categories.js';
 import { filterReports } from './state.js';
 import { ZONES } from './zones-gt.js';
-import { RESOLUTIONS, STATUSES, statusLabel, t } from './i18n.js';
+import { RESOLUTIONS, statusLabel, t } from './i18n.js';
 
 /**
  * @param {HTMLElement} root
@@ -88,12 +88,6 @@ export function createPanel(
     CATEGORIES,
     mainFilters,
   );
-  const status = select(
-    'status-filter',
-    t.status,
-    t.allStatuses,
-    STATUSES.map((id) => ({ id, label: t.statuses[id] })),
-  );
   const resolution = select(
     'resolution-filter',
     t.resolution,
@@ -133,7 +127,6 @@ export function createPanel(
   mainFilters.prepend(group.parentElement);
   const controls = {
     category,
-    status,
     resolution,
     state_group: group,
     state: stateInput,
@@ -176,7 +169,6 @@ export function createPanel(
       group.value = STATE_GROUPS[stateInput.value];
     const next = {
       category: category.value,
-      status: status.value,
       resolution: resolution.value,
     };
     for (const [key, input] of Object.entries(controls)) {
@@ -230,7 +222,6 @@ export function createPanel(
   function render(state) {
     root.setAttribute('aria-busy', String(state.phase === 'loading'));
     category.value = state.filters.category;
-    status.value = state.filters.status;
     resolution.value = state.filters.resolution;
     for (const [key, input] of Object.entries(controls)) {
       if (input.type === 'checkbox')

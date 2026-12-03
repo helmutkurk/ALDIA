@@ -66,7 +66,7 @@ export function createPortal({
   const { bbox: linkedBounds, ...initial } = parseFilters(window.location.hash);
   const initialBounds = cityBounds(linkedBounds);
   if (Object.keys(initial).length)
-    store.setFilters({ category: '', status: '', resolution: '', ...initial });
+    store.setFilters({ category: '', resolution: '', ...initial });
   let timer, controller, page, returnFocus, router;
   let generation = 0,
     destroyed = false,
@@ -295,7 +295,7 @@ export function createPortal({
   function renderRoute(route) {
     const { bbox, ...parsed } = parseFilters(window.location.hash);
     const before = store.getState().filters;
-    store.setFilters({ category: '', status: '', resolution: '', ...parsed });
+    store.setFilters({ category: '', resolution: '', ...parsed });
     if (before !== store.getState().filters) needsLoad = true;
     applyingRoute = true;
     if (bbox && JSON.stringify(bbox) !== JSON.stringify(map.getBbox())) {

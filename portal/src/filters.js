@@ -6,7 +6,6 @@ import { ZONE_IDS } from './zones-gt.js';
 export const FILTER_KEYS = Object.freeze([
   'bbox',
   'category',
-  'status',
   'resolution',
   'state_group',
   'state',

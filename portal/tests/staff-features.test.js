@@ -366,24 +366,17 @@ describe('queue tabs and pagination', () => {
     expect(root.textContent).toContain(ui.staffNeeded);
     expect(root.querySelector('form')).toBeNull();
   });
-  it('loads review oldest-first queue, exposes age and switches tabs by keyboard for supervisor override', async () => {
-    vi.useFakeTimers();
+  it('loads the review queue oldest first, exposes age and offers no rejected-by-verifier queue', async () => {
     const staff = session('supervisor');
     const root = mount();
-    const fetchImpl = vi.fn(async (url) => {
-      const rejected = new URL(url).searchParams.get('tab') === 'rejected';
-      return json({
-        items: [
-          report({
-            state: rejected ? 'rechazado_verificador' : 'nuevo',
-            age_hours: 73,
-          }),
-        ],
+    const fetchImpl = vi.fn(async () =>
+      json({
+        items: [report({ state: 'nuevo', age_hours: 73 })],
         total: 1,
         limit: 25,
         offset: 0,
-      });
-    });
+      }),
+    );
     const page = createTriage(root, {
       api: createApiClient({ staff, fetchImpl }),
       staff,
@@ -395,68 +388,33 @@ describe('queue tabs and pagination', () => {
     );
     expect(root.querySelector('.age-badge').textContent).toBe(ui.age(73));
     const tabs = root.querySelectorAll('[role="tab"]');
+    expect(tabs).toHaveLength(1);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
-    tabs[0].dispatchEvent(
-      new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
-    );
-    await flush();
-    expect(
-      new URL(
-        fetchImpl.mock.calls.filter(([url]) =>
-          new URL(url).pathname.endsWith('/queue'),
-        )[1][0],
-      ).searchParams.get('tab'),
-    ).toBe('rejected');
-    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(tabs[1]);
-    expect(
-      [...root.querySelector('[name="to"]').options].map(
-        (option) => option.value,
-      ),
-    ).toEqual(['nuevo', 'oculto']);
-    expect(root.querySelector('[name="internal_note"]').required).toBe(true);
-    submit(root.querySelector('.transition-form'));
-    expect(
-      fetchImpl.mock.calls.filter(([url]) =>
-        new URL(url).pathname.endsWith('/queue'),
-      ),
-    ).toHaveLength(2);
-    expect(root.textContent).toContain(ui.internalRequired);
+    expect(root.querySelector('#queue-rejected')).toBeNull();
+    expect(root.textContent).not.toContain(ui.rejected);
+    expect(root.querySelector('.triage-foot')).toBeNull();
   });
-  it('paginates in batches of 25 and ignores a late response from the previous tab', async () => {
+  it('paginates in batches of 25', async () => {
     const staff = session();
     const root = mount();
-    let resolveOld;
-    const fetchImpl = vi
-      .fn()
-      .mockImplementationOnce(
-        () =>
-          new Promise((resolve) => {
-            resolveOld = resolve;
-          }),
-      )
-      .mockImplementation(async () =>
-        json({ items: [], total: 51, limit: 25, offset: 0 }),
-      );
+    const fetchImpl = vi.fn(async () =>
+      json({ items: [], total: 51, limit: 25, offset: 0 }),
+    );
     const page = createTriage(root, {
       api: createApiClient({ staff, fetchImpl }),
       staff,
     });
     cleanups.push(() => page.destroy());
-    root.querySelector('#queue-rejected').click();
     await flush();
-    resolveOld(json({ items: [report({ state: 'nuevo' })], total: 1 }));
-    await flush();
-    expect(root.querySelectorAll('.queue-list li')).toHaveLength(0);
     const next = [...root.querySelectorAll('button')].find(
       (button) => button.textContent === ui.next,
     );
     next.click();
     await flush();
-    const query = new URL(fetchImpl.mock.calls[2][0]).searchParams;
+    const query = new URL(fetchImpl.mock.calls[1][0]).searchParams;
     expect(query.get('offset')).toBe('25');
     expect(query.get('limit')).toBe('25');
-    expect(query.get('tab')).toBe('rejected');
+    expect(query.get('tab')).toBe('review');
   });
 });
 

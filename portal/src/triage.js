@@ -73,7 +73,6 @@ export function createTriage(
   const content = element('section', 'triage-card');
   content.id = 'queue-content';
   content.setAttribute('role', 'tabpanel');
-  const footnote = element('p', 'triage-foot', ui.triageFoot);
   // "Más" panels behave like popovers: a click elsewhere or Escape closes them.
   const closeMore = (event) => {
     for (const more of root.querySelectorAll('.queue-more[open]')) {
@@ -108,8 +107,9 @@ export function createTriage(
     notice.replaceChildren(...parts, close);
     notice.hidden = false;
   };
-  const counts = { review: null, rejected: null };
-  const buttons = ['review', 'rejected'].map((id) => {
+  // Only verified photos reach the government, so there is no "rejected by the verifier" queue.
+  const counts = { review: null };
+  const buttons = ['review'].map((id) => {
     const button = element('button');
     button.type = 'button';
     button.id = `queue-${id}`;
@@ -125,7 +125,7 @@ export function createTriage(
   });
   const renderTabs = () =>
     buttons.forEach((button, index) => {
-      const id = index === 0 ? 'review' : 'rejected';
+      const id = ['review'][index];
       const count = element('span', 'queue-tab-count');
       if (Number.isSafeInteger(counts[id]))
         count.textContent = String(counts[id]);
@@ -134,23 +134,6 @@ export function createTriage(
       button.setAttribute('aria-selected', String(selected));
       button.tabIndex = selected ? 0 : -1;
     });
-  tabs.addEventListener('keydown', (event) => {
-    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-      event.preventDefault();
-      const button =
-        buttons[
-          event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? 1
-              : tab === 'review'
-                ? 1
-                : 0
-        ];
-      button.click();
-      button.focus();
-    }
-  });
 
   function row(report, signal, reload) {
     const item = element('li', 'queue-row');
@@ -247,7 +230,7 @@ export function createTriage(
     const current = ++generation;
     actions.forEach((action) => action.destroy());
     actions = [];
-    root.replaceChildren(head, notice, content, footnote);
+    root.replaceChildren(head, notice, content);
     renderTabs();
     content.setAttribute('aria-labelledby', `queue-${tab}`);
     if (!(staff?.getRole?.() || staff?.getToken())) {
@@ -293,13 +276,7 @@ export function createTriage(
         ...(page.items.length ? [columns, list] : [list]),
       );
       if (!page.items.length)
-        content.append(
-          element(
-            'p',
-            'queue-empty',
-            tab === 'review' ? ui.queueEmptyReview : ui.queueEmptyRejected,
-          ),
-        );
+        content.append(element('p', 'queue-empty', ui.queueEmptyReview));
       content.append(pager);
     } catch (error) {
       if (current !== generation || error.name === 'AbortError') return;

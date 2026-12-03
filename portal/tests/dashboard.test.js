@@ -291,7 +291,7 @@ describe('statistics page (mockup layout)', () => {
       [...trend.querySelectorAll('.stat-total-value')].map(
         (node) => node.textContent,
       ),
-    ).toEqual(['20', '5', '2']);
+    ).toEqual(['20', '5']);
     expect(root.querySelector('img')).toBeNull();
   });
 

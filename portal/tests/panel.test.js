@@ -27,16 +27,15 @@ describe('accessible panel', () => {
   it('labels filters and emits both selected values', () => {
     const { root, onFiltersChange } = setup();
     const category = root.querySelector('#category-filter');
-    const status = root.querySelector('#status-filter');
     expect(root.querySelector('label[for="category-filter"]').textContent).toBe(
       'Categoría',
     );
+    // No verifier-result filter: only verified reports reach the portal.
+    expect(root.querySelector('#status-filter')).toBeNull();
     category.value = 'pothole';
-    status.value = 'verified';
     category.dispatchEvent(new window.Event('change'));
     expect(onFiltersChange).toHaveBeenCalledWith({
       category: 'pothole',
-      status: 'verified',
       resolution: '',
     });
   });

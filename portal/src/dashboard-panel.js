@@ -261,7 +261,6 @@ export function trendCard(stats) {
   for (const [value, label, cls] of [
     [stats.recibidos, s.receivedInPeriod, 'received'],
     [stats.resueltos, s.resolvedInPeriod, 'resolved'],
-    [stats.rechazados_verificador, s.rejectedInPeriod, 'plain'],
   ]) {
     const item = element('div', 'stat-total');
     item.append(

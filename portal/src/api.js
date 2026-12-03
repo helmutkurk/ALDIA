@@ -43,6 +43,8 @@ export function createApiClient({
     for (const name of API_FILTER_KEYS) {
       if (query[name]) url.searchParams.set(name, query[name]);
     }
+    // The government sees only reports whose photo passed verification.
+    url.searchParams.set('status', 'verified');
     return url;
   }
   return {
