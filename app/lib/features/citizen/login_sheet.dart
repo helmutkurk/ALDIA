@@ -178,8 +178,8 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
           ),
           child: Text(
             widget.standalone
-                ? 'Ingresa tu número de teléfono y te enviaremos un código de 6 dígitos. Tu número nunca será público.'
-                : 'Tu número no será público. El acceso dura 90 días en este dispositivo. Los avisos se consultan en AlDía; las notificaciones push aún no están disponibles.',
+                ? 'Ingresa tu número de celular y te enviaremos un código de 6 dígitos. Tu número nunca será público.'
+                : 'Tu número no será público. El acceso dura 90 días en este dispositivo. Los avisos se consultan en AlDía; las notificaciones en tu celular aún no están disponibles.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
@@ -196,7 +196,7 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
           autofillHints: const [AutofillHints.telephoneNumberNational],
           inputFormatters: [StripDialCodeFormatter(), _phoneFormatter],
           decoration: const InputDecoration(
-            labelText: 'Número de teléfono',
+            labelText: 'Número de celular',
             prefixText: '+502 ',
             helperText: 'Guatemala · 8 dígitos',
           ),

@@ -45,7 +45,6 @@ it('reserves square thumbnails, two note lines, selection and large touch target
     'min-height: 44px',
   );
   expect(rule(source, '.report-button')).toContain('min-height: 96px');
-  expect(rule(css('map'), '.search-hint summary')).toContain('width: 44px');
 });
 
 it('defines a 1100px twelve-column dashboard with cards and mobile/tablet boundaries', () => {
@@ -114,4 +113,15 @@ it('opens filters in a modal sheet, preserves values and restores focus on close
     'pothole',
   );
   expect(document.activeElement).toBe(button);
+});
+
+it('UI audit 2026-12-02: popover stays on screen, one detail, phone touch targets', () => {
+  const source = css('redesign');
+  const audit = source.slice(source.indexOf('UI audit 2026-12-02'));
+  expect(audit).toContain('min-height: var(--control-touch)');
+  expect(source).toContain(
+    '.workspace:has(.selected-report:not(:empty)) .leaflet-popup-pane',
+  );
+  expect(source).toContain('width: min(320px, calc(100vw - 32px))');
+  expect(css('tokens')).toContain('--control-touch: 44px');
 });

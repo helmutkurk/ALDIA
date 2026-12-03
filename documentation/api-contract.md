@@ -11,11 +11,11 @@ per service (`backend/api/app/categories.py`, `app/lib/core/categories.dart`, `p
 | id | Spanish label |
 |---|---|
 | `accessibility` | Accesibilidad (rampas, bordillos) |
-| `sidewalk` | Acera en mal estado |
+| `sidewalk` | Banqueta en mal estado |
 | `pothole` | Bache |
 | `graffiti` | Grafiti |
-| `open_drain` | Alcantarilla abierta |
-| `street_light` | Luminaria dañada |
+| `open_drain` | Tragante abierto |
+| `street_light` | Lámpara (poste de luz) dañada |
 
 ## Services and ports
 
@@ -81,8 +81,10 @@ auth (citizen device, government portal login) is an open decision (`documentati
 
 ## Verifier API (`backend/verifier`)
 
-`GET /health` returns `{"status": "ok", "mode": "heuristic"}` without a model.
-`VERIFIER_MODE=model` fails startup with an explicit `NotImplementedError` until Lorenz integrates a model.
+`GET /health` returns `{"status": "ok", "mode": "heuristic"}`, or `"mode": "model"` in model mode.
+`VERIFIER_MODE=model` checks the category with an external embedding provider (see "Model mode" below); it
+fails startup when the provider, its key or the first provider call is missing or broken. In model mode a
+provider outage during `/verify` answers `503 classifier_unavailable`, so the API keeps the report pending.
 The legacy configuration value `stub` is accepted as an alias for `heuristic`; responses never use `mode: "stub"`.
 
 `POST /verify` (`multipart/form-data`: `photo`, `category`, `latitude`, `longitude`, `captured_at`) returns
@@ -121,13 +123,13 @@ Overall `passed` is the conjunction of the hard checks; `screen_photo` always pa
 | `exif_time` | EXIF DateTimeOriginal age must be in [-60, `MAX_AGE_SECONDS`] and within ±120 s of submitted `captured_at` (`exif_time_ok`, `exif_time_outside`, `exif_time_mismatch`, `exif_time_invalid`). OffsetTimeOriginal is honored; absent offset is explicitly interpreted as UTC because camera EXIF often has no timezone. Missing DateTimeOriginal passes as `exif_missing`, detail exactly `sin EXIF`; malformed present metadata fails. |
 | `exif_gps` | Present EXIF GPS must parse as valid DMS coordinates and be <= 150 m from the submitted point by haversine (`exif_gps_ok`, `exif_gps_mismatch`, `exif_gps_invalid`); detail includes distance, never coordinates. Missing GPS passes as `exif_missing`, detail exactly `sin EXIF`. |
 | `screen_photo` | **Soft** periodic-pattern hint using FFT-free autocorrelation of second differences of row/column mean luminance on an at-most-128x128 downscale. A strong local correlation peak produces `possible_screen` with an explanation, otherwise `screen_clear`; both have `passed: true`. The API may route the hint to manual review later; no routing is added here. |
-| `category` | Placeholder accepts supported category IDs with `category_stub`, detail exactly `no clasificado (sin modelo)`. Real category recognition requires Lorenz's model. |
+| `category` | Heuristic mode: placeholder accepts supported category IDs with `category_stub`, detail exactly `no clasificado (sin modelo)`. Model mode: zero-shot comparison of the photo with texts per category (`category_match`, `category_mismatch` with detail `la foto parece mostrar: <label>`, `category_no_problem`, `category_low_similarity`). |
 
 Heuristic thresholds (process environment, validated in `backend/verifier/app/config.py`):
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VERIFIER_MODE` | `heuristic` | `heuristic`, legacy alias `stub`, or explicit unimplemented `model`. |
+| `VERIFIER_MODE` | `heuristic` | `heuristic`, legacy alias `stub`, or `model` (embedding category check). |
 | `MAX_AGE_SECONDS` | `600` | Maximum age for submitted and EXIF times, seconds. |
 | `SHARPNESS_MIN` | `80` | Minimum Laplacian variance after downscaling. |
 | `EXPOSURE_MIN_MEAN` | `12` | Minimum mean luminance, 0–255. |
@@ -188,7 +190,8 @@ unreachable verifier keeps `pendiente_verificacion` (`status` stays `pending`). 
 - `resuelto` → `en_revision` (reopen)
 - `no_procede`, `fuera_de_competencia`, `duplicado` → `en_revision` (reason required)
 - open states may move backwards to an earlier open state; any state → `oculto`; `oculto` → previous state.
-- closing states (`no_procede`, `fuera_de_competencia`) and any forward skip need a non-empty `public_note` or `internal_note`.
+- closing states (`no_procede`, `fuera_de_competencia`) and any forward skip need a non-empty `public_note` or `internal_note`. Since 2026-12-03 `programado` ranks with `en_proceso` for this rule, so `en_revision` → `en_proceso` (and `programado` → `resuelto`) is one step and needs no note; `nuevo` → `en_proceso` or `en_revision` → `resuelto` still do.
+- The government portal offers only `nuevo`, `en_revision`, `en_proceso`, `resuelto`, `no_procede` and `duplicado` (plus restoring a hidden report). `programado`, `fuera_de_competencia` and `oculto` stay valid API states for older reports and other clients.
 
 `resolution` (v0.1) is now derived: `open` for pending/open groups, `acknowledged` for `in_work`, `fixed` for `resuelto`,
 `closed` for the other closed states. `closed` is a new allowed value.
@@ -198,8 +201,21 @@ unreachable verifier keeps `pendiente_verificacion` (`status` stays `pending`). 
 `state`, `state_group`, `state_changed_at`, `verified_at` (null until the verifier answers), `resolved_at`, `closed_at`,
 `assignee` (string or null), `duplicate_of` (uuid or null), `public_note` (last public message, or null).
 `GET /api/reports/{id}` also returns `events`: `[{"at", "actor_role": "system|operator|supervisor", "from_state", "to_state", "public_note"}]`
-(oldest first); internal notes appear only with a staff token. Reports in state `oculto` are excluded from the public
-list and stats and return `404` on the detail endpoint without a staff token.
+(oldest first); internal notes appear only with a staff token. Reports in state `oculto` are excluded from the list
+(with or without a staff session, since 2026-12-03), clusters and stats, and return `404` on the detail endpoint
+without a staff token.
+
+**Verified only (2026-12-03).** The government portal only receives photos that passed the verifier. Every
+read in this contract (`/api/reports`, `/api/reports/{id}`, `/api/reports/clusters`, `/api/stats`,
+`/api/reports.csv`, `/api/queue`, nearby suggestions, Open311) returns only reports with `status = verified`,
+with or without a staff session; `/api/reports/{id}` answers `404` for pending and verifier-rejected reports.
+`status` stays a valid filter, so `status=pending|rejected` returns an empty result, and `by_status.pending`,
+`by_status.rejected` and `rechazados_verificador` are kept in the stats schema but are always 0.
+Exceptions: `/photo` and `/thumbnail` still serve any non-hidden report by id (the citizen app shows the
+photos of its own reports), `POST /api/reports` returns the new report whatever its status, and
+`GET /api/citizens/me/reports` lists all of the citizen's own reports. Authenticated staff actions
+(`/transition`, `/assign`) still find a report by id; an override from `rechazado_verificador` keeps
+`status = rejected`, so the report stays out of the reads.
 
 ### Staff authentication (v0.2 stopgap)
 
@@ -216,7 +232,7 @@ second token `SUPERVISOR_TOKEN` (optional) gives role `supervisor` for overrides
 | `POST /api/reports/{id}/assign` | staff. Body `{"assignee": str(<=60) or null}`; stores an event-free assignment record (`assigned_at`). |
 | `GET /api/reports/{id}/nearby` | open reports of the same category within 100 m created in the last 30 days (excludes itself), nearest first, max 10, with thumbnail url. For duplicate suggestions. |
 | `GET /api/reports/clusters` | `bbox` (required), `zoom` (0-20). Grid-clustered pins: `{"clusters": [{"lat","lon","count","ids"?: [first 5 ids]}], "total"}`. At zoom >= 15 returns single reports (see v0.5). Max 500 items. Light payload (no photos). |
-| `GET /api/queue` | staff-friendly triage list: `?tab=review|rejected`; `review` = state `nuevo` and no assignee, oldest `verified_at` first, each with `age_hours`; `rejected` = state `rechazado_verificador`. Same pagination as the list. |
+| `GET /api/queue` | staff-friendly triage list: `?tab=review|in_review` (`tab=rejected` was removed on 2026-12-03 and returns 422). `review` = state `nuevo`, no assignee; `in_review` = state `en_revision`, any assignee. Both verified only, oldest `verified_at` first, each with `age_hours`. Same pagination as the list. |
 
 ### List, stats and export changes
 
@@ -465,11 +481,11 @@ Additive to v0.1–v0.5; requested by the app (Explorar). Older clients are not 
 - New optional query parameter `q` (at most 100 characters; blank means no filter). Each word of `q` must match at
   least one of: the category label (`GET /api/categories`), the citizen state label, or the report's `note`.
   Matching is case- and accent-insensitive substring matching (`"revision"` finds *En revisión*, `"danada"` finds
-  *Luminaria dañada*, `%` and `_` are literal). Up to eight words are used.
+  *Lámpara (poste de luz) dañada*, `%` and `_` are literal). Up to eight words are used.
 - Citizen state labels are the app's wording (`app/lib/core/citizen_states.dart`, UX decision 4), mirrored in
   `backend/api/app/state_machine.py` as `CITIZEN_STATE_LABELS`; a test keeps both lists equal.
 - `q` combines with every other list filter (`bbox`, `category`, `state`, `state_group`, dates, `sort`) and with
-  `limit`/`offset`; `total` counts all matches. Hidden reports stay hidden without a staff session.
+  `limit`/`offset`; `total` counts all matches. Hidden reports are never listed, staff session or not (2026-12-03).
 - `GET /api/reports/clusters`, stats and CSV do not accept `q`.
 - Storage: migration `0006` adds `reports.note_search`, a lowercase copy of `note` without accents, filled on every
   note write and backfilled for existing rows. It is never returned by the API.
@@ -479,3 +495,23 @@ Additive to v0.1–v0.5; requested by the app (Explorar). Older clients are not 
 - In `GET /api/reports/clusters`, every cluster with `count == 1` also carries `category`, `state` and `state_group`
   of its report (always the case from zoom 15, where each item is one report). Clusters with `count > 1` keep exactly
   `lat`, `lon`, `count`, `ids`.
+
+## Verifier model mode (embedding category check)
+
+Internal to `backend/verifier`; the `/verify` request and response shapes are unchanged, only `mode: "model"`
+and the `category` codes above are new. Decision and measurements:
+[decisions/verifier-embeddings.md](decisions/verifier-embeddings.md).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `EMBEDDING_PROVIDER` | none | `google` (Gemini Embedding 2, Gemini API) or `amazon` (Nova 2 Multimodal Embeddings, Bedrock). Required in model mode. |
+| `GEMINI_API_KEY` / `AWS_BEARER_TOKEN_BEDROCK` | none | Key of the chosen provider, from the process environment only; never logged or returned. |
+| `EMBEDDING_MODEL` | provider default | `gemini-embedding-2` or `amazon.nova-2-multimodal-embeddings-v1:0`. |
+| `EMBEDDING_REGION` | `us-east-1` | Bedrock region (Amazon only). |
+| `EMBEDDING_DIMENSION` | `1024` | Vector size; Amazon accepts 256, 384, 1024, 3072; Google 128–3072. |
+| `EMBEDDING_TOP_K` | `1` | The reported category must rank among the best `k` labels (the "no problem" label competes). |
+| `EMBEDDING_MIN_SIMILARITY` | `0.0` | Minimum cosine similarity of the reported category. Calibrate per provider. |
+| `EMBEDDING_TIMEOUT_SECONDS` | `6` | Timeout per provider request; keep it below the API's `VERIFIER_TIMEOUT_SECONDS` (10) so an outage answers `503` before the API gives up. |
+
+The verifier sends the provider a re-encoded JPEG of at most 512 px without metadata, never coordinates or
+the note. Category texts are embedded once at startup.

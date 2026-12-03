@@ -3,7 +3,13 @@ import { createStaffActions } from './actions.js';
 import { filtersHash } from './filters.js';
 import { categoryLabel } from './categories.js';
 import { createPhoto } from './photo.js';
-import { legalNextStates, noteRequirement, reportState } from './states.js';
+import { createReportDetails } from './report-details.js';
+import {
+  legalNextStates,
+  noteRequirement,
+  reportState,
+  stateLabel,
+} from './states.js';
 import { ui, t, staffError, formatDate } from './i18n.js';
 
 const PAGE = 25;
@@ -60,33 +66,182 @@ export function createTriage(
   const titles = element('div', 'triage-titles');
   const heading = element('h1', '', ui.navTriage);
   heading.tabIndex = -1;
-  titles.append(heading, element('p', 'triage-sub', ui.triageSub));
+  const sub = element('p', 'triage-sub', ui.triageSub);
+  titles.append(heading, sub);
   const tabs = element('div', 'queue-tabs');
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute('aria-label', ui.triage);
   head.append(titles, tabs);
+  const body = element('div', 'triage-body');
   const content = element('section', 'triage-card');
   content.id = 'queue-content';
   content.setAttribute('role', 'tabpanel');
-  const footnote = element('p', 'triage-foot', ui.triageFoot);
-  const counts = { review: null, rejected: null };
-  const buttons = ['review', 'rejected'].map((id) => {
+  // "Más" panels behave like popovers: a click elsewhere or Escape closes them.
+  const closeMore = (event) => {
+    for (const more of root.querySelectorAll('.queue-more[open]')) {
+      if (event.type === 'keydown') {
+        if (event.key !== 'Escape' || !more.contains(event.target)) continue;
+        more.open = false;
+        more.querySelector('summary').focus();
+      } else if (!more.contains(/** @type {Node} */ (event.target)))
+        more.open = false;
+    }
+  };
+  document.addEventListener('pointerdown', closeMore);
+  root.addEventListener('keydown', closeMore);
+  // Visible confirmation after a move: the row leaves this queue, so say where it went.
+  const notice = element('div', 'triage-notice');
+  notice.setAttribute('role', 'status');
+  notice.hidden = true;
+  const showNotice = (text, report) => {
+    const close = element('button', 'triage-notice-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', ui.closeNotice);
+    close.addEventListener('click', () => {
+      notice.hidden = true;
+      notice.replaceChildren();
+    });
+    const parts = [element('span', '', text)];
+    if (report) {
+      const open = element('a', 'triage-notice-link', ui.openReport);
+      open.href = filtersHash(`#/reports/${report.id}`, filters);
+      parts.push(open);
+    }
+    notice.replaceChildren(...parts, close);
+    notice.hidden = false;
+  };
+  // "Por revisar" = new and unassigned; "En revisión" = already moved with "Pasar a revisión".
+  // Full report beside the queue: photo, note, data, state change and assignment.
+  const detail = element('aside', 'triage-detail');
+  detail.id = 'triage-detail';
+  detail.setAttribute('aria-label', ui.reportDetail);
+  detail.hidden = true;
+  body.append(content, detail);
+  let detailActions = null;
+  let detailController = null;
+  let detailId = null;
+  let detailTrigger = null;
+  const closeDetail = () => {
+    detailController?.abort();
+    detailActions?.destroy();
+    detailActions = null;
+    detailId = null;
+    detail.hidden = true;
+    detail.replaceChildren();
+    for (const row of root.querySelectorAll('.queue-row[aria-current]'))
+      row.removeAttribute('aria-current');
+    if (detailTrigger?.isConnected) detailTrigger.focus();
+    detailTrigger = null;
+  };
+  detail.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.target.closest('.queue-more, select'))
+      return;
+    event.preventDefault();
+    closeDetail();
+  });
+  const markCurrent = () => {
+    for (const row of root.querySelectorAll('.queue-row'))
+      if (row.dataset.id === detailId) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+  };
+  async function openDetail(id, trigger = detailTrigger) {
+    detailController?.abort();
+    detailController = new AbortController();
+    const own = detailController;
+    detailActions?.destroy();
+    detailActions = null;
+    detailId = id;
+    detailTrigger = trigger;
+    markCurrent();
+    const close = element('button', 'detail-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', ui.closeDetail);
+    close.title = ui.closeDetail;
+    close.addEventListener('click', closeDetail);
+    const top = element('div', 'triage-detail-head');
+    const title = element('h2', '', ui.reportDetail);
+    title.tabIndex = -1;
+    top.append(title, close);
+    detail.replaceChildren(top, element('p', 'triage-message', t.loading));
+    detail.hidden = false;
+    title.focus();
+    try {
+      const report = await api.getReport(id, { signal: own.signal });
+      if (own !== detailController) return;
+      const details = createReportDetails(report, { api, signal: own.signal });
+      details.querySelector('.detail-link')?.remove();
+      const metadata = element('dl', 'report-metadata');
+      for (const [label, value] of [
+        [ui.created, formatDate(report.created_at)],
+        [
+          ui.verified,
+          report.verified_at ? formatDate(report.verified_at) : t.unknownDate,
+        ],
+        [ui.assignTo, report.assignee ?? ui.unassigned],
+        [ui.coordinates, `${report.latitude}, ${report.longitude}`],
+      ])
+        metadata.append(element('dt', '', label), element('dd', '', value));
+      const full = element('a', 'triage-detail-full', ui.openFullPage);
+      full.href = filtersHash(`#/reports/${report.id}`, filters);
+      const controls = element('section', 'staff-actions');
+      detailActions = createStaffActions(controls, {
+        report,
+        api,
+        staff,
+        onSaved: () => {
+          showNotice(ui.queueSaved, report);
+          onChanged();
+          load();
+          openDetail(report.id);
+        },
+      });
+      detail.replaceChildren(top, details, metadata, full, controls);
+    } catch (error) {
+      if (own !== detailController || error.name === 'AbortError') return;
+      const alert = element('p', '', staffError(error));
+      alert.setAttribute('role', 'alert');
+      detail.replaceChildren(top, alert);
+    }
+  }
+  // Only verified photos reach the government, so there is no "rejected by the verifier" queue.
+  const TABS = ['review', 'in_review'];
+  const counts = { review: null, in_review: null };
+  const select = (id) => {
+    tab = id;
+    offset = 0;
+    load();
+  };
+  const buttons = TABS.map((id) => {
     const button = element('button');
     button.type = 'button';
     button.id = `queue-${id}`;
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-controls', content.id);
-    button.addEventListener('click', () => {
-      tab = id;
-      offset = 0;
-      load();
-    });
+    button.addEventListener('click', () => select(id));
     tabs.append(button);
     return button;
   });
+  // ARIA tabs: arrow keys, Home and End move between tabs.
+  tabs.addEventListener('keydown', (event) => {
+    const index = TABS.indexOf(tab);
+    const next =
+      event.key === 'ArrowRight'
+        ? (index + 1) % TABS.length
+        : event.key === 'ArrowLeft'
+          ? (index - 1 + TABS.length) % TABS.length
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? TABS.length - 1
+              : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    select(TABS[next]);
+    buttons[next].focus();
+  });
   const renderTabs = () =>
     buttons.forEach((button, index) => {
-      const id = index === 0 ? 'review' : 'rejected';
+      const id = TABS[index];
       const count = element('span', 'queue-tab-count');
       if (Number.isSafeInteger(counts[id]))
         count.textContent = String(counts[id]);
@@ -95,23 +250,6 @@ export function createTriage(
       button.setAttribute('aria-selected', String(selected));
       button.tabIndex = selected ? 0 : -1;
     });
-  tabs.addEventListener('keydown', (event) => {
-    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-      event.preventDefault();
-      const button =
-        buttons[
-          event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? 1
-              : tab === 'review'
-                ? 1
-                : 0
-        ];
-      button.click();
-      button.focus();
-    }
-  });
 
   function row(report, signal, reload) {
     const item = element('li', 'queue-row');
@@ -123,8 +261,22 @@ export function createTriage(
       className: 'queue-photo',
     });
     const info = element('div', 'queue-summary');
+    item.dataset.id = report.id;
     const link = element('a', 'queue-title', categoryLabel(report.category));
     link.href = filtersHash(`#/reports/${report.id}`, filters);
+    link.setAttribute('aria-controls', detail.id);
+    // A plain click opens the report beside the queue; Ctrl/Cmd-click still opens the page.
+    link.addEventListener('click', (event) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey
+      )
+        return;
+      event.preventDefault();
+      openDetail(report.id, link);
+    });
     const meta = element(
       'span',
       'queue-meta',
@@ -149,18 +301,24 @@ export function createTriage(
     more.append(element('summary', '', ui.queueMore));
     const controls = element('div', 'queue-more-panel');
     more.append(controls);
-    const saved = () => {
+    const saved = (message = ui.queueSaved, moved = null) => {
+      showNotice(message, moved);
       onChanged();
       reload();
     };
     actions.push(
-      createStaffActions(controls, { report, api, staff, onSaved: saved }),
+      createStaffActions(controls, {
+        report,
+        api,
+        staff,
+        onSaved: () => saved(ui.queueSaved, report),
+      }),
     );
     // Assignment sits in its own column; the status line stays with the other controls.
     const assignment = controls.querySelector('.assignment-form');
     if (assignment) {
       const input = assignment.querySelector('input');
-      if (input) input.placeholder = ui.assignee;
+      if (input && !input.placeholder) input.placeholder = ui.assignTo;
       assignCell.append(assignment);
     }
     const target = quickTarget(report, staff.getRole?.());
@@ -171,12 +329,17 @@ export function createTriage(
       quickStatus.setAttribute('role', 'status');
       quick.addEventListener('click', async () => {
         quick.disabled = true;
+        quick.textContent = ui.queueQuickBusy;
         try {
           await api.transition(report.id, { to: target }, { signal });
-          saved();
+          saved(
+            ui.queueMoved(categoryLabel(report.category), stateLabel(target)),
+            report,
+          );
         } catch (error) {
           if (error.name === 'AbortError') return;
           quick.disabled = false;
+          quick.textContent = ui.queueQuick;
           quickStatus.textContent = staffError(error);
           more.open = true;
           const status = controls.querySelector('[role="status"]');
@@ -197,8 +360,9 @@ export function createTriage(
     const current = ++generation;
     actions.forEach((action) => action.destroy());
     actions = [];
-    root.replaceChildren(head, content, footnote);
+    root.replaceChildren(head, notice, body);
     renderTabs();
+    sub.textContent = tab === 'in_review' ? ui.triageSubInReview : ui.triageSub;
     content.setAttribute('aria-labelledby', `queue-${tab}`);
     if (!(staff?.getRole?.() || staff?.getToken())) {
       content.replaceChildren(element('p', 'triage-message', ui.staffNeeded));
@@ -207,7 +371,18 @@ export function createTriage(
     content.replaceChildren(element('p', 'triage-message', t.loading));
     content.setAttribute('aria-busy', 'true');
     try {
-      const page = await api.getQueue(tab, { offset }, { signal: own.signal });
+      const pending = api.getQueue(tab, { offset }, { signal: own.signal });
+      // The other tab's badge count, without blocking this list.
+      for (const other of TABS.filter((id) => id !== tab))
+        api
+          .getQueue(other, {}, { signal: own.signal })
+          .then((otherPage) => {
+            if (current !== generation) return;
+            counts[other] = otherPage.total;
+            renderTabs();
+          })
+          .catch(() => {});
+      const page = await pending;
       if (current !== generation) return;
       counts[tab] = page.total;
       renderTabs();
@@ -218,6 +393,7 @@ export function createTriage(
       const list = element('ul', 'queue-list');
       for (const report of page.items)
         list.append(row(report, own.signal, load));
+      window.queueMicrotask(markCurrent);
       const previous = element('button', '', ui.previous);
       previous.type = 'button';
       previous.disabled = offset === 0;
@@ -247,7 +423,7 @@ export function createTriage(
           element(
             'p',
             'queue-empty',
-            tab === 'review' ? ui.queueEmptyReview : ui.queueEmptyRejected,
+            tab === 'in_review' ? ui.queueEmptyInReview : ui.queueEmptyReview,
           ),
         );
       content.append(pager);
@@ -271,7 +447,11 @@ export function createTriage(
   return {
     destroy() {
       generation++;
+      document.removeEventListener('pointerdown', closeMore);
+      root.removeEventListener('keydown', closeMore);
       controller?.abort();
+      detailController?.abort();
+      detailActions?.destroy();
       actions.forEach((action) => action.destroy());
       root.replaceChildren();
       root.classList.remove('page--triage');

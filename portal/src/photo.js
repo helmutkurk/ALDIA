@@ -29,7 +29,7 @@ export function createPhoto(
       return empty;
     }
     const message = document.createElement('p');
-    message.className = 'muted';
+    message.className = 'muted photo-missing';
     message.textContent = t.photoUnavailable;
     return message;
   };

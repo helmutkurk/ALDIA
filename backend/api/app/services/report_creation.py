@@ -41,7 +41,7 @@ def create_report(
         if key is not None:
             record = session.get(IdempotencyRecord, key)
             if record is not None:
-                existing = find_report(record.report_id, session)
+                existing = find_report(record.report_id, session, verified_only=False)
                 check_replay_owner(existing, citizen)
                 return detail(existing, session), True
         try:

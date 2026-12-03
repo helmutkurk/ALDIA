@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+<title id="title">AlDía · De bache a solución</title>
+<desc id="desc">A cracked road segment followed by a clean repair with a lane opening.</desc>
+<path fill="#2A6FA8" fill-rule="evenodd" d="M12 14h25v36H12a7 7 0 0 1-7-7V21a7 7 0 0 1 7-7Zm8 0h7l-4 12 6 6-6 18h-7l6-16-6-6Z"/>
+<path fill="#17735A" fill-rule="evenodd" d="M42 14h10a7 7 0 0 1 7 7v22a7 7 0 0 1-7 7H42Zm4 15v6h9v-6Z"/>
+</svg>

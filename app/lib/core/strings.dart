@@ -25,11 +25,11 @@ class S {
   static const onboardingBodies = [
     'Desde Inicio puedes reportar un problema, explorar tu ciudad o continuar un borrador. Tu participación ayuda al municipio a conocer lo que pasa en las calles.',
     'En Inicio, toca «Explorar mi ciudad» para ver los reportes en el mapa o en una lista. Filtra por categoría o estado y sigue un problema cercano para evitar reportarlo de nuevo.',
-    'Usa Reportar para enviar un bache, una acera dañada o una luminaria averiada con su ubicación. Toma una foto nueva desde un lugar seguro, con buena luz y el problema visible. No se aceptan fotos de la galería ni de personas. Así ayudas al municipio a localizar el problema.',
+    'Usa Reportar para enviar un bache, una banqueta en mal estado o un poste de luz dañado con su ubicación. Toma una foto nueva desde un lugar seguro, con buena luz y el problema visible. No se aceptan fotos de la galería ni de personas. Así ayudas al municipio a localizar el problema.',
     'En Mis reportes puedes continuar borradores, consultar envíos pendientes y seguir el estado de los reportes enviados o que sigues. Dar seguimiento ayuda a conocer los avances en tu ciudad.',
     'En Avisos aparecen los cambios de estado detectados al actualizar tus reportes en este dispositivo. Abre esta sección y toca «Actualizar avisos» para consultar avances; todavía no hay notificaciones push.',
     'En Perfil puedes verificar tu número, consultar la información de tu cuenta y borrar tus datos locales. También puedes volver a esta guía cuando lo necesites para seguir participando.',
-    'La foto y el punto del reporte son públicos. Entras con tu número de teléfono, que nunca se publica.',
+    'La foto y el punto del reporte son públicos. Entras con tu número de celular, que nunca se publica.',
   ];
   static String onboardingPage(int current, int total) =>
       'Página $current de $total';
@@ -38,6 +38,17 @@ class S {
   static const navMap = 'Mapa';
   static const navList = 'Lista';
   static const myReports = 'Mis reportes';
+  static const mineFavorites = 'Favoritos';
+  static String reportsToday(int total) => total == 1
+      ? 'Hoy se reportó 1 problema en tu zona'
+      : 'Hoy se reportaron $total problemas en tu zona';
+  static const mineUpdated = 'Actualizado';
+  static const mineChanges = 'Hay cambios en tus reportes';
+  static const mineNoFavorites = 'No tienes reportes favoritos';
+  static const mineNoFavoritesHelp =
+      'Toca el corazón de un reporte para seguirlo en este dispositivo.';
+  static const mineNoMapReports =
+      'No tienes reportes enviados para mostrar en el mapa';
   static const newReport = 'Reportar';
   static const retry = 'Reintentar';
   static const cancel = 'Cancelar';
@@ -55,13 +66,13 @@ class S {
   static const useMyLocation = 'Usar mi ubicación';
   static const locationDenied =
       'Permiso de ubicación denegado. Puedes elegir el punto en el mapa.';
-  static const chooseCategory = 'Qué tipo de problema es';
+  static const chooseCategory = '¿Qué tipo de problema es?';
   static const takePhoto = 'Tomar foto';
   static const retakePhoto = 'Tomar otra foto';
   static const photoRequired =
-      'La foto se toma en el momento, desde la acera. No fotografíes personas.';
+      'La foto se toma en el momento, desde la banqueta. No fotografíes personas.';
   static const noteLabel = 'Descripción (opcional)';
-  static const noteHint = 'Ej. Hueco grande frente a la escuela';
+  static const noteHint = 'Ej. Bache grande frente a la escuela';
 
   static const sending = 'Enviando…';
   static const resultVerified = 'Reporte verificado';
@@ -88,14 +99,14 @@ class S {
       '¿Eliminar este reporte sin enviar? Se perderá su foto.';
   static const draftBannerHelp = 'Tienes un reporte sin terminar.';
   static const mapFallback =
-      'No se pudo cargar la agrupación del mapa; se muestran reportes sueltos.';
+      'No se pudieron agrupar los reportes del mapa; se muestran uno por uno.';
   static const pinReport = 'Reporte';
   static const openCluster = 'Ver la lista de reportes';
   static String clusterSheetTitle(int count) => count == 1
       ? '1 reporte en esta zona'
       : '${clusterCount(count)} en esta zona';
   static const filtersLabel = 'Filtros de reportes';
-  static const duplicateOfTitle = 'Ya está reportado';
+  static const duplicateOfTitle = 'Reporte principal';
   static const viewMainReport = 'Ver el reporte principal';
   static const officialMessage = 'Mensaje del municipio';
   static const received = 'Recibido';
@@ -113,7 +124,7 @@ class S {
   static const adjustLocation = 'Ajustar ubicación';
   static const openSettings = 'Abrir ajustes';
   static const locationDeniedForever =
-      'Permiso denegado para siempre. Abre ajustes o elige el punto en el mapa.';
+      'El permiso de ubicación está bloqueado. Abre ajustes o elige el punto en el mapa.';
   static const locationServiceOff =
       'GPS apagado. Actívalo o elige el punto en el mapa.';
   static const locationUnavailable =
@@ -121,7 +132,7 @@ class S {
   static const mapOffline =
       'Sin conexión, el mapa no carga. Usa tu ubicación para marcar el punto.';
   static const poorAccuracy =
-      'La precisión supera 50 m. Reintenta el GPS o ajusta el punto en el mapa.';
+      'La ubicación tiene un margen de error de más de 50 m. Reintenta el GPS o ajusta el punto en el mapa.';
   static const confirmLocation = 'Confirmar ubicación';
   static const locating = 'Buscando ubicación…';
   static const edit = 'Editar';
@@ -202,7 +213,8 @@ class S {
       'Tamaño estimado de envío: ${(bytes / 1024).ceil().humanizedCount()} KB';
   static String age(DateTime created, DateTime now) {
     final d = now.difference(created);
-    if (d.inDays > 0) return 'Hace ${d.inDays} días';
+    if (d.inDays == 1) return 'Hace 1 día';
+    if (d.inDays > 1) return 'Hace ${d.inDays} días';
     if (d.inHours > 0) return 'Hace ${d.inHours} h';
     return 'Hace ${d.inMinutes.clamp(0, 59)} min';
   }
@@ -238,5 +250,5 @@ class S {
   static const imageReason =
       'No se pudo leer la foto o no tiene suficiente detalle.';
   static const imageFix =
-      'Acércate y mantén el teléfono quieto, con buena luz y el problema visible.';
+      'Acércate y mantén el celular quieto, con buena luz y el problema visible.';
 }

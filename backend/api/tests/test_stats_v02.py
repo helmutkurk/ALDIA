@@ -33,8 +33,9 @@ def add_report(
                 created_at=created,
                 state=state,
                 state_changed_at=resolved or closed or created,
+                # Status follows the state (legacy rows may lack verified_at).
                 status="pending"
-                if verified is None
+                if state == "pendiente_verificacion"
                 else "rejected"
                 if state == "rechazado_verificador"
                 else "verified",
@@ -160,23 +161,24 @@ def test_hand_computed_dashboard_and_local_day_boundaries(
     response = client.get("/api/stats?created_from=2026-11-10&created_to=2026-11-19")
     assert response.status_code == 200
     data = response.json()
-    assert data["total"] == 8
-    assert data["recibidos"] == 7  # includes verifier rejection, excludes pending
-    assert data["rechazados_verificador"] == 1
+    # Verified only: the verifier rejection and the pending report are not counted.
+    assert data["total"] == 6
+    assert data["recibidos"] == 6
+    assert data["rechazados_verificador"] == 0
     assert data["abiertos"] == 1
     assert data["resueltos"] == 3  # includes pre-period creation resolved in period
     assert data["cerrados_sin_solucion"] == 3
     assert (
-        data["tasa_resolucion"] == 0.4
-    )  # 2 / (7 - 1 duplicate - 1 outside jurisdiction)
-    assert data["tasa_resolucion_n"] == 5
+        data["tasa_resolucion"] == 0.5
+    )  # 2 / (6 - 1 duplicate - 1 outside jurisdiction)
+    assert data["tasa_resolucion_n"] == 4
     assert data["resolucion_horas"] == {"median": 10, "p90": 242, "mean": 104, "n": 3}
     assert data["primera_respuesta_horas"] == {"median": 2, "p90": 2.8, "n": 2}
     assert data["sla_cumplido"] == pytest.approx(2 / 3)
     assert data["vencidos"] == 1
     assert data["antiguedad_abiertos"] == {"0-2": 0, "3-7": 0, "8-30": 1, ">30": 0}
-    assert data["weekly"] == [{"week": "2026-W46", "recibidos": 7, "resueltos": 3}]
-    assert data["by_state_group"]["closed"] == 4
+    assert data["weekly"] == [{"week": "2026-W46", "recibidos": 6, "resueltos": 3}]
+    assert data["by_state_group"]["closed"] == 3
     assert data["by_state_group"]["hidden"] == 0
     assert sum(data["by_category"].values()) == data["total"]
 

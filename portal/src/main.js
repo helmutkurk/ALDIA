@@ -15,6 +15,7 @@ import { parseFilters, filtersHash } from './filters.js';
 import { createStaffSession, createStaffPanel } from './staff.js';
 import { getAdjacentReport } from './adjacent-report.js';
 import { createSelection } from './selected-report.js';
+import { zoneById } from './zones-gt.js';
 import { createSiteHeader } from './header.js';
 import { mountPortal } from './mount.js';
 import { createTriage } from './triage.js';
@@ -22,6 +23,7 @@ import { ui, t } from './i18n.js';
 import { loadWorkspace } from './workspace-load.js';
 import { createMapKpis } from './map-kpis.js';
 import { createLanding } from './landing.js';
+import { createMapEmptyNotice } from './map-empty.js';
 
 // Guatemala City and its neighbours. A linked view outside this area, or wider
 // than about one city, opens on the default city view instead.
@@ -64,7 +66,7 @@ export function createPortal({
   const { bbox: linkedBounds, ...initial } = parseFilters(window.location.hash);
   const initialBounds = cityBounds(linkedBounds);
   if (Object.keys(initial).length)
-    store.setFilters({ category: '', status: '', resolution: '', ...initial });
+    store.setFilters({ category: '', resolution: '', ...initial });
   let timer, controller, page, returnFocus, router;
   let generation = 0,
     destroyed = false,
@@ -77,7 +79,12 @@ export function createPortal({
   staffRoot.id = 'staff-access';
   const staffPanel = createStaffPanel(staffRoot, staff, api);
   staffRoot.hidden = true;
-  const query = () => ({ ...store.getState().filters, bbox: map.getBbox() });
+  // With a zone chosen, the list covers that zone's box, not whatever else the map shows.
+  const query = () => {
+    const filters = store.getState().filters;
+    const bbox = zoneById(filters.zone)?.bbox ?? map.getBbox();
+    return { ...filters, bbox: [...bbox] };
+  };
   const selection = createSelection(side, {
     api,
     staff,
@@ -87,6 +94,13 @@ export function createPortal({
   const syncHash = () => {
     if (pageElement && active && currentRoute === 'map' && !applyingRoute)
       window.history.replaceState(null, '', filtersHash('#/', query()));
+  };
+  // The zone filter only moves the map and draws the outline; the list follows the map area.
+  let shownZone = '';
+  const syncZone = (id = '', fit = true) => {
+    if (id === shownZone) return;
+    shownZone = id;
+    map.showZone?.(zoneById(id) ?? null, { fit });
   };
   const getAdjacent = (id, direction, signal) =>
     getAdjacentReport(api, query, id, direction, signal);
@@ -141,10 +155,30 @@ export function createPortal({
     detailsFactory: (report) =>
       createReportDetails(report, { api, signal: controller?.signal }),
   });
+  const mapEmpty = createMapEmptyNotice(mapElement.parentElement, {
+    onShowCity: () => {
+      // The whole city means no zone either.
+      const { zone, ...rest } = store.getState().filters;
+      if (zone) {
+        store.setFilters(rest);
+        syncZone('');
+      }
+      map.showStart?.();
+    },
+    onClearFilters: () => {
+      const { sort } = store.getState().filters;
+      store.setFilters(sort ? { sort } : {});
+      syncZone('');
+      store.setOffset(0);
+      syncHash();
+      scheduleLoad();
+    },
+  });
   const panel = createPanel(panelElement, {
     api,
     onFiltersChange(filters) {
       store.setFilters(filters);
+      syncZone(filters.zone);
       syncHash();
       scheduleLoad();
     },
@@ -246,6 +280,7 @@ export function createPortal({
   let previousReports, previousFilters;
   const unsubscribe = store.subscribe((state) => {
     panel.render(state);
+    mapEmpty.render(state);
     header?.update(query());
     if (
       state.reports !== previousReports ||
@@ -260,11 +295,15 @@ export function createPortal({
   function renderRoute(route) {
     const { bbox, ...parsed } = parseFilters(window.location.hash);
     const before = store.getState().filters;
-    store.setFilters({ category: '', status: '', resolution: '', ...parsed });
+    store.setFilters({ category: '', resolution: '', ...parsed });
     if (before !== store.getState().filters) needsLoad = true;
     applyingRoute = true;
     if (bbox && JSON.stringify(bbox) !== JSON.stringify(map.getBbox())) {
       map.setViewBounds?.(bbox);
+      needsLoad = true;
+    }
+    if ((parsed.zone ?? '') !== shownZone) {
+      syncZone(parsed.zone, !bbox);
       needsLoad = true;
     }
     applyingRoute = false;
@@ -334,6 +373,11 @@ export function createPortal({
     map.setViewBounds?.(initialBounds);
     applyingRoute = false;
   }
+  if (initial.zone) {
+    applyingRoute = true;
+    syncZone(initial.zone, !initialBounds);
+    applyingRoute = false;
+  }
   if (pageElement && workspaceElement) router = createRouter(renderRoute);
   else scheduleLoad();
   header?.setUser(staff.getUser?.() ?? null);
@@ -372,6 +416,7 @@ export function createPortal({
       selection.clear();
       unsubscribeStaff();
       unsubscribe();
+      mapEmpty.destroy();
       landing?.destroy();
       header?.destroy();
       toggle.remove();

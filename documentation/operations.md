@@ -137,6 +137,33 @@ PY
 
 Archive the photo directory during the same stopped-write window.
 
+### Docker stack: `make backup`
+
+For the `docker-compose.yml` stack, `scripts/backup.sh` runs the steps above in one
+window: it stops `api`, writes `database.dump` (`pg_dump --format=custom` inside the
+`db` service) and `photos.tar` (the `photos` volume, read-only, as UID 10001; cached
+`*.thumb.jpg` thumbnails are left out and regenerate on use), then `photos.sha256`,
+`manifest.txt` and `SHA256SUMS`, and starts `api` again, also on failure. The manifest
+holds the fields listed above plus `reports_without_photo` and `photos_without_report`
+(counts only; nothing is deleted). Files are `0600` in a new `<UTC timestamp>` folder;
+the target must be outside the repo. Encryption and the off-host copy stay with the
+operator.
+
+```sh
+make backup BACKUP_DIR=/srv/aldia-backups
+make restore-check BACKUP=/srv/aldia-backups/<timestamp>
+```
+
+`scripts/restore-check.sh` is the timed drill below, steps 1 to 5, in throwaway
+containers on an internal Docker network (no published ports, random throwaway
+database password): checksums, archive entries limited to `<uuid>.jpg`, `pg_restore`
+into an empty PostgreSQL 17, Alembic revision and counts against the manifest, staff
+and citizen sessions deleted, every photo hash after extraction (`0700`/`0600`, UID
+10001), rows against files in both directions, and a restored API with a stub
+verifier that must answer `/api/health` with 200 and serve three photos byte for byte.
+It prints the elapsed time and removes everything. It needs the `api` and `verifier`
+images (`docker compose build`). Step 6 (a write and restart) stays manual.
+
 ## Restore drill (isolated environment)
 
 1. Provision an empty PostgreSQL database of a compatible version, a private empty
@@ -175,6 +202,24 @@ Archive the photo directory during the same stopped-write window.
    until restored. Production cutover needs an agreed maintenance window and a
    fresh consistent recovery point.
 
+## Recorded backup and restore check (2026-11-23)
+
+`make backup` and `make restore-check` against a separate compose project
+(PostgreSQL 17.12, synthetic seed data, local Docker Desktop 4.100.1):
+
+- 62 reports, 265 events, 62 photos (5 cached thumbnails left out): backup in 3 s,
+  restore drill passed in 8 s (2 MiB); the API was back up after the backup.
+- With one photo file removed and one extra file without a report: the backup warned
+  (1 and 1), the drill reproduced the same counts and passed; its photo sample skips
+  reports without a file.
+- With 3,000 extra photos (109 MiB): backup 7 s, drill 10 s.
+- One flipped byte in `photos.tar` failed the drill at `SHA256SUMS`; a target inside
+  the repo was refused.
+
+Measured on a laptop with local volumes; repeat on the pilot host with its real data
+size to set the RTO. Not covered: encryption, off-host copies, retention and a
+scheduled run.
+
 ## Data-protection note (engineering proposal)
 
 Reports store category, problem coordinates, capture/creation/state timestamps,
@@ -211,3 +256,24 @@ OpenAPI response examples were checked over HTTP. The Server banner was absent
 and JSON request records contained only their documented allowlist. Temporary
 services/data were removed. PostgreSQL restore, container behavior and browser
 walkthrough remain unverified; this check does not establish a production RTO.
+
+## Recorded PostgreSQL check (2026-11-23)
+
+First run on PostgreSQL (17.12, `postgres:17-alpine`, local Docker, synthetic data only):
+
+- Alembic `upgrade head` to `0006`, `downgrade base` (only an empty `alembic_version`
+  remained) and `upgrade head` again: all nine tables back, `reports.note_search` as `text`.
+- `make seed` equivalent twice: 62 reports and 265 events, second run idempotent,
+  `note_search` filled for every report.
+- API and heuristic verifier against it: health `ok`; list, accent-insensitive search
+  (`q`), search combined with `bbox`/`state_group`, clusters with pin fields at zoom 16,
+  stats, CSV, Open311 and categories answered; a new report with a JPEG was verified,
+  a retry with the same `Idempotency-Key` returned the same report (200).
+- Full API test suite with `TEST_POSTGRES_URL`: 448 passed. One test wrote `0` into a
+  boolean column with raw SQL (accepted by SQLite only) and now binds `False`.
+- Backup drill: `pg_dump --format=custom`, `pg_restore --no-owner --no-acl` into an empty
+  database; row counts of all tables, the Alembic revision and an MD5 over report ids,
+  states and `note_search` matched.
+
+Not covered: replicas or connection pools under load, PostgreSQL versions other than 17,
+TLS to the database, the photo volume together with the dump, and a timed restore (RTO).

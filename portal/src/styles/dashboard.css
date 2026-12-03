@@ -40,7 +40,7 @@
 }
 .dashboard-total {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-lg);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -58,7 +58,7 @@
   padding-bottom: 0.5rem;
   margin-bottom: 1rem;
   border-bottom: 1px solid var(--border);
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 .dash-pair {
@@ -86,7 +86,7 @@
 .export-box label {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 650;
 }
 .export-box .csv-link {
@@ -118,7 +118,7 @@
 }
 .chart-tick {
   fill: var(--text-muted);
-  font-size: 15px;
+  font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
 }
 .weekly-line {
@@ -160,7 +160,7 @@
   font-variant-numeric: tabular-nums;
 }
 .chart-total dt {
-  font-size: 0.9375rem;
+  font-size: var(--text-md);
 }
 .chart-total--recibidos dd {
   color: var(--series-received);
@@ -171,14 +171,14 @@
 .chart-legend,
 .chart-note {
   margin-top: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 .chart-data summary {
   display: flex;
   align-items: center;
   min-height: 44px;
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--primary-dark);
 }
@@ -277,7 +277,7 @@
   box-shadow: 0 1px 2px rgb(31 41 51 / 6%);
 }
 .metric-card dt {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .metric-card dd {
@@ -288,7 +288,7 @@
 }
 .metric-card small {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 400;
   color: var(--text-muted);
 }

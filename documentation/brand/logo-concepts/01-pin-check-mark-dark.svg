@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+<title id="title">AlDía · Ubicación verificada</title>
+<desc id="desc">A map pin with a check-shaped opening.</desc>
+<path fill="#7DB8E6" fill-rule="evenodd" d="M32 59C26 52 10 38 10 27a22 22 0 0 1 44 0c0 11-16 25-22 32ZM19 26l-5 5 13 13 21-21-5-5-16 16Z"/>
+</svg>

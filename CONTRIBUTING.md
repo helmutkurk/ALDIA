@@ -22,7 +22,7 @@ feat/<area>-<topic>  ──PR (squash)──▶  develop  ──PR "release: spr
 | `chore/`, `refactor/`, `test/`, `ci/` | maintenance |
 | `hotfix/` | urgent fix; PR into `main` and then back into `develop` |
 
-Areas: `app`, `portal`, `api`, `verifier`, `docs`, `infra`. Examples: `feat/app-report-flow`,
+Areas: `app`, `portal`, `website`, `api`, `verifier`, `docs`, `infra`. Examples: `feat/app-report-flow`,
 `feat/portal-dashboard`, `fix/api-bbox-filter`, `docs/decision-payments`.
 
 ## Daily flow (feature branch into `develop`)
@@ -43,12 +43,16 @@ gh pr create --base develop             # or use the GitHub page; the template g
 5. If you change the API, update `documentation/api-contract.md` and every affected codebase in the same PR
    (or open linked PRs and say so).
 
+**PR templates.** The default template loads automatically. Use the release template with
+`gh pr create --base main --template release.md` or append `?template=release.md` to the compare URL.
+Fill in Verification honestly: state only what was actually checked and its result; write "not checked" otherwise.
+
 ## Sprint release (`develop` into `main`)
 
 At the end of each sprint the integrator (Helmut) opens one PR **`develop` → `main`**:
 
 ```bash
-gh pr create --base main --head develop --title "release: sprint N" --body-file .github/PULL_REQUEST_TEMPLATE/release.md
+gh pr create --base main --head develop --title "release: sprint N" --template release.md
 ```
 
 - Use the release template: list what shipped, link the merged PRs, state the checks run and the demo status.
@@ -69,7 +73,7 @@ CI checks the PR title and the branch name.
 ## Quality bar
 
 - `make check` passes (API and verifier: ruff, mypy, pytest; portal: eslint, prettier, vitest, build;
-  app: `flutter analyze`, `flutter test`).
+  app: `flutter analyze`, `flutter test`; website: `cd website && npm run check`).
 - New behavior has a test. UI text in Spanish, code and docs in English.
 - Never commit secrets, environment files, keys or real photos of people. Do not add a dependency without saying why
   in the PR; do not edit lockfiles by hand.

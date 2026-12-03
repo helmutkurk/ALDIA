@@ -1,6 +1,7 @@
 import { CATEGORIES } from './categories.js';
 import { RESOLUTIONS, STATUSES, t, ui } from './i18n.js';
 import { element } from './dom.js';
+import { SHOWN_GROUPS } from './states.js';
 import { filtersHash } from './filters.js';
 import { categoryTable } from './dashboard-distribution.js';
 import { createCsvExport } from './csv-export.js';
@@ -13,7 +14,8 @@ import {
   trendCard,
 } from './dashboard-panel.js';
 
-const groups = Object.keys(t.dash.groups);
+// Pending and hidden reports never reach the portal, so they have no column.
+const groups = SHOWN_GROUPS;
 const PERIODS = Object.freeze([
   { id: '30', days: 30 },
   { id: '90', days: 90 },

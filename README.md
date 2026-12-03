@@ -14,6 +14,7 @@ Guatemala, plus photo verification. We take flows and ideas, not code (licenses)
 |---|---|---|---|
 | `app/` | Citizen app | Flutter / Dart | Fernando, Helmut |
 | `portal/` | Government portal, map of all reports | JavaScript, Vite, Leaflet | Isa |
+| [`website/`](website/README.md) | Public website and pitch | React 19, JavaScript, Vite | Helmut |
 | `backend/api/` | Reports API | Python 3.12, FastAPI, PostgreSQL | Lorenz |
 | `backend/verifier/` | Photo verifier (stub until a model exists) | Python 3.12, FastAPI, Pillow | Lorenz |
 | `documentation/` | API contract, decisions, research, setup | Markdown | Helmut |
@@ -27,6 +28,8 @@ make up                          # db + verifier + api + portal in Docker
 # portal http://localhost:8080 · API docs http://localhost:8000/docs
 make check                       # lint and tests for all four areas
 ```
+
+For the public website and pitch, follow the [website quick start](website/README.md#run-locally).
 
 ### Without Docker
 

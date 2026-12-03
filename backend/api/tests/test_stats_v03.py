@@ -49,10 +49,10 @@ def test_category_counts_durations_and_top_five(client: TestClient) -> None:
     assert list(rows) == sorted(rows)
     assert rows["pothole"] == {
         "category": "pothole",
-        "total": 12,
+        "total": 10,  # pending and verifier-rejected seeds are not counted
         "resueltos": 4,
-        "abiertos": 4,
-        "cerrados": 4,
+        "abiertos": 3,
+        "cerrados": 3,
         "mediana_reparacion_horas": 6,
         "p90_reparacion_horas": 17,
         "n_resueltos": 4,
@@ -74,7 +74,7 @@ def test_category_counts_durations_and_top_five(client: TestClient) -> None:
         "street_light",
     ]
     assert all(r == rows[r["category"]] for r in data["top_categorias"])
-    assert sum(r["total"] for r in rows.values()) == data["total"] == 18
+    assert sum(r["total"] for r in rows.values()) == data["total"] == 16
     assert all(
         r["total"] == r["resueltos"] + r["abiertos"] + r["cerrados"]
         for r in rows.values()

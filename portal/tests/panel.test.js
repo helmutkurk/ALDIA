@@ -27,16 +27,15 @@ describe('accessible panel', () => {
   it('labels filters and emits both selected values', () => {
     const { root, onFiltersChange } = setup();
     const category = root.querySelector('#category-filter');
-    const status = root.querySelector('#status-filter');
     expect(root.querySelector('label[for="category-filter"]').textContent).toBe(
       'Categoría',
     );
+    // No verifier-result filter: only verified reports reach the portal.
+    expect(root.querySelector('#status-filter')).toBeNull();
     category.value = 'pothole';
-    status.value = 'verified';
     category.dispatchEvent(new window.Event('change'));
     expect(onFiltersChange).toHaveBeenCalledWith({
       category: 'pothole',
-      status: 'verified',
       resolution: '',
     });
   });
@@ -57,12 +56,13 @@ describe('accessible panel', () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it('renders reports, visibly identifies stub verification, selects and retains keyboard focus', () => {
+  it('renders reports, selects and retains keyboard focus', () => {
     const { root, store, onSelect } = setup();
     store.setReports({ items: [report()], total: 501 });
     expect(root.textContent).toContain('1 de 501 reportes');
     expect(root.textContent).toContain('Página 1 de 21');
-    expect(root.textContent).toContain('Verificado (prueba)');
+    // One state chip only: no verifier badge (every report here is verified).
+    expect(root.querySelector('.status-badge')).toBeNull();
     const button = root.querySelector('.report-button');
     button.focus();
     button.click();
@@ -83,6 +83,7 @@ describe('list layout', () => {
       'Estado',
       'Categoría',
       'Ordenar',
+      'Zona',
       'Incluir reportes antiguos',
     ]);
     expect(
@@ -152,24 +153,26 @@ describe('popup content', () => {
     );
     expect(node.querySelector('script, [onload], img')).toBeNull();
     expect(node.textContent).toContain('<script>alert(1)</script>');
-    expect(node.textContent).toContain('no es una verificación real');
-    expect(node.textContent).toContain('No superada');
+    expect(node.textContent).not.toContain('No superada');
   });
 
-  it('shows captured date, localized checks and a photo with meaningful alternative text', () => {
+  it('shows captured date and a photo with meaningful alternative text, without the per-check report', () => {
     const node = createReportDetails(report());
     expect(node.querySelector('img').alt).toContain('Bache');
     expect(node.querySelector('time').dateTime).toBe(report().captured_at);
-    expect(node.textContent).toContain('Antigüedad');
+    expect(node.querySelector('.verification-checks')).toBeNull();
+    expect(node.textContent).not.toContain('Superada');
+    expect(node.textContent).not.toContain('Comprobaciones');
     node.querySelector('img').dispatchEvent(new window.Event('error'));
     expect(node.textContent).toContain('Foto no disponible');
   });
 
   it('handles a pending report without verification', () => {
-    expect(
-      createReportDetails(report({ status: 'pending', verification: null }))
-        .textContent,
-    ).toContain('Verificación pendiente');
+    const node = createReportDetails(
+      report({ status: 'pending', verification: null }),
+    );
+    expect(node.querySelector('h2').textContent).toBe('Bache');
+    expect(node.textContent).not.toContain('Comprobaciones');
   });
 });
 
@@ -199,4 +202,59 @@ it('shows a relative date with the Guatemala absolute date as a title and a cate
   expect(
     root.querySelector('.report-category svg[aria-hidden="true"]'),
   ).not.toBeNull();
+});
+
+describe('"Más filtros" popover', () => {
+  it('closes on a click outside or Escape, and stays open for clicks inside', () => {
+    const { root } = setup();
+    const more = root.querySelector('.filters-more');
+    const body = more.querySelector('.filters-more-body');
+    body.style.position = 'absolute'; // desktop popover layout
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    more.open = true;
+    body
+      .querySelector('select')
+      .dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    expect(more.open).toBe(true);
+    outside.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    expect(more.open).toBe(false);
+    more.open = true;
+    body
+      .querySelector('select')
+      .dispatchEvent(
+        new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+    expect(more.open).toBe(false);
+    expect(document.activeElement).toBe(more.querySelector('summary'));
+  });
+  it('stays open as an inline section in the phone filter sheet', () => {
+    const { root } = setup();
+    const more = root.querySelector('.filters-more');
+    more.open = true;
+    document.body.dispatchEvent(
+      new window.Event('pointerdown', { bubbles: true }),
+    );
+    expect(more.open).toBe(true);
+  });
+});
+
+it('offers no "Pendiente" or "Ocultos" group and only the six working states', () => {
+  const { root } = setup();
+  const groups = [...root.querySelectorAll('#state-group-filter option')].map(
+    (option) => option.textContent,
+  );
+  expect(groups).not.toContain('Pendiente');
+  expect(groups).not.toContain('Ocultos');
+  const states = [...root.querySelectorAll('#state-filter option')]
+    .map((option) => option.value)
+    .filter(Boolean);
+  expect(states).toEqual([
+    'nuevo',
+    'en_revision',
+    'en_proceso',
+    'resuelto',
+    'no_procede',
+    'duplicado',
+  ]);
 });

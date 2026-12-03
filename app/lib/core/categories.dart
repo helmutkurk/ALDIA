@@ -33,7 +33,7 @@ const List<ReportCategory> reportCategories = [
   ),
   ReportCategory(
     'sidewalk',
-    'Acera en mal estado',
+    'Banqueta en mal estado',
     Icons.directions_walk,
     group: 'movilidad',
   ),
@@ -41,13 +41,13 @@ const List<ReportCategory> reportCategories = [
   ReportCategory('graffiti', 'Grafiti', Icons.brush),
   ReportCategory(
     'open_drain',
-    'Alcantarilla abierta',
+    'Tragante abierto',
     Icons.water_drop,
     group: 'servicios',
   ),
   ReportCategory(
     'street_light',
-    'Luminaria dañada',
+    'Lámpara (poste de luz) dañada',
     Icons.lightbulb_outline,
     group: 'servicios',
   ),

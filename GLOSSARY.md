@@ -38,7 +38,7 @@ Staff role that may also override verifier rejections, reopen closed reports and
 **Admin** (`admin`):
 Staff role with all supervisor rights that also manages staff accounts.
 
-**Other entity** (UI *otra entidad*, *otra institución*):
+**Other entity** (UI *otra entidad*):
 An institution that is not the municipality and is responsible for a problem (for example a utility company).
 
 ## Reports
@@ -155,7 +155,7 @@ A message only staff can read.
 **Assignee** (`assignee`):
 The staff member responsible for a report now.
 
-**Duplicate** (`duplicado`, `duplicate_of`, UI *Ya estaba reportado*):
+**Duplicate** (`duplicado`, `duplicate_of`, UI *Ya está reportado*):
 A case state set by staff: the report describes the same problem as another report, the **main report**.
 _Avoid_: using "duplicate" alone; say **duplicate check** or **duplicate (state)**
 
@@ -181,7 +181,7 @@ Citizens and public pages use the **citizen wording**; staff screens use the **o
 | `resuelto` | Resuelto | Resuelto |
 | `no_procede` | Cerrado | No procede |
 | `fuera_de_competencia` | Corresponde a otra entidad | Fuera de competencia |
-| `duplicado` | Ya estaba reportado | Duplicado |
+| `duplicado` | Ya está reportado | Duplicado |
 | `oculto` | No disponible | Oculto |
 
 State group words in legends and filters: En verificación, Abierto, En proceso, Resuelto, Cerrado.
@@ -292,3 +292,31 @@ The download of filtered reports as a spreadsheet file, without personal data.
 **API contract**:
 [`documentation/api-contract.md`](documentation/api-contract.md), the binding description of every endpoint and field.
 A term in this glossary that has a contract identifier must match the contract.
+
+## UI vocabulary clarifications (2026-12-02)
+
+This additive section leaves the existing state-word table separate from PR #48.
+It clarifies requested synonyms and color groups without creating new contract states. **Proposed** means the
+wording or behavior is not implemented in the inspected app/portal code. Color groups describe meaning; current
+app/portal hues and exceptions are recorded in [UI rules](documentation/design-tokens.md#known-differences).
+
+| Term for code/docs | Spanish UI word and meaning | State / color group and implementation |
+|---|---|---|
+| Verified | **Verificado**: the photo passed verification; it does not mean municipal work started or the problem is fixed. It is not proof of authenticity. | Verdict `status=verified`, not a case group. App verdict color is violet (`inWork`); portal verdict badge is success green. A newly accepted case reads **Recibido** (`nuevo`, `open`), independently of the verdict. |
+| Verification failed / not approved | Current case wording **Falta ajustar la foto**; verdict badge **Rechazado**. **No aprobado** is **Proposed** wording for a failed hard verification check, not a municipality decision. The citizen can take another photo and send again. | `status=rejected`, case `rechazado_verificador`; rejection/error red in app and portal verdict badges. Portal `STATE_GROUPS` puts the case in `closed`, rendering its case chip gray; do not infer its verdict color from that group. |
+| Municipal rejection | **Rechazado por el municipio** / requested phrase **rechazado por el gobierno**: **Proposed** wording for a municipality's refusal to proceed. Current citizen word is **Cerrado**, official word **No procede**; the reason belongs in the history. Use *municipio* for this actor, as defined above. | Existing `no_procede` is `closed` / gray, not a standalone `rechazado` state and not verifier rejection. A red municipal-rejection treatment is **Proposed**, with no approved token. Other closure reasons, such as another responsible entity, retain their own meanings. |
+| In maintenance | **En mantenimiento**: **Proposed** synonym for active work on the reported problem. It is not a separate implemented maintenance stage or a scheduled appointment. | If adopted as an alias of `en_proceso`, it would use `in_work`; that mapping is **Proposed**. No separate identifier or color is implemented. |
+| In progress | **En proceso**: the municipality is working on the problem. The same phrase also names the app's broader group including scheduled reports; group membership alone does not prove work has started. | `en_proceso` → `in_work`; violet in app, orange in portal. Portal group word is **En trabajo**. Blue work color is an open question, not the current token. |
+| Scheduled | **Programado**: attention to the problem has a date; it does not mean the work has started. | `programado` → `in_work`, sharing the work color (app violet / portal orange), not a separate color. |
+| Resolved / fixed | **Resuelto**: the municipality reports that the problem was attended to. **Arreglado** is **Proposed** alternate wording, not a separate state or a guarantee beyond that municipal update. | `resuelto` → `resolved` / green in both products (different shades). Do not use legacy `resolution=fixed` for new state modeling. |
+| Closed | **Cerrado** for `no_procede`: the municipality ended handling without marking the problem resolved; the history gives the reason. The broader closed group also contains other closure reasons, including duplicates. | `no_procede` → `closed` / gray. “Closed” and “resolved” are not synonyms. Portal official wording is **No procede**. |
+| Duplicate (case state) | **Ya está reportado**: staff linked this report to a main report covering the same problem; follow-up continues there. Portal currently shows official **Duplicado**. This differs from a duplicate photo failing verification. | `duplicado` → `closed` / gray. The duplicate check is a verification failure path instead, using rejection/error treatment. |
+| Resubmitted report adding weight | **Resubido**: **Proposed** report behavior in which another submission supports an already reported problem and adds weight to it. This is distinct from retrying a failed upload, replacing a failed photo, marking a duplicate, or following. | **Proposed**: no implemented weight mechanism, state identifier, group or color confirmed in the inspected app/portal code. Do not map it to `duplicado` or `in_work` by assumption. |
+| Follow / favorite | **Seguir este reporte** (heart); **Dejar de seguir reporte** to undo. The action stays **Seguir**; **Favoritos** is only the label of the Mis reportes filter that lists followed reports (team meeting 2026-12-01, PR #52), so the existing _Avoid: favorite_ rule still applies to the action and to code names. Following watches another report and supports local Avisos; it does not add weight or resubmit it. | Implemented local follow action, not a case/verifier state; no status color group. The heart's selected appearance is a control state, independent of the report's dot color. |
+
+Evidence: [`citizen_states.dart`](app/lib/core/citizen_states.dart), [`theme.dart`](app/lib/core/theme.dart),
+[`strings.dart`](app/lib/core/strings.dart), [`status_chips.dart`](app/lib/widgets/status_chips.dart),
+[`report_tile.dart`](app/lib/widgets/report_tile.dart), portal [`states.js`](portal/src/states.js),
+[`i18n.js`](portal/src/i18n.js), [`tokens.css`](portal/src/styles/tokens.css) and
+[`workspace.css`](portal/src/styles/workspace.css). Proposed words and behavior above come from the requested
+vocabulary review, not from an implemented API contract change.

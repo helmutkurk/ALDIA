@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
@@ -62,9 +62,9 @@ def fake_verifier(request: httpx.Request) -> httpx.Response:
 
 
 @pytest.fixture
-def client(tmp_path: Path) -> Iterator[TestClient]:
+def client(tmp_path: Path, database_url: Callable[[str], str]) -> Iterator[TestClient]:
     settings = Settings(
-        database_url=f"sqlite:///{tmp_path / 'test.db'}",
+        database_url=database_url("test"),
         photo_dir=tmp_path / "photos",
         cors_origins="http://localhost:5173",
     )
@@ -194,9 +194,9 @@ def test_filters_and_pagination(client: TestClient) -> None:
     rejected = submit(client).json()
     assert rejected["status"] == "rejected"
     result = client.get("/api/reports").json()
-    assert result["total"] == 3
+    # Only verified reports are listed; the rejected one stays out.
+    assert result["total"] == 2
     assert [r["id"] for r in result["items"]] == [
-        rejected["id"],
         second["id"],
         first["id"],
     ]
@@ -208,10 +208,11 @@ def test_filters_and_pagination(client: TestClient) -> None:
         result = client.get(f"/api/reports?{query}").json()
         assert result["total"] == 1
         assert result["items"][0]["id"] == second["id"]
-    assert client.get("/api/reports?status=rejected").json()["total"] == 1
+    assert client.get("/api/reports?status=rejected").json()["total"] == 0
+    assert client.get(f"/api/reports/{rejected['id']}").status_code == 404
     result = client.get("/api/reports?limit=1&offset=1").json()
-    assert result["total"] == 3
-    assert result["items"][0]["id"] == second["id"]
+    assert result["total"] == 2
+    assert result["items"][0]["id"] == first["id"]
 
 
 @pytest.mark.parametrize(
@@ -397,13 +398,15 @@ def test_unsupported_origin(client: TestClient) -> None:
     assert "access-control-allow-origin" not in response.headers
 
 
-def test_migration_round_trip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_migration_round_trip(
+    monkeypatch: pytest.MonkeyPatch, database_url: Callable[[str], str]
+) -> None:
     from alembic.config import Config
     from sqlalchemy import create_engine, inspect
 
     from alembic import command
 
-    url = f"sqlite:///{tmp_path / 'migration.db'}"
+    url = database_url("migration")
     monkeypatch.setenv("DATABASE_URL", url)
     config = Config("alembic.ini")
     command.upgrade(config, "head")
@@ -512,8 +515,8 @@ def seed_reports(client: TestClient) -> list[str]:
 def test_resolution_list_and_detail(client: TestClient) -> None:
     ids = seed_reports(client)
     result = client.get("/api/reports?resolution=fixed&include_old=true").json()
-    assert result["total"] == 2
-    assert [row["id"] for row in result["items"]] == [ids[3], ids[2]]
+    assert result["total"] == 1  # ids[3] is fixed but rejected by the verifier
+    assert [row["id"] for row in result["items"]] == [ids[2]]
     assert all(row["resolution"] == "fixed" for row in result["items"])
     assert client.get(f"/api/reports/{ids[1]}").json()["resolution"] == "acknowledged"
     assert submit(client, resolution="fixed").status_code == 422
@@ -577,15 +580,16 @@ def test_stats_counts(client: TestClient) -> None:
     response = client.get("/api/stats?include_old=true")
     assert response.status_code == 200
     stats = response.json()
-    assert stats["total"] == 5
-    assert stats["by_category"]["pothole"] == 3
-    assert stats["by_category"]["graffiti"] == 2
+    # Verified only: the rejected and pending seeds are not counted.
+    assert stats["total"] == 3
+    assert stats["by_category"]["pothole"] == 2
+    assert stats["by_category"]["graffiti"] == 1
     assert stats["by_category"]["street_light"] == 0
-    assert stats["by_status"] == {"pending": 1, "verified": 3, "rejected": 1}
+    assert stats["by_status"] == {"pending": 0, "verified": 3, "rejected": 0}
     assert stats["by_resolution"] == {
-        "open": 2,
+        "open": 1,
         "acknowledged": 1,
-        "fixed": 2,
+        "fixed": 1,
         "closed": 0,
     }
 
@@ -593,10 +597,10 @@ def test_stats_counts(client: TestClient) -> None:
 @pytest.mark.parametrize(
     ("query", "indexes"),
     [
-        ("category=graffiti", [4, 1]),
+        ("category=graffiti", [1]),
         ("bbox=-100,19,-99,20", [1]),
-        ("status=rejected", [3]),
-        ("resolution=fixed", [3, 2]),
+        ("status=rejected", []),
+        ("resolution=fixed", [2]),
         ("bbox=-91,14,-90,15&category=pothole&status=verified&resolution=fixed", [2]),
         ("category=street_light", []),
     ],
@@ -659,7 +663,7 @@ def test_csv_shape_and_injection(client: TestClient) -> None:
     )
     rows = list(csv.DictReader(StringIO(response.content.decode("utf-8-sig"))))
     assert response.content.startswith(b"\xef\xbb\xbf")
-    assert len(rows) == 5
+    assert len(rows) == 3  # verified only
     days_open = float(rows[-1].pop("days_open"))
     assert days_open == pytest.approx(
         (datetime.now(UTC) - datetime(2026, 11, 10, 12, tzinfo=UTC)).total_seconds()
@@ -815,7 +819,9 @@ def test_export_caps(client: TestClient) -> None:
 
 
 def test_resolution_migration_existing_rows(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    database_url: Callable[[str], str],
 ) -> None:
     from alembic.config import Config
     from sqlalchemy import create_engine, text
@@ -823,7 +829,7 @@ def test_resolution_migration_existing_rows(
 
     from alembic import command
 
-    url = f"sqlite:///{tmp_path / 'upgrade.db'}"
+    url = database_url("upgrade")
     monkeypatch.setenv("DATABASE_URL", url)
     config = Config("alembic.ini")
     command.upgrade(config, "0001")

@@ -60,7 +60,7 @@ async def post_report(
                 record.created_at
             ) < timedelta(hours=24):
                 response.status_code = 200
-                existing = find_report(record.report_id, session)
+                existing = find_report(record.report_id, session, verified_only=False)
                 check_replay_owner(existing, citizen)
                 return detail(existing, session)
     async with request.form(max_files=2, max_fields=16, max_part_size=4096) as form:
@@ -104,9 +104,7 @@ def list_reports(
     rows, total = page(
         session,
         ordered_query(
-            with_text_search(
-                report_query(filters, include_hidden=role is not None), filters.q
-            ),
+            with_text_search(report_query(filters), filters.q),
             filters.sort,
         ),
         filters.limit,
@@ -135,7 +133,8 @@ def get_report(
 def get_photo(
     report_id: UUID, session: SessionDep, services: ServicesDep, role: OptionalStaffDep
 ) -> FileResponse:
-    find_report(report_id, session, staff=role is not None)
+    # Unverified photos stay reachable by id: the citizen app shows its own reports.
+    find_report(report_id, session, staff=role is not None, verified_only=False)
     path = services.storage.path(report_id)
     if not path.is_file():
         raise HTTPException(404)
@@ -148,7 +147,8 @@ def get_photo(
 def get_thumbnail(
     report_id: UUID, session: SessionDep, services: ServicesDep, role: OptionalStaffDep
 ) -> FileResponse:
-    find_report(report_id, session, staff=role is not None)
+    # Unverified photos stay reachable by id: the citizen app shows its own reports.
+    find_report(report_id, session, staff=role is not None, verified_only=False)
     path = services.storage.thumbnail(report_id)
     if path is None:
         raise HTTPException(404)
@@ -174,7 +174,7 @@ def transition_report(
     session: SessionDep,
     role: StaffDep,
 ) -> ReportOut:
-    report = find_report(report_id, session, staff=True, lock=True)
+    report = find_report(report_id, session, staff=True, lock=True, verified_only=False)
     try:
         validate_transition(
             report.state,
@@ -191,14 +191,18 @@ def transition_report(
     if data.to == "duplicado" and report.state != "oculto":
         if data.duplicate_of is None or data.duplicate_of == report_id:
             raise HTTPException(409)
-        master = find_report(data.duplicate_of, session, staff=True)
+        master = find_report(
+            data.duplicate_of, session, staff=True, verified_only=False
+        )
         # Flatten chains and reject cycles, including malformed legacy chains.
         visited = {report_id}
         while master.duplicate_of is not None:
             if master.id in visited:
                 raise HTTPException(409)
             visited.add(master.id)
-            master = find_report(master.duplicate_of, session, staff=True)
+            master = find_report(
+                master.duplicate_of, session, staff=True, verified_only=False
+            )
         if master.id in visited or master.state == "oculto":
             raise HTTPException(409)
         report.duplicate_of = master.id
@@ -246,7 +250,7 @@ def transition_report(
 def assign_report(
     report_id: UUID, data: AssignmentIn, session: SessionDep, role: StaffDep
 ) -> ReportOut:
-    report = find_report(report_id, session, staff=True, lock=True)
+    report = find_report(report_id, session, staff=True, lock=True, verified_only=False)
     report.assignee = data.assignee
     report.assigned_at = datetime.now(UTC)
     session.commit()
