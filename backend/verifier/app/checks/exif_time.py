@@ -14,13 +14,16 @@ def run(context: CheckContext) -> Check:
             code="exif_missing" if missing else "exif_time_invalid",
         )
     captured = timestamp.captured_at
+    if timestamp.has_offset:
+        assumption = "; zona EXIF aplicada"
+    else:
+        # Zone-less EXIF is wall-clock time in the deployment's zone. The zone is
+        # never inferred from captured_at, which the client controls.
+        zone = context.settings.local_zone
+        captured = captured.replace(tzinfo=zone)
+        assumption = f"; sin zona EXIF, se asume {context.settings.verifier_local_tz}"
     age = (context.now - captured).total_seconds()
     difference = abs((context.report.captured_at - captured).total_seconds())
-    assumption = (
-        "; zona EXIF aplicada"
-        if timestamp.has_offset
-        else "; sin zona EXIF, se asume UTC"
-    )
     code = "exif_time_ok"
     if not -60 <= age <= context.settings.max_age_seconds:
         code = "exif_time_outside"

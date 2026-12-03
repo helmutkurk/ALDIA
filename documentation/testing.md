@@ -81,7 +81,7 @@ The three-terminal setup below remains a manual alternative with its own databas
 Use three terminals, from the repo root.
 
 ```bash
-# Terminal 1: verifier (stub mode)
+# Terminal 1: verifier (heuristic mode, the default)
 cd backend/verifier && uv sync --frozen && uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8001 --no-access-log
 
 # Terminal 2: API with a disposable SQLite database
@@ -169,7 +169,7 @@ curl -s -w '\nHTTP %{http_code}\n' -X POST $API/reports -H "Idempotency-Key: $KE
   -F captured_at=$NOW -F note="prueba"
 ```
 
-Expected: `HTTP 201`, `"status":"verified"`, `"state":"nuevo"`, verification `"mode":"stub"`. Repeat the exact same command with
+Expected: `HTTP 201`, `"status":"verified"`, `"state":"nuevo"`, verification `"mode":"heuristic"`. Repeat the exact same command with
 the same `$KEY`: `HTTP 200` and the same `id` (no second report). A new key with the same photo and place within
 50 m gives `201` with `"status":"rejected"` and a failed `duplicate` check.
 
@@ -361,23 +361,29 @@ Open http://localhost:5173 (or :8080 with Docker). Use a recent Chrome or Firefo
    tunnel for the test (not executed, check on first run).
 6. Repeat 4.2 steps 4 to 11 (airplane mode is in Control Center).
 
-### 4.5 Verifier stub behavior (verified)
+### 4.5 Verifier heuristic behavior
 
-The stub never classifies: the `category` check always passes with `stub: not classified`. Mechanical checks are real:
+The verifier runs in `heuristic` mode by default. It does not classify the category yet: the `category` check always
+passes with `no clasificado (sin modelo)`. Every other check is real; all are hard checks except `screen_photo`:
 
 | Check | Fails when | Result in API |
 |---|---|---|
 | `image` | smaller than 640x480 or undecodable | `rejected` (`rechazado_verificador`); undecodable image gives `422` |
 | `place` | outside the bounding boxes of Guatemala, Colombia, Mexico | `rejected` |
 | `freshness` | `captured_at` older than 600 s or more than 60 s in the future | `rejected` ("La foto es demasiado antigua.") |
-| `category` | never in stub mode | passes, detail `stub: not classified` |
+| `sharpness` | photo too blurred to use | `rejected` |
+| `exposure` | photo far too dark or too bright | `rejected` |
+| `exif_time` | EXIF `DateTimeOriginal` outside the freshness window or more than 120 s from `captured_at`; without `OffsetTimeOriginal` the whole-hour zone that matches `captured_at` is assumed | `rejected`; no EXIF time passes with `sin EXIF` |
+| `exif_gps` | EXIF GPS more than 150 m from the submitted point | `rejected`; no EXIF GPS passes with `sin EXIF` |
+| `screen_photo` | never (soft): a periodic pattern only adds the hint `possible_screen` | passes |
+| `category` | never until a model exists | passes, detail `no clasificado (sin modelo)` |
 | `duplicate` (added by the API) | same category, dHash distance <= 4, within 50 m | `rejected`, `HTTP 201` |
 
 Try it: repeat the create command from section 3 with `captured_at=2026-01-01T00:00:00Z` (freshness fails), with
 `latitude=40.4 longitude=-3.7` (place fails), and with a 320x240 JPEG (image fails). Stop the verifier and create a
 report: the report stays `pending` / `pendiente_verificacion` with `"verification": null` (the app shows **Reporte
-recibido, verificación pendiente**; there is no retry worker yet). A stub result is not a real verification and must be
-presented as such to the government.
+recibido, verificación pendiente**; there is no retry worker yet). Without category classification the result is not a full
+verification and must be presented as such to the government.
 
 ## 5. End-to-end scenario
 
@@ -387,8 +393,8 @@ staff account.
 1. **Citizen (app).** In the app, send a new `pothole` report from Guatemala City with a fresh photo. Note the
    **Referencia** id on the result screen. Expected: **Reporte verificado**.
    Without a phone: run the curl create command from section 3 (same effect, `captured_at` fresh).
-2. **Verifier.** `curl -s $API/reports/$ID` shows `"status":"verified"`, `"state":"nuevo"` and four `ok` checks plus
-   `duplicate`, `"mode":"stub"`. Events: `pendiente_verificacion` then `nuevo`.
+2. **Verifier.** `curl -s $API/reports/$ID` shows `"status":"verified"`, `"state":"nuevo"`, passing verifier checks plus
+   `duplicate`, `"mode":"heuristic"`. Events: `pendiente_verificacion` then `nuevo`.
 3. **Portal.** Reload the portal: the new pin is on the map and in **Bandeja de revisión** (staff mode, `nuevo`, no assignee).
 4. **Staff.** Assign it to a crew, move it `en_revision` -> `programado` -> `en_proceso` -> `resuelto`, with the public
    message **Reparacion terminada, gracias por avisar.** on the last step. The dashboard resolved count rises by one and
@@ -454,7 +460,8 @@ Prepare the day before; run the whole list again one hour before.
 
 **Honest limits to state**
 
-- [ ] The verifier runs in `stub` mode: it checks image, place, freshness and duplicates, but does **not** classify the
+- [ ] The verifier runs in `heuristic` mode: it checks image, place, freshness, sharpness, exposure, EXIF time and GPS
+      and duplicates, but does **not** classify the
       category yet. Say so; never call it AI verification.
 - [ ] Staff uses password accounts and revocable sessions. Distributed limiting, MFA, recovery and live deployment
       validation remain provisional; citizen phone login is separate.

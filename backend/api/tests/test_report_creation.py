@@ -91,6 +91,25 @@ def test_initial_outcome_and_events_agree(
     assert services.storage.path(report.id).is_file()
 
 
+def test_verifier_reads_original_metadata_but_storage_keeps_clean_copy(
+    services: Services, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sent: list[bytes] = []
+
+    def verify(request: httpx.Request) -> httpx.Response:
+        sent.append(request.content)
+        return fake_verifier(request)
+
+    original = photo(exif=True)
+    with httpx.Client(transport=httpx.MockTransport(verify)) as client:
+        monkeypatch.setattr(services.verifier, "client", client)
+        report, _ = create_report(report_data(), original, services, None)
+    assert len(sent) == 1
+    assert original in sent[0]
+    stored = services.storage.path(report.id).read_bytes()
+    assert b"synthetic test image" not in stored
+
+
 def test_creation_retry_checks_owner_before_reprocessing(services: Services) -> None:
     key = uuid4()
     data = report_data()

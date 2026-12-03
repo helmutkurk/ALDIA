@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw, ImageFilter
 from PIL.TiffImagePlugin import IFDRational
+from pydantic import ValidationError
 
 from app.checks import StubClassifier, VerifyInput, verify
 from app.config import Settings
@@ -15,6 +16,8 @@ from app.main import create_app
 from app.phash import dhash
 
 NOW = datetime(2026, 11, 19, 12, 0, tzinfo=UTC)
+# The boundary tests below write EXIF wall time in UTC.
+UTC_DEPLOYMENT = Settings(verifier_local_tz="UTC")
 
 
 def scene() -> Image.Image:
@@ -153,6 +156,7 @@ def test_exif_time_server_boundaries(age: int, passed: bool) -> None:
         "exif_time",
         exif=time_exif(captured.strftime("%Y:%m:%d %H:%M:%S")),
         captured_at=captured,
+        settings=UTC_DEPLOYMENT,
     )
     assert c.passed is passed
     assert c.code == ("exif_time_ok" if passed else "exif_time_outside")
@@ -166,6 +170,7 @@ def test_exif_time_app_consistency(delta: int, passed: bool) -> None:
         "exif_time",
         exif=time_exif("2026:11:19 12:00:00"),
         captured_at=NOW + timedelta(seconds=delta),
+        settings=UTC_DEPLOYMENT,
     )
     assert c.passed is passed
 
@@ -177,10 +182,51 @@ def test_exif_time_offset_and_configured_age() -> None:
         check(
             "exif_time",
             exif=time_exif("2026:11:19 11:59:49"),
-            settings=Settings(max_age_seconds=10),
+            settings=Settings(max_age_seconds=10, verifier_local_tz="UTC"),
         ).code
         == "exif_time_outside"
     )
+
+
+def test_exif_time_without_zone_uses_the_deployment_zone() -> None:
+    # Guatemala is UTC-6 all year; NOW is 06:00 local.
+    c = check("exif_time", exif=time_exif("2026:11:19 06:00:30"))
+    assert (c.passed, c.code) == (True, "exif_time_ok")
+    assert "sin zona EXIF, se asume America/Guatemala" in c.detail
+    bogota = Settings(verifier_local_tz="America/Bogota")
+    c = check("exif_time", exif=time_exif("2026:11:19 07:01:00"), settings=bogota)
+    assert (c.passed, c.code) == (True, "exif_time_ok")
+
+
+@pytest.mark.parametrize(
+    ("timestamp", "code"),
+    [
+        # Local time, but ten minutes off the app time.
+        ("2026:11:19 05:50:00", "exif_time_mismatch"),
+        # An hour-old photo with captured_at = now must not pass by assuming
+        # UTC-07:00; the zone is fixed, not chosen to fit captured_at.
+        ("2026:11:19 05:00:00", "exif_time_outside"),
+        # Another zone's wall time (UTC+14 here) is not accepted either.
+        ("2026:11:20 02:00:00", "exif_time_outside"),
+        # Wall time in UTC is six hours off in Guatemala.
+        ("2026:11:19 12:00:00", "exif_time_outside"),
+    ],
+)
+def test_exif_time_without_zone_never_guesses_from_captured_at(
+    timestamp: str, code: str
+) -> None:
+    c = check("exif_time", exif=time_exif(timestamp))
+    assert (c.passed, c.code) == (False, code)
+
+
+def test_local_zone_setting(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("VERIFIER_LOCAL_TZ", raising=False)
+    assert Settings().verifier_local_tz == "America/Guatemala"
+    monkeypatch.setenv("VERIFIER_LOCAL_TZ", "America/Mexico_City")
+    assert Settings().verifier_local_tz == "America/Mexico_City"
+    for bad in ("Mars/Olympus", "../etc", ""):
+        with pytest.raises(ValidationError):
+            Settings(verifier_local_tz=bad)
 
 
 @pytest.mark.parametrize(

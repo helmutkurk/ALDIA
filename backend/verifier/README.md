@@ -34,6 +34,7 @@ allows the API to send an image re-encoded from an upload of up to 8 MiB.
 | `EXPOSURE_MAX_MEAN` | `243` | Maximum mean grayscale luminance. |
 | `EXPOSURE_MAX_CLIPPED_RATIO` | `0.95` | Maximum fraction of pixels <= 5 or >= 250. |
 | `SCREEN_MIN_CORRELATION` | `0.85` | Minimum local periodic correlation peak for a soft screen-photo hint. |
+| `VERIFIER_LOCAL_TZ` | `America/Guatemala` | IANA zone for EXIF times without OffsetTimeOriginal. |
 | `REDACTION_MODEL_DIR` | `/models/redaction` | Folder with the face and licence-plate models; required in model mode only (see "Model mode"). |
 
 Settings come from the process environment. No environment files are loaded.
@@ -55,7 +56,10 @@ Settings come from the process environment. No environment files are loaded.
 - `sharpness` and `exposure`: assess usability on an aspect-preserving grayscale
   thumbnail with a maximum side of 320 pixels.
 - `exif_time`: checks DateTimeOriginal age and agreement within 120 seconds of
-  submitted time. Honors OffsetTimeOriginal; absent offset explicitly assumes UTC.
+  submitted time. Honors OffsetTimeOriginal. Without it, the time is read in
+  the deployment zone `VERIFIER_LOCAL_TZ`, because phones often write local
+  time. The zone is never guessed from the submitted time, which the client
+  controls; a photo from another zone without an offset fails.
 - `exif_gps`: valid DMS coordinates must be within 150 m of the submitted point.
   Missing time/GPS passes with `exif_missing` and detail `sin EXIF`; malformed
   present metadata fails. EXIF is neither trusted attestation nor proof of place.
