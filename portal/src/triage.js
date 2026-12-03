@@ -3,6 +3,7 @@ import { createStaffActions } from './actions.js';
 import { filtersHash } from './filters.js';
 import { categoryLabel } from './categories.js';
 import { createPhoto } from './photo.js';
+import { createReportDetails } from './report-details.js';
 import {
   legalNextStates,
   noteRequirement,
@@ -71,6 +72,7 @@ export function createTriage(
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute('aria-label', ui.triage);
   head.append(titles, tabs);
+  const body = element('div', 'triage-body');
   const content = element('section', 'triage-card');
   content.id = 'queue-content';
   content.setAttribute('role', 'tabpanel');
@@ -109,6 +111,98 @@ export function createTriage(
     notice.hidden = false;
   };
   // "Por revisar" = new and unassigned; "En revisión" = already moved with "Pasar a revisión".
+  // Full report beside the queue: photo, note, data, state change and assignment.
+  const detail = element('aside', 'triage-detail');
+  detail.id = 'triage-detail';
+  detail.setAttribute('aria-label', ui.reportDetail);
+  detail.hidden = true;
+  body.append(content, detail);
+  let detailActions = null;
+  let detailController = null;
+  let detailId = null;
+  let detailTrigger = null;
+  const closeDetail = () => {
+    detailController?.abort();
+    detailActions?.destroy();
+    detailActions = null;
+    detailId = null;
+    detail.hidden = true;
+    detail.replaceChildren();
+    for (const row of root.querySelectorAll('.queue-row[aria-current]'))
+      row.removeAttribute('aria-current');
+    if (detailTrigger?.isConnected) detailTrigger.focus();
+    detailTrigger = null;
+  };
+  detail.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.target.closest('.queue-more, select'))
+      return;
+    event.preventDefault();
+    closeDetail();
+  });
+  const markCurrent = () => {
+    for (const row of root.querySelectorAll('.queue-row'))
+      if (row.dataset.id === detailId) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+  };
+  async function openDetail(id, trigger = detailTrigger) {
+    detailController?.abort();
+    detailController = new AbortController();
+    const own = detailController;
+    detailActions?.destroy();
+    detailActions = null;
+    detailId = id;
+    detailTrigger = trigger;
+    markCurrent();
+    const close = element('button', 'detail-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', ui.closeDetail);
+    close.title = ui.closeDetail;
+    close.addEventListener('click', closeDetail);
+    const top = element('div', 'triage-detail-head');
+    const title = element('h2', '', ui.reportDetail);
+    title.tabIndex = -1;
+    top.append(title, close);
+    detail.replaceChildren(top, element('p', 'triage-message', t.loading));
+    detail.hidden = false;
+    title.focus();
+    try {
+      const report = await api.getReport(id, { signal: own.signal });
+      if (own !== detailController) return;
+      const details = createReportDetails(report, { api, signal: own.signal });
+      details.querySelector('.detail-link')?.remove();
+      const metadata = element('dl', 'report-metadata');
+      for (const [label, value] of [
+        [ui.created, formatDate(report.created_at)],
+        [
+          ui.verified,
+          report.verified_at ? formatDate(report.verified_at) : t.unknownDate,
+        ],
+        [ui.assignTo, report.assignee ?? ui.unassigned],
+        [ui.coordinates, `${report.latitude}, ${report.longitude}`],
+      ])
+        metadata.append(element('dt', '', label), element('dd', '', value));
+      const full = element('a', 'triage-detail-full', ui.openFullPage);
+      full.href = filtersHash(`#/reports/${report.id}`, filters);
+      const controls = element('section', 'staff-actions');
+      detailActions = createStaffActions(controls, {
+        report,
+        api,
+        staff,
+        onSaved: () => {
+          showNotice(ui.queueSaved, report);
+          onChanged();
+          load();
+          openDetail(report.id);
+        },
+      });
+      detail.replaceChildren(top, details, metadata, full, controls);
+    } catch (error) {
+      if (own !== detailController || error.name === 'AbortError') return;
+      const alert = element('p', '', staffError(error));
+      alert.setAttribute('role', 'alert');
+      detail.replaceChildren(top, alert);
+    }
+  }
   // Only verified photos reach the government, so there is no "rejected by the verifier" queue.
   const TABS = ['review', 'in_review'];
   const counts = { review: null, in_review: null };
@@ -167,8 +261,22 @@ export function createTriage(
       className: 'queue-photo',
     });
     const info = element('div', 'queue-summary');
+    item.dataset.id = report.id;
     const link = element('a', 'queue-title', categoryLabel(report.category));
     link.href = filtersHash(`#/reports/${report.id}`, filters);
+    link.setAttribute('aria-controls', detail.id);
+    // A plain click opens the report beside the queue; Ctrl/Cmd-click still opens the page.
+    link.addEventListener('click', (event) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey
+      )
+        return;
+      event.preventDefault();
+      openDetail(report.id, link);
+    });
     const meta = element(
       'span',
       'queue-meta',
@@ -210,7 +318,7 @@ export function createTriage(
     const assignment = controls.querySelector('.assignment-form');
     if (assignment) {
       const input = assignment.querySelector('input');
-      if (input) input.placeholder = ui.assignee;
+      if (input && !input.placeholder) input.placeholder = ui.assignTo;
       assignCell.append(assignment);
     }
     const target = quickTarget(report, staff.getRole?.());
@@ -252,7 +360,7 @@ export function createTriage(
     const current = ++generation;
     actions.forEach((action) => action.destroy());
     actions = [];
-    root.replaceChildren(head, notice, content);
+    root.replaceChildren(head, notice, body);
     renderTabs();
     sub.textContent = tab === 'in_review' ? ui.triageSubInReview : ui.triageSub;
     content.setAttribute('aria-labelledby', `queue-${tab}`);
@@ -285,6 +393,7 @@ export function createTriage(
       const list = element('ul', 'queue-list');
       for (const report of page.items)
         list.append(row(report, own.signal, load));
+      window.queueMicrotask(markCurrent);
       const previous = element('button', '', ui.previous);
       previous.type = 'button';
       previous.disabled = offset === 0;
@@ -341,6 +450,8 @@ export function createTriage(
       document.removeEventListener('pointerdown', closeMore);
       root.removeEventListener('keydown', closeMore);
       controller?.abort();
+      detailController?.abort();
+      detailActions?.destroy();
       actions.forEach((action) => action.destroy());
       root.replaceChildren();
       root.classList.remove('page--triage');

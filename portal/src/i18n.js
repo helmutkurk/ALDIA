@@ -336,6 +336,16 @@ export const ui = Object.freeze({
   clusterError: 'No se pudieron cargar los grupos del mapa.',
   transition: 'Cambiar estado',
   nextState: 'Nuevo estado',
+  currentState: 'Estado actual',
+  chooseState: 'Elige el nuevo estado',
+  chooseStateFirst: 'Elige primero el nuevo estado.',
+  hiddenRestoreOnly: (state) =>
+    `Este reporte está oculto: solo se puede restaurar a su estado anterior («${state}»).`,
+  assignTo: 'Departamento o cuadrilla',
+  suggestedDepartment: (name) => `Sugerido: ${name}`,
+  reportDetail: 'Detalle del reporte',
+  closeDetail: 'Cerrar detalle',
+  openFullPage: 'Abrir página completa',
   publicNote: 'Nota pública',
   internalNote: 'Nota interna',
   reasonRequired:

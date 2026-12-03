@@ -406,6 +406,7 @@ it('refreshes retained map results after changing a report on its detail page', 
   window.history.replaceState(null, '', `/${href}`);
   window.dispatchEvent(new window.HashChangeEvent('hashchange'));
   await flush();
+  pageElement.querySelector('[name=to]').value = 'en_revision';
   submit(pageElement.querySelector('.transition-form'));
   await flush();
   expect(current.state).toBe('en_revision');

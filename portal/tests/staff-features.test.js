@@ -231,7 +231,13 @@ describe('transition and assignment forms with mocked fetch', () => {
       [...root.querySelector('[name="to"]').options].map(
         (option) => option.value,
       ),
-    ).toEqual(['en_revision']);
+    ).toEqual(['', 'en_revision']); // '' = disabled "Elige el nuevo estado"
+    expect(root.querySelector('[name="to"]').value).toBe('');
+    expect(root.querySelector('.current-state').textContent).toBe(
+      'Estado actual: Nuevo',
+    );
+    submit(root.querySelector('.transition-form'));
+    expect(root.textContent).toContain(ui.chooseStateFirst);
   });
   it('blocks closing and forward skips without a reason, then sends the public note literally', async () => {
     vi.useFakeTimers();
@@ -343,6 +349,7 @@ describe('transition and assignment forms with mocked fetch', () => {
       );
       const api = createApiClient({ staff, fetchImpl });
       controls(root, { report: report({ state: 'nuevo' }), api, staff });
+      root.querySelector('[name="to"]').value = 'en_revision';
       submit(root.querySelector('.transition-form'));
       await flush();
       expect(root.textContent).toContain(expected);
@@ -469,6 +476,79 @@ describe('"En revisión" tab', () => {
     await flush();
     expect(review.getAttribute('aria-selected')).toBe('true');
     expect(root.querySelector('.queue-row')).not.toBeNull();
+  });
+});
+
+describe('triage report detail', () => {
+  it('opens the full report beside the queue with state change and department assignment', async () => {
+    const staff = session('operator');
+    const root = mount();
+    const item = report({ state: 'en_revision', category: 'street_light' });
+    const fetchImpl = vi.fn(async (url) =>
+      new URL(url).pathname.endsWith(`/reports/${item.id}`)
+        ? json({ ...item, note: 'Tramo sin luz' })
+        : json({ items: [item], total: 1, limit: 25, offset: 0 }),
+    );
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    const title = root.querySelector('.queue-title');
+    title.dispatchEvent(
+      new window.MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+    await flush();
+    const detail = root.querySelector('#triage-detail');
+    expect(detail.hidden).toBe(false);
+    expect(root.querySelector('.queue-row').getAttribute('aria-current')).toBe(
+      'true',
+    );
+    expect(detail.textContent).toContain('Tramo sin luz');
+    expect(detail.querySelector('.current-state').textContent).toBe(
+      'Estado actual: En revisión',
+    );
+    const options = [...detail.querySelectorAll('[name="to"] option')].map(
+      (option) => option.value,
+    );
+    expect(options).toEqual(
+      expect.arrayContaining(['programado', 'en_proceso']),
+    );
+    const assignee = detail.querySelector('[name="assignee"]');
+    expect(assignee.placeholder).toBe('Alumbrado Público');
+    expect(
+      detail.querySelector(`#${assignee.getAttribute('list')}`),
+    ).not.toBeNull();
+    detail.querySelector('.assign-suggest').click();
+    expect(assignee.value).toBe('Alumbrado Público');
+    expect(
+      detail.querySelector('.triage-detail-full').getAttribute('href'),
+    ).toContain(item.id);
+    detail.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(detail.hidden).toBe(true);
+    expect(document.activeElement).toBe(title);
+  });
+  it('explains that a hidden report can only be restored', () => {
+    const root = mount();
+    controls(root, {
+      report: report({
+        state: 'oculto',
+        events: [
+          {
+            at: '2026-11-19T19:00:00Z',
+            actor_role: 'supervisor',
+            from_state: 'nuevo',
+            to_state: 'oculto',
+          },
+        ],
+      }),
+      api: {},
+      staff: session('supervisor'),
+    });
+    expect(root.textContent).toContain(ui.hiddenRestoreOnly('Nuevo'));
   });
 });
 
