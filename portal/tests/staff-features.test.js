@@ -9,6 +9,7 @@ import {
   STATES,
   STATE_GROUPS,
   TRANSITIONS,
+  SHOWN_STATES,
   legalNextStates,
   noteRequirement,
   previousState,
@@ -93,15 +94,24 @@ describe('binding municipal state machine', () => {
       duplicado: ['en_revision'],
       oculto: [],
     };
+    // The menu offers only Nuevo, En revisión, En proceso, Resuelto, No procede and
+    // Duplicado (Isabel, 2026-12-03); the API edges stay as documented.
+    const offered = new Set(SHOWN_STATES);
     for (const [state, targets] of Object.entries(expected)) {
       expect(TRANSITIONS[state]).toEqual(
         state === 'oculto' ? targets : [...targets, 'oculto'],
       );
       expect(legalNextStates({ state }, null)).toEqual([]);
       expect(legalNextStates({ state }, 'supervisor')).toEqual(
-        state === 'oculto' ? [] : [...targets, 'oculto'],
+        targets.filter((target) => offered.has(target)),
       );
     }
+    expect(legalNextStates({ state: 'en_revision' }, 'operator')).toEqual([
+      'nuevo',
+      'en_proceso',
+      'no_procede',
+      'duplicado',
+    ]);
     expect(legalNextStates({ state: 'nuevo' }, 'operator')).toEqual([
       'en_revision',
     ]);
@@ -128,7 +138,8 @@ describe('binding municipal state machine', () => {
       ['en_revision', 'no_procede'],
       ['programado', 'no_procede'],
       ['en_revision', 'fuera_de_competencia'],
-      ['en_revision', 'en_proceso'],
+      ['nuevo', 'en_proceso'],
+      ['en_revision', 'resuelto'],
       ['duplicado', 'en_revision'],
       ['no_procede', 'en_revision'],
       ['fuera_de_competencia', 'en_revision'],
@@ -136,6 +147,7 @@ describe('binding municipal state machine', () => {
       expect(noteRequirement(from, to)).toBe('either');
     for (const [from, to] of [
       ['en_revision', 'duplicado'],
+      ['en_revision', 'en_proceso'], // "Programado" is no longer a step in between
       ['nuevo', 'en_revision'],
       ['en_proceso', 'resuelto'],
       ['programado', 'nuevo'],
@@ -231,7 +243,13 @@ describe('transition and assignment forms with mocked fetch', () => {
       [...root.querySelector('[name="to"]').options].map(
         (option) => option.value,
       ),
-    ).toEqual(['en_revision']);
+    ).toEqual(['', 'en_revision']); // '' = disabled "Elige el nuevo estado"
+    expect(root.querySelector('[name="to"]').value).toBe('');
+    expect(root.querySelector('.current-state').textContent).toBe(
+      'Estado actual: Nuevo',
+    );
+    submit(root.querySelector('.transition-form'));
+    expect(root.textContent).toContain(ui.chooseStateFirst);
   });
   it('blocks closing and forward skips without a reason, then sends the public note literally', async () => {
     vi.useFakeTimers();
@@ -248,7 +266,7 @@ describe('transition and assignment forms with mocked fetch', () => {
     });
     const form = root.querySelector('.transition-form');
     const next = form.querySelector('select');
-    for (const target of ['no_procede', 'fuera_de_competencia', 'en_proceso']) {
+    for (const target of ['no_procede']) {
       next.value = target;
       next.dispatchEvent(new window.Event('change'));
       submit(form);
@@ -343,6 +361,7 @@ describe('transition and assignment forms with mocked fetch', () => {
       );
       const api = createApiClient({ staff, fetchImpl });
       controls(root, { report: report({ state: 'nuevo' }), api, staff });
+      root.querySelector('[name="to"]').value = 'en_revision';
       submit(root.querySelector('.transition-form'));
       await flush();
       expect(root.textContent).toContain(expected);
@@ -366,24 +385,17 @@ describe('queue tabs and pagination', () => {
     expect(root.textContent).toContain(ui.staffNeeded);
     expect(root.querySelector('form')).toBeNull();
   });
-  it('loads review oldest-first queue, exposes age and switches tabs by keyboard for supervisor override', async () => {
-    vi.useFakeTimers();
+  it('loads the review queue oldest first, exposes age, counts "En revisión" and offers no rejected-by-verifier queue', async () => {
     const staff = session('supervisor');
     const root = mount();
-    const fetchImpl = vi.fn(async (url) => {
-      const rejected = new URL(url).searchParams.get('tab') === 'rejected';
-      return json({
-        items: [
-          report({
-            state: rejected ? 'rechazado_verificador' : 'nuevo',
-            age_hours: 73,
-          }),
-        ],
+    const fetchImpl = vi.fn(async () =>
+      json({
+        items: [report({ state: 'nuevo', age_hours: 73 })],
         total: 1,
         limit: 25,
         offset: 0,
-      });
-    });
+      }),
+    );
     const page = createTriage(root, {
       api: createApiClient({ staff, fetchImpl }),
       staff,
@@ -395,68 +407,164 @@ describe('queue tabs and pagination', () => {
     );
     expect(root.querySelector('.age-badge').textContent).toBe(ui.age(73));
     const tabs = root.querySelectorAll('[role="tab"]');
+    expect([...tabs].map((tab) => tab.firstChild.textContent)).toEqual([
+      ui.review,
+      ui.in_review,
+    ]);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
-    tabs[0].dispatchEvent(
-      new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
-    );
-    await flush();
+    // Both badges carry a count: the second tab is fetched for its total.
     expect(
-      new URL(
-        fetchImpl.mock.calls.filter(([url]) =>
-          new URL(url).pathname.endsWith('/queue'),
-        )[1][0],
-      ).searchParams.get('tab'),
-    ).toBe('rejected');
-    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(tabs[1]);
-    expect(
-      [...root.querySelector('[name="to"]').options].map(
-        (option) => option.value,
-      ),
-    ).toEqual(['nuevo', 'oculto']);
-    expect(root.querySelector('[name="internal_note"]').required).toBe(true);
-    submit(root.querySelector('.transition-form'));
-    expect(
-      fetchImpl.mock.calls.filter(([url]) =>
-        new URL(url).pathname.endsWith('/queue'),
-      ),
-    ).toHaveLength(2);
-    expect(root.textContent).toContain(ui.internalRequired);
+      [...tabs].map((tab) => tab.querySelector('.queue-tab-count').textContent),
+    ).toEqual(['1', '1']);
+    expect(root.querySelector('#queue-rejected')).toBeNull();
+    expect(root.textContent).not.toContain('Rechazadas');
+    expect(root.querySelector('.triage-foot')).toBeNull();
   });
-  it('paginates in batches of 25 and ignores a late response from the previous tab', async () => {
+  it('paginates in batches of 25', async () => {
     const staff = session();
     const root = mount();
-    let resolveOld;
-    const fetchImpl = vi
-      .fn()
-      .mockImplementationOnce(
-        () =>
-          new Promise((resolve) => {
-            resolveOld = resolve;
-          }),
-      )
-      .mockImplementation(async () =>
-        json({ items: [], total: 51, limit: 25, offset: 0 }),
-      );
+    const fetchImpl = vi.fn(async () =>
+      json({ items: [], total: 51, limit: 25, offset: 0 }),
+    );
     const page = createTriage(root, {
       api: createApiClient({ staff, fetchImpl }),
       staff,
     });
     cleanups.push(() => page.destroy());
-    root.querySelector('#queue-rejected').click();
     await flush();
-    resolveOld(json({ items: [report({ state: 'nuevo' })], total: 1 }));
-    await flush();
-    expect(root.querySelectorAll('.queue-list li')).toHaveLength(0);
     const next = [...root.querySelectorAll('button')].find(
       (button) => button.textContent === ui.next,
     );
     next.click();
     await flush();
-    const query = new URL(fetchImpl.mock.calls[2][0]).searchParams;
+    const query = fetchImpl.mock.calls
+      .map(([url]) => new URL(url).searchParams)
+      .find((params) => params.get('offset'));
     expect(query.get('offset')).toBe('25');
     expect(query.get('limit')).toBe('25');
-    expect(query.get('tab')).toBe('rejected');
+    expect(query.get('tab')).toBe('review');
+  });
+});
+
+describe('"En revisión" tab', () => {
+  it('lists reports already moved to review, by click or arrow key', async () => {
+    const staff = session('operator');
+    const root = mount();
+    const fetchImpl = vi.fn(async (url) =>
+      json(
+        new URL(url).searchParams.get('tab') === 'in_review'
+          ? { items: [], total: 0, limit: 25, offset: 0 }
+          : {
+              items: [report({ state: 'nuevo' })],
+              total: 1,
+              limit: 25,
+              offset: 0,
+            },
+      ),
+    );
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    const [review, inReview] = root.querySelectorAll('[role="tab"]');
+    review.focus();
+    review.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
+    await flush();
+    expect(inReview.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(inReview);
+    expect(root.querySelector('.triage-sub').textContent).toBe(
+      ui.triageSubInReview,
+    );
+    expect(root.querySelector('.queue-empty').textContent).toBe(
+      ui.queueEmptyInReview,
+    );
+    const last = new URL(fetchImpl.mock.calls.at(-2)[0]).searchParams;
+    expect(last.get('tab')).toBe('in_review');
+    review.click();
+    await flush();
+    expect(review.getAttribute('aria-selected')).toBe('true');
+    expect(root.querySelector('.queue-row')).not.toBeNull();
+  });
+});
+
+describe('triage report detail', () => {
+  it('opens the full report beside the queue with state change and department assignment', async () => {
+    const staff = session('operator');
+    const root = mount();
+    const item = report({ state: 'en_revision', category: 'street_light' });
+    const fetchImpl = vi.fn(async (url) =>
+      new URL(url).pathname.endsWith(`/reports/${item.id}`)
+        ? json({ ...item, note: 'Tramo sin luz' })
+        : json({ items: [item], total: 1, limit: 25, offset: 0 }),
+    );
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    const title = root.querySelector('.queue-title');
+    title.dispatchEvent(
+      new window.MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+    await flush();
+    const detail = root.querySelector('#triage-detail');
+    expect(detail.hidden).toBe(false);
+    expect(root.querySelector('.queue-row').getAttribute('aria-current')).toBe(
+      'true',
+    );
+    expect(detail.textContent).toContain('Tramo sin luz');
+    expect(detail.querySelector('.current-state').textContent).toBe(
+      'Estado actual: En revisión',
+    );
+    const options = [...detail.querySelectorAll('[name="to"] option')].map(
+      (option) => option.value,
+    );
+    expect(options).toEqual([
+      '',
+      'nuevo',
+      'en_proceso',
+      'no_procede',
+      'duplicado',
+    ]);
+    const assignee = detail.querySelector('[name="assignee"]');
+    expect(assignee.placeholder).toBe('Alumbrado Público');
+    expect(
+      detail.querySelector(`#${assignee.getAttribute('list')}`),
+    ).not.toBeNull();
+    detail.querySelector('.assign-suggest').click();
+    expect(assignee.value).toBe('Alumbrado Público');
+    expect(
+      detail.querySelector('.triage-detail-full').getAttribute('href'),
+    ).toContain(item.id);
+    detail.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(detail.hidden).toBe(true);
+    expect(document.activeElement).toBe(title);
+  });
+  it('explains that a hidden report can only be restored', () => {
+    const root = mount();
+    controls(root, {
+      report: report({
+        state: 'oculto',
+        events: [
+          {
+            at: '2026-11-19T19:00:00Z',
+            actor_role: 'supervisor',
+            from_state: 'nuevo',
+            to_state: 'oculto',
+          },
+        ],
+      }),
+      api: {},
+      staff: session('supervisor'),
+    });
+    expect(root.textContent).toContain(ui.hiddenRestoreOnly('Nuevo'));
   });
 });
 
@@ -490,5 +598,87 @@ describe('shareable contract filters', () => {
     ).toEqual({});
     expect(parseFilters('#/?include_old=false&category=unknown')).toEqual({});
     expect(parseFilters('#/?assignee=' + 'a'.repeat(61))).toEqual({});
+  });
+});
+
+describe('triage quick move', () => {
+  it('"Pasar a revisión" posts the move, reloads the queue and says where the report went', async () => {
+    const staff = session('operator');
+    const root = mount();
+    const item = report({ state: 'nuevo' });
+    let moved = false;
+    const fetchImpl = vi.fn(async (url, init = {}) => {
+      if (String(url).endsWith('/transition')) {
+        moved = true;
+        expect(JSON.parse(init.body)).toEqual({ to: 'en_revision' });
+        return json(report({ id: item.id, state: 'en_revision' }));
+      }
+      return json({
+        items: moved ? [] : [item],
+        total: moved ? 0 : 1,
+        limit: 25,
+        offset: 0,
+      });
+    });
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    const quick = root.querySelector('.queue-quick');
+    expect(quick.textContent).toBe('Pasar a revisión');
+    quick.click();
+    expect(quick.disabled).toBe(true);
+    for (let i = 0; i < 6; i++) await flush();
+    const notice = root.querySelector('.triage-notice');
+    expect(notice.hidden).toBe(false);
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.textContent).toContain('En revisión');
+    expect(notice.querySelector('a').getAttribute('href')).toContain(
+      `#/reports/${item.id}`,
+    );
+    expect(root.querySelector('.queue-quick')).toBeNull();
+    expect(root.textContent).toContain(ui.queueEmptyReview);
+    notice.querySelector('button').click();
+    expect(notice.hidden).toBe(true);
+  });
+});
+
+describe('triage "Más" panel', () => {
+  it('closes on a click outside and on Escape', async () => {
+    const staff = session('supervisor');
+    const root = mount();
+    const fetchImpl = vi.fn(async () =>
+      json({
+        items: [report({ state: 'nuevo' })],
+        total: 1,
+        limit: 25,
+        offset: 0,
+      }),
+    );
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    const more = root.querySelector('.queue-more');
+    more.open = true;
+    more
+      .querySelector('select')
+      .dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    expect(more.open).toBe(true);
+    document.body.dispatchEvent(
+      new window.Event('pointerdown', { bubbles: true }),
+    );
+    expect(more.open).toBe(false);
+    more.open = true;
+    more
+      .querySelector('select')
+      .dispatchEvent(
+        new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+    expect(more.open).toBe(false);
   });
 });

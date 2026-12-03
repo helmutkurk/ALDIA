@@ -27,7 +27,7 @@ allows the API to send an image re-encoded from an upload of up to 8 MiB.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `VERIFIER_MODE` | `heuristic` | `heuristic`, legacy alias `stub`, or `model`; model mode fails clearly until a trained classifier is integrated. |
+| `VERIFIER_MODE` | `heuristic` | `heuristic`, legacy alias `stub`, or `model` (embedding category check, see below). |
 | `MAX_AGE_SECONDS` | `600` | Largest submitted/EXIF age, inclusive; timestamps up to 60 seconds ahead are accepted. |
 | `SHARPNESS_MIN` | `80` | Minimum signed Laplacian variance on the 320-pixel grayscale thumbnail. |
 | `EXPOSURE_MIN_MEAN` | `12` | Minimum mean grayscale luminance. |
@@ -35,6 +35,7 @@ allows the API to send an image re-encoded from an upload of up to 8 MiB.
 | `EXPOSURE_MAX_CLIPPED_RATIO` | `0.95` | Maximum fraction of pixels <= 5 or >= 250. |
 | `SCREEN_MIN_CORRELATION` | `0.85` | Minimum local periodic correlation peak for a soft screen-photo hint. |
 | `VERIFIER_LOCAL_TZ` | `America/Guatemala` | IANA zone for EXIF times without OffsetTimeOriginal. |
+| `REDACTION_MODEL_DIR` | `/models/redaction` | Folder with the face and licence-plate models; required in model mode only (see "Model mode"). |
 
 Settings come from the process environment. No environment files are loaded.
 `.env.example` lists names only; do not load its empty values as configuration.
@@ -64,9 +65,10 @@ Settings come from the process environment. No environment files are loaded.
   present metadata fails. EXIF is neither trusted attestation nor proof of place.
 - `screen_photo`: periodic-pattern hint on an independent 128-pixel grayscale
   thumbnail. Always passes; a suspected screen produces `possible_screen`.
-- `category`: `StubClassifier` accepts supported categories and always returns
-  `detail: "no clasificado (sin modelo)"`, `code: "category_stub"`.
-  A stub result is never evidence that a model recognized a street problem.
+- `category`: in heuristic mode `StubClassifier` accepts supported categories and
+  always returns `detail: "no clasificado (sin modelo)"`, `code: "category_stub"`;
+  a stub result is never evidence that a model recognized a street problem. In
+  model mode see "Model mode" below.
 
 `app/phash.py` computes a deterministic 64-bit difference hash: grayscale,
 9x8 LANCZOS resize, compare each pixel with its right neighbor (`left > right`),
@@ -81,25 +83,89 @@ Images are processed in memory and never persisted by this service. Application
 logs contain no coordinates, filenames or image contents. Supplied commands
 disable access logs; configure deployment proxies with the same privacy policy.
 
-## Plug in Lorenz's trained model
+## Model mode: embedding category check
 
-`app/checks/category.py` defines `Classifier.classify(image, category) -> Check`.
-The protocol and verifier entry points are exported from `app/checks/__init__.py`.
-Inputs are decoded, oriented RGB Pillow images and stable category IDs. Implement this
-Protocol in a new module under `app/`, returning `name="category"`, a Boolean
-`passed`, a machine-readable `code`, and a concise explanation in `detail`.
-Do not use the stub's success value as a model prediction. Set and document any
-trained confidence thresholds.
+`VERIFIER_MODE=model` replaces the stub with `EmbeddingClassifier`
+(`app/checks/embedding_classifier.py`): the photo and short texts per category
+(`app/checks/category_prompts.py`, Spanish plus one English line, and a
+"no problem" label with rooms, screenshots, intact streets and closed covers)
+are embedded in one vector space; each label scores its best cosine similarity.
+The check passes when the reported category is among the best `EMBEDDING_TOP_K`
+labels and reaches `EMBEDDING_MIN_SIMILARITY`.
 
-In `app/main.py`, replace the explicit `NotImplementedError` branch for
-`VERIFIER_MODE=model` with model initialization and assign that instance to the
-`Classifier` variable. Load weights once at startup, fail startup if unavailable,
-and update `app/checks/registry.py` to support model verification and emit
-`mode="model"` in responses and health. Keep `StubClassifier` for heuristic mode
-(including the `stub` configuration alias), and add deterministic tests for model
-preprocessing and decisions.
-Any required model runtime dependencies need the team's approval and exact uv
-pins. Never silently fall back to the stub when model mode was requested.
+Providers (`app/embeddings/`, plain `httpx`, no SDK):
+
+| `EMBEDDING_PROVIDER` | Model | Key variable | Account requirement |
+| --- | --- | --- | --- |
+| `google` | `gemini-embedding-2` via the Gemini API (`x-goog-api-key`) | `GEMINI_API_KEY` | Paid tier only (Cloud Billing on the key's project). Never run model mode on a free-tier key: Google may use free-tier inputs to improve its products. |
+| `amazon` | `amazon.nova-2-multimodal-embeddings-v1:0` via Bedrock InvokeModel (Bearer API key) | `AWS_BEARER_TOKEN_BEDROCK` | Paid AWS account with Bedrock access; per AWS, Bedrock does not use inputs to train models. |
+
+Startup fails without provider or key, without the redaction models (below),
+and when the category texts cannot be embedded. During `/verify`, a provider failure answers `503 classifier_unavailable`;
+the API then keeps the report pending. The provider receives a re-encoded JPEG
+of at most 512 px without metadata, never coordinates or notes. Keys are
+`SecretStr` and never logged. Check keys with `bash training/check_keys.sh`
+(asks without echo); measure a provider with `training/compare_embeddings.py`.
+
+```sh
+read -rsp "Gemini-Key: " GEMINI_API_KEY; echo; export GEMINI_API_KEY
+VERIFIER_MODE=model EMBEDDING_PROVIDER=google uv run uvicorn app.main:create_app \
+  --factory --host 127.0.0.1 --port 8001 --no-access-log
+```
+
+Privacy: in model mode every citizen photo leaves the server for Google or
+Amazon (US regions). That needs the team's data-protection decision, a consent
+line in the app before the first report and a note in the privacy text before
+real use. Model mode must never run on a Gemini free-tier key (see the table).
+What is sent: the API strips EXIF/GPS and re-encodes the photo; the verifier
+hides faces and licence plates (below) and re-encodes it again at most 512 px.
+
+### Face and licence-plate redaction
+
+Before every embedding call, `app/redaction.py` (models in
+`app/redaction_models.py`, imported only in model mode) detects faces and licence
+plates on the full photo (on a copy of at most 1280 px, never smaller than what
+is sent), grows each box by 15 % per side and fills it with its mean colour, so
+no detail survives; the rest of the photo is unchanged. Category texts are not
+photos and are sent without detection. If detection fails, the request answers
+`503 classifier_unavailable` and nothing is sent.
+
+| Detects | Model | Licence | Source |
+| --- | --- | --- | --- |
+| Faces | YuNet `face_detection_yunet_2023mar.onnx` (`cv2.FaceDetectorYN`) | MIT | [opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) |
+| Licence plates | `yolo-v9-t-640-license-plates-end2end.onnx` (`cv2.dnn`, whole frame plus 2 x 2 tiles) | MIT | [open-image-models](https://github.com/ankandrew/open-image-models) |
+
+Licence check before production: the plate weights are released under MIT but
+were trained with the GPL-3.0 YOLOv9 code; whether that reaches the weights is
+not settled. The verifier image grows to about 440 MB with OpenCV.
+
+Both run on the CPU with `opencv-python-headless`; a 4000 x 3000 photo takes
+about 0.4 s. One lock guards both models, so detection runs one request at a
+time (about 0.4-0.6 s each): enough for the pilot, but under load requests
+queue and model-mode answers get slower; more throughput needs one detector per
+worker process. The 2 x 2 plate tiles are cut from the 1280 px copy; each tile
+(768 px) is still larger than the model's 640 px input, so cutting them from
+the full photo would not show the model more detail. Plates that are smaller
+than that need more tiles, at more CPU time per photo. The weights are not in this public repository. Download them and
+check their pinned SHA-256 sums, then mount the folder read-only:
+
+```sh
+bash training/download_redaction_models.sh /srv/aldia/redaction
+docker run --rm --network aldia --name verifier \
+  -v /srv/aldia/redaction:/models/redaction:ro \
+  -e VERIFIER_MODE=model -e EMBEDDING_PROVIDER=google -e GEMINI_API_KEY \
+  aldia-verifier
+```
+
+The service refuses files with other checksums. Limits: detection is not
+perfect. Very small, blurred, turned-away or covered faces and unusual or
+partly hidden plates can be missed; thresholds favour recall, so some extra
+patches (signs, posters, car parts) are hidden too. Other personal details
+such as names on signs, house numbers, tattoos or distinctive clothing are not
+looked for. Redaction lowers the risk; it does not replace the consent line and
+the privacy note. To check the real models locally, point `REDACTION_MODEL_DIR`
+at the download and `REDACTION_SAMPLES` at a folder outside the repo with
+`faces/`, `plates/` and `none/` JPEGs, then run `uv run pytest`.
 
 Training notebooks, data preparation and training scripts belong in
 [`training/`](training/README.md). Runtime prediction code belongs in `app/`.
@@ -125,4 +191,5 @@ image, runs as UID/GID 10001, and checks `/health`. No public port is published 
 the example. `make test`, `make lint`, and `make fmt` provide local shortcuts.
 There is no database and no migration step for this service. Tests use synthetic
 images and exercise bounding boxes, freshness boundaries, invalid requests,
-hash direction, image size and explicit failure of unimplemented model mode.
+hash direction, image size, and model mode with fake provider responses
+(`tests/test_embeddings.py`; no test calls a real provider).

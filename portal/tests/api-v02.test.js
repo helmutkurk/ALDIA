@@ -97,6 +97,7 @@ it('accepts filtered cluster payloads and rejects malformed pins before renderin
     state_group: 'open',
     assignee: 'A & B',
     include_old: 'true',
+    status: 'verified',
   });
   for (const cluster of [
     { lat: 91, lon: 0, count: 2 },

@@ -1,6 +1,7 @@
 """Text search on GET /api/reports (q) and pin fields on one-report clusters."""
 
 import re
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -121,14 +122,15 @@ def test_q_combines_with_filters_and_paging(client: TestClient) -> None:
 def test_q_treats_wildcards_literally_and_hides_hidden(client: TestClient) -> None:
     add(client, note="50% del carril")
     add(client, note="sin porcentaje")
-    hidden = add(client, state="oculto", note="oculto secreto")
+    add(client, state="oculto", note="oculto secreto")
     assert len(ids(client, q="50%")) == 1
     assert ids(client, q="%") == ids(client, q="50%")
     assert ids(client, q="_") == set()
     assert ids(client, q="secreto") == set()
     enable_staff(client)
     staff = client.get("/api/reports", params={"q": "secreto"}, headers=OPERATOR)
-    assert {i["id"] for i in staff.json()["items"]} == {hidden}
+    # Hidden reports stay out of the list for staff too (portal shows no "Ocultos").
+    assert staff.json()["items"] == []
 
 
 def test_q_is_limited_and_not_serialized(client: TestClient) -> None:
@@ -191,9 +193,11 @@ def test_single_report_zoom_clusters_all_carry_pin_fields(client: TestClient) ->
 
 
 def test_migration_backfills_note_search(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    database_url: Callable[[str], str],
 ) -> None:
-    url = f"sqlite:///{tmp_path / 'search.db'}"
+    url = database_url("search")
     monkeypatch.setenv("DATABASE_URL", url)
     config = Config("alembic.ini")
     command.upgrade(config, "0005")

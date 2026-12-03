@@ -42,27 +42,12 @@ class Landing extends StatelessWidget {
               vertical: AldiaSpace.xl,
             ),
             children: [
-              Row(
-                children: [
-                  const SizedBox(width: AldiaSpace.target),
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: Icon(
-                        Icons.location_city_outlined,
-                        color: scheme.primary,
-                        size: 48,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Cómo funciona AlDía',
-                    onPressed: () => _showHowItWorks(context),
-                    icon: const Icon(
-                      Icons.info_outline,
-                      semanticLabel: 'Cómo funciona AlDía',
-                    ),
-                  ),
-                ],
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.location_city_outlined,
+                  color: scheme.primary,
+                  size: 48,
+                ),
               ),
               const SizedBox(height: AldiaSpace.l),
               Semantics(
@@ -75,7 +60,7 @@ class Landing extends StatelessWidget {
               ),
               const SizedBox(height: AldiaSpace.m),
               Text(
-                'Reporte problemas de su calle con una foto verificada.',
+                'Reporta problemas de tu calle con una foto verificada.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge?.copyWith(color: muted),
               ),
@@ -145,59 +130,6 @@ class Landing extends StatelessWidget {
       ),
     );
   }
-
-  Future<void> _showHowItWorks(
-    BuildContext context,
-  ) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
-        ? AnimationStyle.noAnimation
-        : null,
-    builder: (context) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AldiaSpace.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                'Cómo funciona AlDía',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            const ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('Reportar'),
-              subtitle: Text(
-                'Envíe una foto y la ubicación de un problema para que el municipio lo reciba.',
-              ),
-            ),
-            const ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('Explorar / mapa'),
-              subtitle: Text(
-                'Vea los reportes de su zona y el estado de cada uno.',
-              ),
-            ),
-            const ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('Mis reportes'),
-              subtitle: Text(
-                'Consulte sus envíos y los avances de los reportes que sigue.',
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cerrar'),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 /// Draft reminder on Inicio's white hero: a light blue card with the coral

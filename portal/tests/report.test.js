@@ -41,11 +41,10 @@ describe('report page', () => {
     expect(root.textContent).toContain(hostile);
     expect(root.querySelectorAll('img')).toHaveLength(1);
     expect(root.querySelector('script, [onerror]')).toBeNull();
-    expect(root.textContent).toContain('En atención');
-    expect(root.textContent).toContain('Verificado (prueba)');
-    expect(root.textContent).toContain('no es una verificación real');
-    expect(root.textContent).toContain('No superada');
-    expect(root.querySelectorAll('.check-icon')).toHaveLength(2);
+    expect(root.querySelectorAll('.report-details > span')).toHaveLength(1);
+    expect(root.textContent).not.toContain('Verificado (prueba)');
+    expect(root.textContent).not.toContain('No superada');
+    expect(root.querySelectorAll('.check-icon')).toHaveLength(0);
     expect(root.querySelector('time').textContent).toContain('12:30');
     expect(root.querySelector('a').getAttribute('href')).toBe('#/');
     expect(mapFactory).toHaveBeenCalledWith(

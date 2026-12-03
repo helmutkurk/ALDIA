@@ -64,7 +64,7 @@ class StatePin extends StatelessWidget {
     final category = categoryById(report.category).label;
     return Semantics(
       button: true,
-      label: '$category. ${state.label}${updated ? '. Actualizado' : ''}',
+      label: '$category. ${state.label}${updated ? '. ${S.mineUpdated}' : ''}',
       excludeSemantics: true,
       onTap: onTap,
       // A real button: focusable and Enter/Space open it (Helmut, PR #20).
@@ -103,7 +103,7 @@ class StatePin extends StatelessWidget {
                 Container(
                   color: Theme.of(context).colorScheme.surface,
                   child: Text(
-                    'Actualizado',
+                    S.mineUpdated,
                     textScaler: TextScaler.noScaling,
                     style: Theme.of(context).textTheme.labelSmall,
                   ),

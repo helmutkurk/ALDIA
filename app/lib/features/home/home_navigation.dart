@@ -102,7 +102,7 @@ class HomeNavigationBar extends StatelessWidget {
   );
 
   Widget _mineIcon(BuildContext context, IconData icon) => Semantics(
-    label: hasReportChanges ? 'Hay cambios en sus reportes' : null,
+    label: hasReportChanges ? S.mineChanges : null,
     child: Badge(
       isLabelVisible: hasReportChanges,
       backgroundColor: Theme.of(context).colorScheme.error,

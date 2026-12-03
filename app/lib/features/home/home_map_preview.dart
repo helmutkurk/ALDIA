@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config.dart';
+import '../../core/strings.dart';
 import '../../core/theme.dart';
 import '../../data/report.dart';
 import '../../data/report_repository.dart';
@@ -128,13 +129,10 @@ class _HomeMapPreviewState extends State<HomeMapPreview> {
           padding: EdgeInsets.only(top: AldiaSpace.s),
           child: Text('No se pudieron cargar los reportes cercanos.'),
         ),
-      if (_today case final total?)
+      if (_today case final total? when total > 0)
         Padding(
           padding: const EdgeInsets.only(top: AldiaSpace.m),
-          child: Text(
-            'Hoy se reportaron $total problemas en su zona',
-            textAlign: TextAlign.center,
-          ),
+          child: Text(S.reportsToday(total), textAlign: TextAlign.center),
         ),
     ],
   );

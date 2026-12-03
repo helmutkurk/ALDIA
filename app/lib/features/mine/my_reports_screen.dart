@@ -58,11 +58,32 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   final Set<String> _pendingOperations = {};
   bool _queueRetrying = false;
 
+  OutboxService? _outbox;
+  int _queuedCount = 0;
+
   @override
   void initState() {
     super.initState();
     _sent = _loadSent();
     unawaited(_loadDrafts());
+    _outbox = context.read<OutboxService?>();
+    _queuedCount = _outbox?.entries.length ?? 0;
+    _outbox?.addListener(_onOutboxChanged);
+  }
+
+  @override
+  void dispose() {
+    _outbox?.removeListener(_onOutboxChanged);
+    super.dispose();
+  }
+
+  /// A shorter queue means reports left it, usually because they were sent:
+  /// fetch the sent list again so they show up there.
+  void _onOutboxChanged() {
+    final count = _outbox?.entries.length ?? 0;
+    final shrank = count < _queuedCount;
+    _queuedCount = count;
+    if (shrank && mounted) _reloadSent();
   }
 
   @override
@@ -363,12 +384,12 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                         segments: const [
                           ButtonSegment(
                             value: false,
-                            label: Text('Lista'),
+                            label: Text(S.navList),
                             icon: Icon(Icons.list),
                           ),
                           ButtonSegment(
                             value: true,
-                            label: Text('Mapa'),
+                            label: Text(S.navMap),
                             icon: Icon(Icons.map_outlined),
                           ),
                         ],
@@ -377,7 +398,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                             unawaited(_setMap(value.single)),
                       ),
                       FilterChip(
-                        label: const Text('Favoritos'),
+                        label: const Text(S.mineFavorites),
                         avatar: const Icon(Icons.favorite_border),
                         selected: _favorites,
                         materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -416,13 +437,13 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                     _favorites
                         ? const EmptyState(
                             icon: Icons.favorite_border,
-                            title: 'No tiene reportes favoritos',
-                            help: 'Toque el corazón de un reporte para seguirlo en este dispositivo.',
+                            title: S.mineNoFavorites,
+                            help: S.mineNoFavoritesHelp,
                           )
                         : local.mineMapView
                         ? EmptyState(
                             icon: Icons.map_outlined,
-                            title: 'No tiene reportes enviados para mostrar en el mapa',
+                            title: S.mineNoMapReports,
                             actionLabel: S.firstReport,
                             onAction: _openFlow,
                           )

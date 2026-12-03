@@ -63,7 +63,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                 padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 24),
                 children: [
                   Text(
-                    'Aquí aparecen los cambios de estado que AlDía detecta al actualizar tus reportes en este dispositivo. Los avisos push todavía no están disponibles.',
+                    'Aquí aparecen los cambios de estado que AlDía detecta al actualizar tus reportes en este dispositivo. Las notificaciones en tu celular todavía no están disponibles.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -349,7 +349,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.phone_outlined),
-                title: const Text('Número de teléfono'),
+                title: const Text('Número de celular'),
                 subtitle: Text(
                   (repository.testAccount?.active ?? false)
                       ? 'Cuenta de prueba'

@@ -21,8 +21,24 @@ export function createSelection(side, { api, staff, getScope, onSaved }) {
     side.replaceChildren();
   };
   const closeButton = () => {
-    const close = element('button', '', t.closePopup);
+    // Icon button top-right; the words stay as its accessible name and tooltip.
+    const close = element('button', 'detail-close');
     close.type = 'button';
+    close.setAttribute('aria-label', t.closePopup);
+    close.title = t.closePopup;
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('focusable', 'false');
+    icon.setAttribute('fill', 'currentColor');
+    const path = document.createElementNS(icon.namespaceURI, 'path');
+    // Material Icons "close" (Apache-2.0).
+    path.setAttribute(
+      'd',
+      'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    );
+    icon.append(path);
+    close.append(icon);
     close.addEventListener('click', () => {
       clear();
       if (returnFocus?.isConnected) returnFocus.focus();

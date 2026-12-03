@@ -21,7 +21,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-raised);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   pointer-events: none;
 }
 .map-legend {
@@ -40,7 +40,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-raised);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   pointer-events: none;
 }
 .map-legend li {
@@ -130,7 +130,7 @@
   width: 44px;
   height: 44px;
   line-height: 44px;
-  font-size: 24px;
+  font-size: var(--text-2xl);
   color: var(--text-muted);
 }
 .leaflet-popup-content {
@@ -140,9 +140,11 @@
   scrollbar-color: var(--text-muted) var(--background);
 }
 
-/* Pins: status color, white outline, status letter. The legend and every
-   accessible name carry the status word, so color is never the only cue. */
+/* Pins: status color, white outline, the citizen app's category glyph and a
+   state letter badge. The legend and every accessible name carry the status
+   word, so color is never the only cue. */
 .status-pin {
+  position: relative;
   display: grid;
   place-items: center;
   width: 36px;
@@ -153,26 +155,38 @@
   border: 3px solid var(--surface);
   box-shadow: 0 3px 8px rgb(31 41 51 / 40%);
   background: var(--state-closed);
-  color: transparent;
+  color: #fff;
   font-size: 0;
+}
+.status-pin .pin-icon {
+  width: 18px;
+  height: 18px;
+  transform: rotate(45deg);
 }
 .status-pin::after {
   content: attr(data-letter);
+  position: absolute;
+  /* top-right in the rotated frame is straight up on screen */
+  top: -8px;
+  right: -8px;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
+  border: 1.5px solid var(--state-closed);
   background: var(--surface);
   color: var(--text);
   transform: rotate(45deg);
-  font-size: 12px;
+  font-size: 9px;
   font-weight: 800;
+  line-height: 1;
 }
 .status-pin.state-pin--pending {
   border-color: var(--text-muted);
   border-style: dashed;
   background: var(--surface);
+  color: var(--text-muted);
 }
 .report-marker--selected .status-pin {
   transform: rotate(-45deg) scale(1.25);
@@ -198,7 +212,7 @@
   color: var(--on-primary);
   background: var(--primary);
   font-weight: 800;
-  font-size: 1rem;
+  font-size: var(--text-lg);
 }
 
 /* ---------- popup and report details ---------- */
@@ -212,7 +226,7 @@
 .report-details h2 {
   padding-right: 1.5rem;
   margin-bottom: 0.5rem;
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
 }
 .report-details h3 {
   margin-top: 1rem;
@@ -259,7 +273,7 @@
 .detail-link {
   display: block;
   padding: 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 /* ---------- place search ---------- */
@@ -272,7 +286,6 @@
   position: relative;
   display: flex;
   gap: 0.4rem;
-  padding-right: 3rem;
 }
 .search-controls input {
   flex: 1;
@@ -283,45 +296,12 @@
   padding: 0;
   font-size: 1.6rem;
 }
-.search-hint {
-  position: absolute;
-  right: 0;
-  top: 0;
-}
-.search-hint summary {
-  min-height: 44px;
-  width: 44px;
-  display: grid;
-  place-items: center;
-  color: var(--primary-dark);
-  cursor: pointer;
-  font-size: 0.8125rem;
-}
-.search-hint[open] {
-  z-index: 2;
-}
-.search-hint-body {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  width: min(20rem, 80vw);
-  padding: 0.75rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-raised);
-  font-size: 0.8125rem;
-}
-.search-hint-body a {
-  display: block;
-  margin-top: 0.5rem;
-}
 .search-status:empty,
 .place-results:empty {
   display: none;
 }
 .search-status {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 .place-results {
   list-style: none;
@@ -339,4 +319,13 @@
 }
 .place-results button:hover {
   background: var(--background);
+}
+
+/* Zone filter outline: a dashed line in the brand colour, no fill over the reports. */
+.zone-outline {
+  fill: var(--primary);
+  fill-opacity: 0.04;
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
 }

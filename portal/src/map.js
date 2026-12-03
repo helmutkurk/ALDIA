@@ -1,9 +1,9 @@
 import L from 'leaflet';
-import { reportState, STATE_GROUPS, stateLabel } from './states.js';
+import { reportState, STATE_GROUPS, chipLabel } from './states.js';
 import { ui } from './i18n.js';
-import { categoryLabel } from './categories.js';
+import { categoryIcon, categoryLabel } from './categories.js';
 import { createReportDetails } from './report-details.js';
-import { statusLabel, t } from './i18n.js';
+import { t } from './i18n.js';
 
 const CENTER = [14.6349, -90.5069];
 
@@ -85,6 +85,7 @@ export function createReportMap(
   let focusReturn = null;
   let refreshing = false;
   let pendingFocus = null;
+  let zoneLayer = null;
   const selectMarker = (id) => {
     for (const [key, marker] of markers) {
       marker
@@ -248,9 +249,11 @@ export function createReportMap(
         pin.className = `status-pin status-pin--${report.status} state-pin--${STATE_GROUPS[reportState(report)]}`;
         pin.dataset.letter = ui.groupLetters[STATE_GROUPS[reportState(report)]];
         pin.setAttribute('aria-hidden', 'true');
+        // Same category glyph as the citizen app's pins; the letter badge keeps the state readable without color.
+        pin.append(categoryIcon(report.category, 'pin-icon'));
         const label = t.selectReport(
           categoryLabel(report.category),
-          `${stateLabel(reportState(report))}. ${statusLabel(report)}`,
+          chipLabel(reportState(report)),
         );
         const marker = L.marker([report.latitude, report.longitude], {
           icon: L.divIcon({
@@ -300,6 +303,25 @@ export function createReportMap(
       refreshing = false;
     },
     /** @param {{latitude: number, longitude: number}} place */
+    /**
+     * Outline a city zone and fit the map to it; null removes the outline.
+     * @param {import('./zones-gt.js').Zone|null|undefined} zone
+     * @param {{fit?: boolean}} [options] fit: false keeps the view (a linked map area wins)
+     */
+    showZone(zone, { fit = true } = {}) {
+      zoneLayer?.remove();
+      zoneLayer = null;
+      if (!zone) return;
+      zoneLayer = L.geoJSON(
+        { type: 'MultiPolygon', coordinates: zone.polygons },
+        { interactive: false, className: 'zone-outline' },
+      ).addTo(map);
+      if (fit) this.setViewBounds(zone.bbox);
+    },
+    /** Back to the start view: Guatemala City at the start zoom. */
+    showStart() {
+      map.setView(center, zoom, { animate: false });
+    },
     flyToPlace({ latitude, longitude }) {
       map.flyTo([latitude, longitude], 15, {
         animate: !(

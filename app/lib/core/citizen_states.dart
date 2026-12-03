@@ -58,11 +58,11 @@ const Map<String, CitizenState> citizenStates = {
   ),
   'fuera_de_competencia': CitizenState(
     'Corresponde a otra entidad',
-    'Este problema lo atiende otra institución. El motivo aparece en el historial.',
+    'Este problema lo atiende otra entidad. El motivo aparece en el historial.',
     Icons.swap_horiz,
   ),
   'duplicado': CitizenState(
-    'Ya estaba reportado',
+    'Ya está reportado',
     'Otro reporte cubre el mismo problema; el seguimiento continúa allí.',
     Icons.copy_all,
   ),

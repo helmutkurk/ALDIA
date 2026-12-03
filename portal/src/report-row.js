@@ -1,8 +1,7 @@
 import { element } from './dom.js';
 import { categoryIcon, categoryLabel } from './categories.js';
 import { formatDate, t } from './i18n.js';
-import { STATE_GROUPS, reportState, stateLabel } from './states.js';
-import { statusBadge } from './report-details.js';
+import { STATE_GROUPS, reportState, chipLabel } from './states.js';
 import { createPhoto } from './photo.js';
 
 const relative = new Intl.RelativeTimeFormat('es', { numeric: 'always' });
@@ -37,10 +36,9 @@ export function reportRow(report, { api, signal }) {
     element(
       'span',
       `state-chip state-chip--${STATE_GROUPS[reportState(report)]}`,
-      stateLabel(reportState(report)),
+      chipLabel(reportState(report)),
     ),
     element('span', 'report-snippet', report.note ?? report.public_note ?? ''),
-    statusBadge(report),
     createPhoto(report, {
       api,
       signal,

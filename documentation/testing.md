@@ -38,7 +38,9 @@ Argon2 parameters, Secure/HttpOnly/SameSite flags, rotation/expiry/revocation, f
 lockout, login limiting, double-submit CSRF, operator/supervisor/admin permissions, CLI
 password input and dev-only fallback/accounts. Portal auth tests cover form submission,
 logout/restoration, 401 invalidation, CSRF headers, Spanish errors and role gating.
-Live browser and PostgreSQL deployment validation remain separate from these SQLite/jsdom checks.
+Live browser validation remains separate from these SQLite/jsdom checks. The API suite also runs
+against PostgreSQL 17 on every pull request (CI job `api-postgres`) and on demand locally; see
+[the API README](../backend/api/README.md#verify).
 
 ## 2. Run the full stack locally
 

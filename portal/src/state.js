@@ -37,7 +37,7 @@ export function createStore() {
     reports: Object.freeze([]),
     total: 0,
     offset: 0,
-    filters: Object.freeze({ category: '', status: '', resolution: '' }),
+    filters: Object.freeze({ category: '', resolution: '' }),
     phase: 'idle',
     error: null,
     selectedId: null,

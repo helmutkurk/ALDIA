@@ -53,7 +53,51 @@ class _FailingOutbox extends FakeOutbox {
   }
 }
 
+/// Sends every queued report at once, as the real outbox does on reconnect.
+class _DeliveringOutbox extends FakeOutbox {
+  _DeliveringOutbox(super.entries) : _pending = entries;
+
+  List<OutboxEntry> _pending;
+
+  @override
+  List<OutboxEntry> get entries => _pending;
+
+  void deliverAll() {
+    _pending = const [];
+    notifyListeners();
+  }
+}
+
 void main() {
+  testWidgets('sent reports reload when the outbox delivers a queued report', (
+    tester,
+  ) async {
+    // Offline at first: the saved report cannot be fetched.
+    final served = {detailId: stateJson('nuevo')};
+    final repository = repositoryWith(byId: served);
+    served.remove(detailId);
+    final outbox = _DeliveringOutbox([OutboxEntry(draft: _draft('q1'))]);
+    await tester.pumpWidget(
+      harness(
+        home: const MyReportsScreen(),
+        repository: repository,
+        outbox: outbox,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(S.waitingNetwork), findsOneWidget);
+    expect(find.textContaining('Enviado hace'), findsNothing);
+
+    // Back online: the queue drains and the report is on the server.
+    served[detailId] = stateJson('nuevo');
+    outbox.deliverAll();
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.emptyMine), findsNothing);
+    expect(find.text(S.waitingNetwork), findsNothing);
+    expect(find.textContaining('Enviado hace'), findsOneWidget);
+  });
+
   testWidgets('empty state invites the first report', (tester) async {
     await tester.pumpWidget(
       harness(home: const MyReportsScreen(), repository: repositoryWith()),

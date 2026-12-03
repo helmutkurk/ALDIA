@@ -2,11 +2,11 @@
 
 CATEGORIES = (
     ("accessibility", "Accesibilidad (rampas, bordillos)"),
-    ("sidewalk", "Acera en mal estado"),
+    ("sidewalk", "Banqueta en mal estado"),
     ("pothole", "Bache"),
     ("graffiti", "Grafiti"),
-    ("open_drain", "Alcantarilla abierta"),
-    ("street_light", "Luminaria dañada"),
+    ("open_drain", "Tragante abierto"),
+    ("street_light", "Lámpara (poste de luz) dañada"),
 )
 CATEGORY_IDS = frozenset(category_id for category_id, _label in CATEGORIES)
 

@@ -82,6 +82,16 @@ def test_staff_flow_and_hidden_visibility(client: TestClient) -> None:
     assert restored.json()["state"] == "en_revision"
 
 
+def report_count(client: TestClient) -> int:
+    # Counts every stored report: the public list only shows verified ones.
+    from sqlalchemy import func, select
+
+    from app.models import Report
+
+    with client.app.state.services.database.sessions() as session:
+        return session.scalar(select(func.count()).select_from(Report)) or 0
+
+
 def test_idempotency_replay_and_expiry(client: TestClient) -> None:
     key = str(uuid4())
 
@@ -98,7 +108,7 @@ def test_idempotency_replay_and_expiry(client: TestClient) -> None:
     assert first.status_code == 201
     assert second.status_code == 200
     assert first.json() == second.json()
-    assert client.get("/api/reports").json()["total"] == 1
+    assert report_count(client) == 1
     assert len(list(client.app.state.services.settings.photo_dir.glob("*.jpg"))) == 1
     from app.models import IdempotencyRecord
 
@@ -107,7 +117,7 @@ def test_idempotency_replay_and_expiry(client: TestClient) -> None:
         record.created_at = datetime.now(UTC) - timedelta(hours=25)
         session.commit()
     assert post().status_code == 201
-    assert client.get("/api/reports").json()["total"] == 2
+    assert report_count(client) == 2
     assert (
         client.post("/api/reports", headers={"Idempotency-Key": "bad"}).status_code
         == 422
@@ -271,4 +281,5 @@ def test_idempotency_cannot_disclose_a_hidden_case(client: TestClient) -> None:
     replay = client.post("/api/reports", headers=headers)
     assert replay.status_code == 404
     assert original["id"] not in replay.text
-    assert client.get("/api/reports", headers=SUPERVISOR).json()["total"] == 1
+    # Hidden reports are left out of every list, staff included.
+    assert client.get("/api/reports", headers=SUPERVISOR).json()["total"] == 0
