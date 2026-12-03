@@ -292,7 +292,8 @@ uv run pytest
 
 The same suite runs against PostgreSQL when `TEST_POSTGRES_URL` points to the admin
 database of a disposable server; each test gets a fresh database that is dropped
-afterwards (`tests/conftest.py`). Never point it at a server with real data:
+afterwards (`tests/conftest.py`). CI runs it on every pull request (job `api-postgres`).
+Never point it at a server with real data:
 
 ```sh
 docker run -d --name aldia-pg-test -e POSTGRES_USER=aldia -e POSTGRES_PASSWORD=test-only \

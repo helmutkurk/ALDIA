@@ -39,7 +39,7 @@ lockout, login limiting, double-submit CSRF, operator/supervisor/admin permissio
 password input and dev-only fallback/accounts. Portal auth tests cover form submission,
 logout/restoration, 401 invalidation, CSRF headers, Spanish errors and role gating.
 Live browser validation remains separate from these SQLite/jsdom checks. The API suite also runs
-against PostgreSQL on demand (verified 2026-11-23 with PostgreSQL 17.12: 448 passed); see
+against PostgreSQL 17 on every pull request (CI job `api-postgres`) and on demand locally; see
 [the API README](../backend/api/README.md#verify).
 
 ## 2. Run the full stack locally
