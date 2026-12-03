@@ -14,6 +14,7 @@ import '../../data/report_repository.dart';
 import '../drafts/draft_store.dart';
 import '../home/bottom_navigation_reselect.dart';
 import '../outbox/outbox_service.dart';
+import '../onboarding/onboarding_screen.dart';
 import '../../services/citizen_auth_service.dart';
 import '../../services/haptics.dart';
 import '../../widgets/version_indicator.dart';
@@ -385,6 +386,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: AldiaSpace.xl),
               Text('Acerca de AlDía', style: theme.textTheme.titleMedium),
               const SizedBox(height: AldiaSpace.s),
+              OutlinedButton.icon(
+                onPressed: () => showOnboardingGuide(context),
+                icon: const Icon(Icons.help_outline),
+                label: const Text(S.onboardingReplay),
+              ),
               const ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.language),

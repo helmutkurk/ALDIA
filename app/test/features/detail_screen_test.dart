@@ -75,6 +75,43 @@ void _tall(WidgetTester tester) {
 }
 
 void main() {
+  for (final failed in [false, true]) {
+    testWidgets(
+      'detail shows ${failed ? 'only failed checks and hints' : 'no verification section when all checks pass'}',
+      (tester) async {
+        _tall(tester);
+        final json = reportJson(
+          id: detailId,
+          status: failed ? 'rejected' : 'verified',
+          checks: [
+            {'name': 'freshness', 'passed': true, 'detail': 'internal detail'},
+            {'name': 'image', 'passed': !failed, 'detail': 'internal detail'},
+            if (failed)
+              {'name': 'unknown', 'passed': false, 'detail': 'internal detail'},
+          ],
+        );
+        await tester.pumpWidget(
+          harness(
+            home: ReportDetailScreen(report: Report.fromJson(json)),
+            repository: repositoryWith(byId: {detailId: json}),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(S.checks), failed ? findsWidgets : findsNothing);
+        expect(find.text(S.checkTitles['freshness']!), findsNothing);
+        expect(find.text(S.checkPassed), findsNothing);
+        expect(find.text(S.stubNotice), findsNothing);
+        expect(find.textContaining('internal detail'), findsNothing);
+        if (failed) {
+          expect(find.text(S.imageReason), findsOneWidget);
+          expect(find.text(S.imageFix), findsOneWidget);
+          expect(find.text(S.checkUnknownFix), findsOneWidget);
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('shows state chip, timeline with public notes only', (
     tester,
   ) async {

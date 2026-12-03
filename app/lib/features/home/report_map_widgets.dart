@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 
 import '../../core/categories.dart';
 import '../../core/citizen_states.dart';
@@ -47,9 +48,15 @@ class ReportMapSummary extends StatelessWidget {
 
 /// Pin with the state as icon and short text, so it is not color-only.
 class StatePin extends StatelessWidget {
-  const StatePin({super.key, required this.report, required this.onTap});
+  const StatePin({
+    super.key,
+    required this.report,
+    required this.onTap,
+    this.updated = false,
+  });
   final Report report;
   final VoidCallback onTap;
+  final bool updated;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +64,7 @@ class StatePin extends StatelessWidget {
     final category = categoryById(report.category).label;
     return Semantics(
       button: true,
-      label: '$category. ${state.label}',
+      label: '$category. ${state.label}${updated ? '. Actualizado' : ''}',
       excludeSemantics: true,
       onTap: onTap,
       // A real button: focusable and Enter/Space open it (Helmut, PR #20).
@@ -92,6 +99,15 @@ class StatePin extends StatelessWidget {
                   ),
                 ),
               ),
+              if (updated)
+                Container(
+                  color: Theme.of(context).colorScheme.surface,
+                  child: Text(
+                    'Actualizado',
+                    textScaler: TextScaler.noScaling,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
             ],
           ),
         ),
@@ -295,3 +311,22 @@ class _ClusterReportsSheetState extends State<ClusterReportsSheet> {
     );
   }
 }
+
+/// Shared marker geometry and accessible state pins for report collections.
+List<Marker> reportMarkers(
+  Iterable<Report> reports,
+  ValueChanged<Report> onTap, {
+  Set<String> updatedIds = const {},
+}) => [
+  for (final report in reports)
+    Marker(
+      point: report.position,
+      width: 104,
+      height: updatedIds.contains(report.id) ? 88 : 72,
+      child: StatePin(
+        report: report,
+        updated: updatedIds.contains(report.id),
+        onTap: () => onTap(report),
+      ),
+    ),
+];

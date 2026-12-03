@@ -18,9 +18,17 @@ import '../services/share_service.dart';
 
 /// Public report card. Actions remain separate semantic targets from the detail.
 class ReportTile extends StatelessWidget {
-  const ReportTile({super.key, required this.report, required this.onTap});
+  const ReportTile({
+    super.key,
+    required this.report,
+    required this.onTap,
+    this.statusSummary = false,
+    this.updated = false,
+  });
   final Report report;
   final VoidCallback onTap;
+  final bool statusSummary;
+  final bool updated;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +37,6 @@ class ReportTile extends StatelessWidget {
     final repository = context.read<ReportRepository>();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final verified = report.status == 'verified';
     // Follow and share sit beside the status line but stay separate semantic
     // targets, so they are laid over the tappable card instead of inside it.
     return Card(
@@ -50,26 +57,15 @@ class ReportTile extends StatelessWidget {
                     children: [
                       SizedBox(
                         height: photoHeight,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            ExcludeSemantics(
-                              child: ReportPhoto(
-                                url: repository.thumbnailUrl(report),
-                                fit: BoxFit.cover,
-                                semanticLabel: S.photoLabel(
-                                  category.label,
-                                  state.label,
-                                ),
-                              ),
+                        child: ExcludeSemantics(
+                          child: ReportPhoto(
+                            url: repository.thumbnailUrl(report),
+                            fit: BoxFit.cover,
+                            semanticLabel: S.photoLabel(
+                              category.label,
+                              state.label,
                             ),
-                            if (verified)
-                              const Positioned(
-                                left: AldiaSpace.m,
-                                bottom: AldiaSpace.m,
-                                child: _PhotoBadge(S.verifiedPhoto),
-                              ),
-                          ],
+                          ),
                         ),
                       ),
                       Padding(
@@ -88,14 +84,25 @@ class ReportTile extends StatelessWidget {
                                 ),
                                 child: Align(
                                   alignment: Alignment.centerLeft,
-                                  child: StatusLabel(
-                                    state: report.citizenState,
-                                    style: theme.textTheme.titleSmall,
-                                  ),
+                                  child: statusSummary
+                                      ? StatusSummaryChip(
+                                          state: report.citizenState,
+                                        )
+                                      : StatusLabel(
+                                          state: report.citizenState,
+                                          style: theme.textTheme.titleSmall,
+                                        ),
                                 ),
                               ),
                             ),
                             const SizedBox(height: AldiaSpace.s),
+                            if (updated)
+                              Text(
+                                'Actualizado',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
                             Text(
                               category.label,
                               style: theme.textTheme.titleLarge?.copyWith(
@@ -220,29 +227,4 @@ class _FollowButton extends StatelessWidget {
       },
     );
   }
-}
-
-/// Small dark label over a photo, e.g. "Foto verificada".
-class _PhotoBadge extends StatelessWidget {
-  const _PhotoBadge(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AldiaColors.photoScrim,
-      borderRadius: BorderRadius.circular(AldiaSpace.s),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AldiaSpace.s,
-        vertical: AldiaSpace.xs,
-      ),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.labelMedium
-            ?.copyWith(color: Colors.white),
-      ),
-    ),
-  );
 }

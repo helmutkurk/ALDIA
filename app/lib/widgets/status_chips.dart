@@ -11,8 +11,7 @@ String statusLabel(String status) => switch (status) {
   'rejected' => S.statusRejected,
   _ => S.statusPending,
 };
-String reportStatusLabel(Report report) =>
-    '${statusLabel(report.status)}${report.verification?.isStub == true ? ' (prueba)' : ''}';
+String reportStatusLabel(Report report) => statusLabel(report.status);
 
 /// Status dot: filled in the status color, or hollow while verification is
 /// pending. Always placed next to the status word, never alone.
@@ -62,6 +61,26 @@ class StatusLabel extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Compact neutral pill; only the dot uses the status token color.
+class StatusSummaryChip extends StatelessWidget {
+  const StatusSummaryChip({super.key, required this.state});
+  final String state;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      shape: StadiumBorder(
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: StatusLabel(state: state),
+    ),
+  );
 }
 
 /// Compact state label: functional icon plus text on an opaque surface
@@ -179,21 +198,11 @@ class ChecksList extends StatelessWidget {
   final String category;
   @override
   Widget build(BuildContext context) {
-    final checks = [
-      ...orderedFailures(verification),
-      ...verification.checks.where((c) => c.passed),
-    ];
+    final checks = orderedFailures(verification);
+    if (checks.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (verification.isStub)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              S.stubNotice,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
         for (final check in checks)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AldiaSpace.m),
@@ -201,15 +210,8 @@ class ChecksList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  check.passed
-                      ? Icons.check_circle_outline
-                      : Icons.info_outline,
-                  color: check.passed
-                      ? AldiaColors.status(
-                          'verified',
-                          Theme.of(context).brightness,
-                        )
-                      : Theme.of(context).colorScheme.error,
+                  Icons.info_outline,
+                  color: Theme.of(context).colorScheme.error,
                   size: 24,
                 ),
                 const SizedBox(width: AldiaSpace.m),
@@ -228,14 +230,12 @@ class ChecksList extends StatelessWidget {
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      if (!check.passed) ...[
-                        const SizedBox(height: AldiaSpace.xs),
-                        Text(
-                          feedbackFor(check, category).fix,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                      ],
+                      const SizedBox(height: AldiaSpace.xs),
+                      Text(
+                        feedbackFor(check, category).fix,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ],
                   ),
                 ),
