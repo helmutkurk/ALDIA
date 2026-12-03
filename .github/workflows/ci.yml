@@ -32,6 +32,35 @@ jobs:
       - run: uv run ruff check && uv run ruff format --check && uv run mypy app
       - run: uv run pytest
 
+  # The same API tests against PostgreSQL, so SQLite-only SQL is caught on every PR.
+  # The service is disposable and holds no data; the password only exists here.
+  api-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: python:3.12.15-slim
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: aldia
+          POSTGRES_PASSWORD: ci-only
+        options: >-
+          --health-cmd "pg_isready -U aldia"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://aldia:ci-only@postgres:5432/postgres
+    defaults:
+      run:
+        working-directory: backend/api
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: pip install --no-cache-dir uv==0.12.23 && uv sync --frozen
+      - run: uv run pytest
+
   verifier:
     runs-on: ubuntu-latest
     timeout-minutes: 15
