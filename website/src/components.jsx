@@ -287,7 +287,7 @@ export function Solution() {
           <a
             className="bento-more"
             href="#/?seccion=municipalidades"
-            aria-label="Conozca el portal municipal"
+            aria-label="Conoce el portal municipal"
           >
             ↗
           </a>
@@ -300,7 +300,7 @@ export function Solution() {
           <h3>App ciudadana</h3>
           <p>
             Foto, ubicación del problema, categoría y una descripción opcional.
-            Usted puede consultar el estado de su reporte.
+            Puedes consultar el estado de tu reporte.
           </p>
           <a
             className="bento-more"
@@ -531,7 +531,7 @@ export function Calculator() {
   return (
     <div className="calculator">
       <p className="feature-state">Estimación</p>
-      <h2>Explore sus propios supuestos.</h2>
+      <h2>Explora tus propios supuestos.</h2>
       <p>
         Esto es un escenario ajustable. No son resultados medidos de AlDía ni
         una promesa de recuperación de garantías.

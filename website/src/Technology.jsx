@@ -101,15 +101,15 @@ export default function Technology() {
             público siguen siendo públicos.
           </p>
           <p>
-            El teléfono no se guarda completo: el inicio de sesión conserva un
-            hash con clave y dos dígitos finales. El alias es privado salvo
-            elección explícita para nuevos reportes. No se han implementado el
-            desenfoque de caras o placas, el borrado automático por retención ni
-            la eliminación de cuentas por autoservicio.
+            El número de celular no se guarda completo: el inicio de sesión
+            conserva un hash con clave y dos dígitos finales. El alias es
+            privado salvo elección explícita para nuevos reportes. No se han
+            implementado el desenfoque de caras o placas, el borrado automático
+            por retención ni la eliminación de cuentas por autoservicio.
           </p>
           <p>
             Las propuestas de conservación y los responsables de cada despliegue
-            requieren definición antes de usar datos reales. Consulte el{' '}
+            requieren definición antes de usar datos reales. Consulta el{' '}
             <a href="#/legal/privacidad">borrador de privacidad</a>.
           </p>
         </section>

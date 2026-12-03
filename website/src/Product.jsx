@@ -87,7 +87,7 @@ export function BeforeAfter() {
           <span>↔</span>
         </span>
       </div>
-      <label htmlFor={id}>Deslice para comparar el antes y el después</label>
+      <label htmlFor={id}>Desliza para comparar el antes y el después</label>
       <input
         id={id}
         type="range"

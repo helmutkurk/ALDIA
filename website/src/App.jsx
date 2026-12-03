@@ -181,13 +181,13 @@ function Home({ config }) {
             </h1>
             <p className="hero-subtitle">
               Ese es el horizonte de AlDía: una foto ciudadana, comprobaciones
-              automáticas y un historial que su municipalidad puede seguir. La
+              automáticas y un historial que tu municipalidad puede seguir. La
               verificación funciona con heurísticas; la foto de cierre está en
               desarrollo.
             </p>
             <AppLinks config={config} />
             <a className="hero-story-link" href="#/?seccion=historia">
-              Conozca la vida de un bache <span aria-hidden="true">↓</span>
+              Conoce la vida de un bache <span aria-hidden="true">↓</span>
             </a>
           </div>
           <div className="hero-stage">
@@ -231,9 +231,9 @@ function Home({ config }) {
             </span>
           </h2>
           <p>
-            El problema no termina cuando alguien lo reporta. Siga esta historia
-            ilustrativa desde el primer aviso hasta el cierre que queremos
-            documentar.
+            El problema no termina cuando alguien lo reporta. Sigue esta
+            historia ilustrativa desde el primer aviso hasta el cierre que
+            queremos documentar.
           </p>
         </div>
         <Story />
@@ -273,7 +273,7 @@ function Home({ config }) {
               imágenes y foto de cierre en desarrollo.
             </p>
             <a className="button" href="#/tecnologia">
-              Conozca la tecnología <span aria-hidden="true">→</span>
+              Conoce la tecnología <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>
@@ -406,7 +406,7 @@ function Pitch({ config }) {
           municipal.
         </p>
         <p className="keyboard-hint">
-          Use las flechas o AvPág / RePág para cambiar de bloque. Los controles
+          Usa las flechas o AvPág / RePág para cambiar de bloque. Los controles
           de la calculadora conservan sus teclas habituales.
         </p>
         <Problem />

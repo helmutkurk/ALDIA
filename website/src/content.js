@@ -50,7 +50,7 @@ export const frames = [
   },
   {
     file: 'k5-foto',
-    alt: 'Una mano sostiene un teléfono para fotografiar el bache y su entorno.',
+    alt: 'Una mano sostiene un celular para fotografiar el bache y su entorno.',
   },
   {
     file: 'k6-cierre',
@@ -62,7 +62,7 @@ export const storySteps = [
   {
     phase: 'Hoy',
     title: 'Un bache aparece.',
-    text: 'Una calle que usted conoce. Un problema que cambia su recorrido.',
+    text: 'Una calle que conoces. Un problema que cambia tu recorrido.',
     frame: 0,
   },
   {
@@ -85,8 +85,8 @@ export const storySteps = [
   },
   {
     phase: 'Con AlDía',
-    title: 'La evidencia empieza con usted.',
-    text: 'Tome una foto del problema, confirme la ubicación y elija una categoría. Evite personas, placas y datos privados.',
+    title: 'La evidencia empieza contigo.',
+    text: 'Toma una foto del problema, confirma la ubicación y elige una categoría. Evita personas, placas y datos privados.',
     frame: 4,
   },
   {

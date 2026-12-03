@@ -37,8 +37,8 @@ export default function Legal({ page, config }) {
           <h2>Datos del sitio público</h2>
           <p>
             Este sitio no incluye formularios, analítica, mapas externos ni
-            fuentes de terceros. La calculadora funciona en su navegador y no
-            envía sus valores a AlDía. El proveedor de alojamiento podría
+            fuentes de terceros. La calculadora funciona en tu navegador y no
+            envía los valores a AlDía. El proveedor de alojamiento podría
             procesar datos técnicos de acceso; proveedor y retención: por
             definir al desplegar.
           </p>
@@ -48,26 +48,26 @@ export default function Legal({ page, config }) {
             opcional, fechas de captura y creación, comprobaciones del
             verificador, huella de imagen, estado, asignación e historial. La
             API puede vincular el reporte a un identificador interno de cuenta
-            si usted inicia sesión.
+            si inicias sesión.
           </p>
           <p>
             Las fotos se orientan y se vuelven a codificar sin metadatos de
             origen, incluidos EXIF y GPS. Esto no elimina personas, placas ni
             texto visible: el desenfoque y la supresión automáticos no están
-            implementados. Evite incluirlos.
+            implementados. Evita incluirlos.
           </p>
           <h2>Inicio de sesión y alias</h2>
           <p>
             El inicio de sesión con código telefónico está implementado para
             desarrollo; el envío real de códigos no está configurado. El número
             completo se procesa transitoriamente y no se guarda en la base de
-            datos. Se conserva un hash con clave del teléfono y sus dos últimos
+            datos. Se conserva un hash con clave del celular y sus dos últimos
             dígitos, además de identificadores internos y resúmenes
             criptográficos del dispositivo, códigos y sesiones. Estos datos son
             seudónimos, no anónimos.
           </p>
           <p>
-            El alias es opcional y privado por defecto. Si usted elige hacerlo
+            El alias es opcional y privado por defecto. Si eliges hacerlo
             público, se guarda una copia como nombre público en los reportes
             nuevos. Cambiar esa preferencia o cerrar sesión no retira las copias
             anteriores. La app conserva credenciales en almacenamiento seguro y
@@ -107,10 +107,10 @@ export default function Legal({ page, config }) {
             las 12 horas; se comprueban al usarlas. La retención definitiva de
             cuentas y alias está por definir.
           </p>
-          <h2>Solicitudes sobre sus datos</h2>
+          <h2>Solicitudes sobre tus datos</h2>
           <p>
-            Usted puede solicitar información, corrección o retiro de contenido
-            que le afecte. El procedimiento, verificación de identidad, plazos y
+            Puedes solicitar información, corrección o retiro de contenido que
+            te afecte. El procedimiento, verificación de identidad, plazos y
             responsable de tramitación están por definir. No hay una función de
             autoservicio para borrar cuentas ni retirar alias de reportes
             anteriores. Una eliminación debe contemplar base de datos, fotos,
@@ -129,33 +129,32 @@ export default function Legal({ page, config }) {
           </p>
           <h2>Uso responsable</h2>
           <p>
-            Envíe información que, según su conocimiento, describa un problema
-            real. Confirme la ubicación y elija una categoría adecuada. Tome la
-            foto desde un lugar seguro y respete la propiedad y las reglas de
-            tránsito. No se exponga para obtener una imagen.
+            Envía información que, según tu conocimiento, describa un problema
+            real. Confirma la ubicación y elige una categoría adecuada. Toma la
+            foto desde un lugar seguro y respeta la propiedad y las reglas de
+            tránsito. No te expongas para obtener una imagen.
           </p>
-          <h2>Contenido que no debe enviar</h2>
+          <h2>Contenido que no debes enviar</h2>
           <p>
-            No use personas como sujeto del reporte. No incluya datos
-            personales, números de teléfono, documentos, placas legibles,
+            No uses personas como sujeto del reporte. No incluyas datos
+            personales, números de celular, documentos, placas legibles,
             imágenes íntimas, amenazas, acoso, discriminación ni contenido
-            ilegal. No suplante a otras personas, manipule evidencia para
-            engañar, envíe publicidad ni intente eludir las comprobaciones del
-            sistema. Envíe únicamente contenido que tenga derecho a compartir
+            ilegal. No suplantes a otras personas, manipules evidencia para
+            engañar, envíes publicidad ni intentes eludir las comprobaciones del
+            sistema. Envía únicamente contenido que tengas derecho a compartir
             públicamente.
           </p>
           <h2>Publicación y gestión</h2>
           <p>
             La foto, ubicación, descripción e historial público pueden ser
             consultados por otras personas. Un alias será público en reportes
-            nuevos solo si usted lo autoriza. Las funciones de moderación
-            permiten ocultar reportes; la política y el procedimiento
-            definitivos de moderación están por definir antes de un piloto con
-            datos reales.
+            nuevos solo si lo autorizas. Las funciones de moderación permiten
+            ocultar reportes; la política y el procedimiento definitivos de
+            moderación están por definir antes de un piloto con datos reales.
           </p>
           <p>
-            Al enviar contenido, usted permite su procesamiento y publicación
-            para gestionar el reporte y mostrar su seguimiento. Las condiciones
+            Al enviar contenido, permites su procesamiento y publicación para
+            gestionar el reporte y mostrar su seguimiento. Las condiciones
             definitivas de licencia y conservación están pendientes de revisión
             legal.
           </p>
@@ -163,7 +162,7 @@ export default function Legal({ page, config }) {
           <p>
             Un reporte es información ciudadana. No constituye una denuncia
             formal, una gestión administrativa con efectos legales ni un canal
-            de emergencias. Utilice los canales oficiales correspondientes
+            de emergencias. Utiliza los canales oficiales correspondientes
             cuando sean necesarios. AlDía no garantiza una respuesta municipal,
             una reparación, un plazo de atención ni el cobro de una garantía.
           </p>
