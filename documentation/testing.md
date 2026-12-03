@@ -267,13 +267,14 @@ Open http://localhost:5173 (or :8080 with Docker). Use a recent Chrome or Firefo
 5. Map and list: demo reports appear as clusters or pins; **Lista** shows the same reports without the map; filters by
    **Estado** and **Categoría** work.
 6. New report (**Reportar**), steps: **Ubicación** (permission prompt: allow while using the app; move the point by tapping the
-   map), **Categoría**, **Foto** (**Tomar foto**; camera permission prompt), **¿Ya está reportado?** (nearby reports; choose
-   **Es un problema distinto** or **Seguir este reporte**), **Revisar y enviar** -> **Enviar reporte**.
+   map), **Categoría**, **Foto** (**Tomar foto**; camera permission prompt), **Detalles** (optional note), **Revisar y
+   enviar** -> **Enviar reporte**. There is no nearby-reports step yet; a duplicate is rejected by the server after sending
+   (planned: CC-TASK-97).
 7. Result screen **Reporte verificado**. The verification is a stub (**Verificación de prueba: aún no se clasifica la foto.**).
 8. **Permissions.** Deny location: **Permiso de ubicación denegado. Puedes elegir el punto en el mapa.** and manual
    coordinates still work. Deny camera forever: **No se pudo abrir la cámara...** and **Abrir ajustes**.
 9. **Offline outbox.** Turn on airplane mode in the emulator (swipe down -> Airplane mode). Create and send a report: it
-   shows **Esperando red** and appears under **Por enviar** (**Se enviará solo cuando vuelva la conexión.**). Turn airplane
+   shows **Esperando conexión** and appears under **Sin enviar** (**Se enviará solo cuando vuelva la conexión.**). Turn airplane
    mode off: within a short time it is sent automatically (or press **Reenviar ahora**) and moves to **Mis reportes**.
    Check on the server that there is exactly one new report (retries use an `Idempotency-Key`). A photo older than 10
    minutes at send time is rejected with **La foto es demasiado antigua.**: the original capture time is sent, so this is
@@ -402,8 +403,8 @@ staff account.
 5. **Citizen (app).** Pull to refresh in **Mis reportes**: the report shows the resolved state; **Historial** lists all steps
    in order and **Mensaje del municipio** shows the public message. Internal notes never appear in the app.
 6. **Negative path.** Repeat step 1 with the same photo at the same place within a minute: the second report is
-   `rejected` with **Reporte similar** (duplicate check). The app's **¿Ya está reportado?** step should have offered the
-   first report before sending.
+   `rejected` with **Reporte similar** (duplicate check). The app has no nearby-reports step yet, so the rejection only
+   shows after sending (planned: CC-TASK-97).
 
 ## 6. Troubleshooting
 

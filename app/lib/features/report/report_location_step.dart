@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config.dart';
 import '../../core/strings.dart';
+import '../../services/connectivity_service.dart';
 import '../../services/location_service.dart';
 import '../../widgets/map_layers_button.dart';
 import '../../widgets/neutral_map_pin.dart';
@@ -24,6 +25,7 @@ class _LocationStepState extends State<LocationStep> {
   final _map = MapController();
   bool _showAccuracy = true;
   bool _mapReady = false;
+  bool _tilesFailed = false;
   late LatLng _lastSyncedPosition;
 
   @override
@@ -72,6 +74,10 @@ class _LocationStepState extends State<LocationStep> {
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
+        _OfflineMapNotice(
+          connectivity: context.read<ConnectivityService?>(),
+          tilesFailed: _tilesFailed,
+        ),
         Container(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
@@ -98,6 +104,11 @@ class _LocationStepState extends State<LocationStep> {
                     urlTemplate: AppConfig.tileUrl,
                     tileProvider: context.read<TileProvider>(),
                     userAgentPackageName: AppConfig.userAgentPackage,
+                    errorTileCallback: (_, _, _) {
+                      if (!_tilesFailed && mounted) {
+                        setState(() => _tilesFailed = true);
+                      }
+                    },
                   ),
                   if (_showAccuracy &&
                       c.accuracy != null &&
@@ -196,6 +207,34 @@ class _LocationStepState extends State<LocationStep> {
           label: const Text(S.useMyLocation),
         ),
       ],
+    );
+  }
+}
+
+/// Explains a blank map: without a connection the tiles do not load, but the
+/// GPS still places the point.
+class _OfflineMapNotice extends StatelessWidget {
+  const _OfflineMapNotice({
+    required this.connectivity,
+    required this.tilesFailed,
+  });
+  final ConnectivityService? connectivity;
+  final bool tilesFailed;
+
+  @override
+  Widget build(BuildContext context) {
+    final service = connectivity;
+    if (service == null) {
+      return tilesFailed
+          ? const FlowNotice(S.mapOffline, kind: BannerKind.warning)
+          : const SizedBox.shrink();
+    }
+    return StreamBuilder<bool>(
+      stream: service.changes,
+      initialData: service.isOnline,
+      builder: (context, snapshot) => snapshot.data == false || tilesFailed
+          ? const FlowNotice(S.mapOffline, kind: BannerKind.warning)
+          : const SizedBox.shrink(),
     );
   }
 }

@@ -97,23 +97,26 @@ class ReportRepository {
   String thumbnailUrl(Report report) =>
       _api.photoUrl(report.thumbnailUrl ?? report.photoUrl);
 
-  /// Own and locally followed reports. Missing ids are skipped.
+  /// Own and locally followed reports. Missing ids (404) are skipped; when
+  /// nothing loads because the requests failed, the error is thrown so the
+  /// screen can offer a retry instead of a false empty state.
   Future<List<Report>> mine() async {
     final ownIds = await _store.ids();
     final ids = {...ownIds, ...local.followedIds};
     List<Report> remote = const [];
-    ApiException? accountError;
+    ApiException? loadError;
     try {
       remote = await _api.citizenReports();
     } on ApiException catch (error) {
       // Keep local ids usable offline; the next refresh retries account reports.
-      accountError = error;
+      loadError = error;
     }
     final results = await Future.wait(
       ids.map((id) async {
         try {
           return await _api.getReport(id);
-        } on ApiException {
+        } on ApiException catch (error) {
+          if (error.statusCode != 404) loadError ??= error;
           return null;
         }
       }),
@@ -122,8 +125,9 @@ class ReportRepository {
       for (final report in results.whereType<Report>()) report.id: report,
       for (final report in remote) report.id: report,
     }.values.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    if (reports.isEmpty && accountError != null) {
-      throw accountError;
+    final error = loadError;
+    if (reports.isEmpty && error != null) {
+      throw error;
     }
     await _observe(reports, ownIds: {...ownIds, ...remote.map((r) => r.id)});
     return reports;

@@ -107,6 +107,33 @@ void main() {
   );
 
   test(
+    'offline without an account, tracked reports fail loudly instead of empty',
+    () async {
+      final api = ApiClient(
+        client: MockClient((_) async => throw http.ClientException('offline')),
+      );
+      final store = MemoryStore()..saved.add(reportJson()['id'] as String);
+      await expectLater(
+        ReportRepository(api: api, store: store).mine(),
+        throwsA(isA<ApiException>()),
+      );
+    },
+  );
+
+  test(
+    'a deleted tracked report is skipped, not reported as an error',
+    () async {
+      final api = ApiClient(
+        client: MockClient(
+          (_) async => http.Response('{"error":{"message":"No existe"}}', 404),
+        ),
+      );
+      final store = MemoryStore()..saved.add(reportJson()['id'] as String);
+      expect(await ReportRepository(api: api, store: store).mine(), isEmpty);
+    },
+  );
+
+  test(
     'server rejection clears revoked credentials before another submission',
     () async {
       final auth = FakeCitizenAuth(signedIn: true);

@@ -129,6 +129,8 @@ class S {
       'GPS apagado. Actívalo o elige el punto en el mapa.';
   static const locationUnavailable =
       'No hay señal de ubicación. Elige el punto en el mapa.';
+  static const mapOffline =
+      'Sin conexión, el mapa no carga. Usa tu ubicación para marcar el punto.';
   static const poorAccuracy =
       'La ubicación tiene un margen de error de más de 50 m. Reintenta el GPS o ajusta el punto en el mapa.';
   static const confirmLocation = 'Confirmar ubicación';
