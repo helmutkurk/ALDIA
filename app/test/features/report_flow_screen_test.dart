@@ -6,6 +6,7 @@ import 'package:aldia_app/data/report_repository.dart';
 import 'package:aldia_app/features/drafts/draft_record.dart';
 import 'package:aldia_app/features/drafts/draft_store.dart';
 import 'package:aldia_app/features/report/report_flow_screen.dart';
+import 'package:aldia_app/services/connectivity_service.dart';
 import 'package:aldia_app/services/geocoder_service.dart';
 import 'package:aldia_app/services/location_service.dart';
 import 'package:aldia_app/services/photo_service.dart';
@@ -18,6 +19,23 @@ import 'package:provider/provider.dart';
 import '../support/fakes.dart';
 import '../support/memory_draft_store.dart';
 import '../support/offline_tiles.dart';
+
+class _Connectivity implements ConnectivityService {
+  _Connectivity(this.isOnline);
+  @override
+  bool isOnline;
+  final _changes = StreamController<bool>.broadcast(sync: true);
+  @override
+  Stream<bool> get changes => _changes.stream;
+  @override
+  Future<void> initialize() async {}
+  @override
+  void dispose() => unawaited(_changes.close());
+  void set(bool online) {
+    isOnline = online;
+    _changes.add(online);
+  }
+}
 
 class _PendingReadStore extends MemoryDraftStore {
   final Completer<CapturedPhoto?> read = Completer<CapturedPhoto?>();
@@ -41,8 +59,10 @@ Widget host(
   DraftRecord? draft,
   ThemeData? theme,
   bool disableAnimations = false,
+  ConnectivityService? connectivity,
 }) => MultiProvider(
   providers: [
+    Provider<ConnectivityService?>.value(value: connectivity),
     Provider<ReportRepository>.value(value: repository),
     Provider<LocationService>.value(
       value: FakeLocation(const LatLng(14.61, -90.52)),
@@ -343,5 +363,18 @@ void main() {
     expect(find.text('6a. Avenida, Zona 1, Guatemala'), findsWidgets);
     expect(find.byType(TextField), findsOneWidget); // address search only
     expect(find.textContaining(RegExp(r'-?\d+\.\d{3,}')), findsNothing);
+  });
+
+  testWidgets('offline, the location step says why the map is blank', (
+    tester,
+  ) async {
+    final connectivity = _Connectivity(false);
+    addTearDown(connectivity.dispose);
+    await tester.pumpWidget(host(fakeRepository(), connectivity: connectivity));
+    await tester.pumpAndSettle();
+    expect(find.text(S.mapOffline), findsOneWidget);
+    connectivity.set(true);
+    await tester.pumpAndSettle();
+    expect(find.text(S.mapOffline), findsNothing);
   });
 }
