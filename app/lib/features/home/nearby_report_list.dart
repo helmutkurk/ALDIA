@@ -27,8 +27,8 @@ class ReportList extends StatelessWidget {
         if (state.failed) {
           return EmptyState(
             icon: Icons.cloud_off,
-            title: S.loadError,
-            actionLabel: S.retry,
+            title: S.of(context).loadError,
+            actionLabel: S.of(context).retry,
             onAction: query.retry,
           );
         }
@@ -39,11 +39,11 @@ class ReportList extends StatelessWidget {
           // Search only sees loaded pages; offer the next one.
           return EmptyState(
             icon: Icons.search_off,
-            title: S.searchEmpty,
+            title: S.of(context).searchEmpty,
             help: state.hasMore
-                ? S.searchScope(state.loaded, state.total)
-                : S.searchEmptyHelp,
-            actionLabel: state.hasMore ? S.loadMore : null,
+                ? S.of(context).searchScope(state.loaded, state.total)
+                : S.of(context).searchEmptyHelp,
+            actionLabel: state.hasMore ? S.of(context).loadMore : null,
             onAction: state.hasMore ? query.loadMore : null,
           );
         }
@@ -51,14 +51,14 @@ class ReportList extends StatelessWidget {
           return filtered
               ? EmptyState(
                   icon: Icons.filter_list_off,
-                  title: S.emptyFiltered,
-                  actionLabel: S.clearFilters,
+                  title: S.of(context).emptyFiltered,
+                  actionLabel: S.of(context).clearFilters,
                   onAction: () => query.setFilters(noFilters),
                 )
-              : const EmptyState(
+              : EmptyState(
                   icon: Icons.map_outlined,
-                  title: S.emptyNearby,
-                  help: S.emptyNearbyHelp,
+                  title: S.of(context).emptyNearby,
+                  help: S.of(context).emptyNearbyHelp,
                 );
         }
         return RefreshIndicator(
@@ -105,8 +105,8 @@ class _LoadMore extends StatelessWidget {
         children: [
           Text(
             searching
-                ? S.searchScope(state.loaded, state.total)
-                : S.listShowing(state.loaded, state.total),
+                ? S.of(context).searchScope(state.loaded, state.total)
+                : S.of(context).listShowing(state.loaded, state.total),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -123,7 +123,7 @@ class _LoadMore extends StatelessWidget {
                 )
               : OutlinedButton(
                   onPressed: query.loadMore,
-                  child: const Text(S.loadMore),
+                  child: Text(S.of(context).loadMore),
                 ),
         ],
       ),

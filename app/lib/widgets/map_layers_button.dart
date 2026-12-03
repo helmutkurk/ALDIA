@@ -1,3 +1,5 @@
+import '../core/strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -19,7 +21,7 @@ class MapLayersButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: 'Capas del mapa',
+    tooltip: S.of(context).text('Capas del mapa'),
     icon: const Icon(Icons.layers_outlined),
     onPressed: () {
       FocusManager.instance.primaryFocus?.unfocus();
@@ -36,13 +38,13 @@ class MapLayersButton extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Capas del mapa',
+                    S.of(context).text('Capas del mapa'),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                const ListTile(
+                ListTile(
                   leading: Icon(Icons.map_outlined),
-                  title: Text('Calles'),
+                  title: Text(S.of(context).text('Calles')),
                   subtitle: Text('© OpenStreetMap contributors'),
                 ),
                 SwitchListTile(

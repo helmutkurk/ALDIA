@@ -26,7 +26,7 @@ Future<T?> showSpringBottomSheet<T>({
   if (MediaQuery.disableAnimationsOf(context)) {
     return showModalBottomSheet<T>(
       context: context,
-      barrierLabel: S.close,
+      barrierLabel: S.of(context).close,
       sheetAnimationStyle: AnimationStyle.noAnimation,
       builder: builder,
     );

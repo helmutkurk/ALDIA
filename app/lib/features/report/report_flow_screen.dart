@@ -121,10 +121,10 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
     final restoring = c.restoring || c.restoreFailed;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.newReport),
+        title: Text(S.of(context).newReport),
         actions: [
           IconButton(
-            tooltip: 'Ayuda para reportar',
+            tooltip: S.of(context).text('Ayuda para reportar'),
             icon: const Icon(Icons.help_outline),
             onPressed: () {
               FocusManager.instance.primaryFocus?.unfocus();
@@ -137,14 +137,18 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                         reverseDuration: Duration(milliseconds: 120),
                       ),
                 builder: (context) => AlertDialog(
-                  title: const Text('Tu reporte, paso a paso'),
-                  content: const Text(
-                    'Confirma el lugar y elige una categoría. Luego toma una foto en el momento y revisa los datos antes de enviar.',
+                  title: Text(S.of(context).text('Tu reporte, paso a paso')),
+                  content: Text(
+                    S
+                        .of(context)
+                        .text(
+                          'Confirma el lugar y elige una categoría. Luego toma una foto en el momento y revisa los datos antes de enviar.',
+                        ),
                   ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text(S.close),
+                      child: Text(S.of(context).close),
                     ),
                   ],
                 ),
@@ -153,7 +157,7 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
           ),
           if (Navigator.of(context).canPop())
             IconButton(
-              tooltip: S.close,
+              tooltip: S.of(context).close,
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.close),
             ),
@@ -198,10 +202,12 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                                 ? (c.isLastStep ? c.submit : c.next)
                                 : null,
                             child: Text(switch (c.step) {
-                              FlowStep.location => S.confirmLocation,
-                              FlowStep.photo => S.usePhoto,
-                              FlowStep.review => S.send,
-                              FlowStep.category || FlowStep.note => S.next,
+                              FlowStep.location =>
+                                S.of(context).confirmLocation,
+                              FlowStep.photo => S.of(context).usePhoto,
+                              FlowStep.review => S.of(context).send,
+                              FlowStep.category ||
+                              FlowStep.note => S.of(context).next,
                             }),
                           );
                           final back = c.step.index > 0
@@ -209,7 +215,7 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                                   onPressed: c.following || c.takingPhoto
                                       ? null
                                       : c.back,
-                                  child: const Text(S.back),
+                                  child: Text(S.of(context).back),
                                 )
                               : null;
                           return Column(
@@ -259,20 +265,25 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                 if (c.restoring) ...[
                   const LinearProgressIndicator(),
                   const SizedBox(height: 16),
-                  const Text('Recuperando borrador…'),
+                  Text(S.of(context).text('Recuperando borrador…')),
                 ] else if (c.restoreFailed) ...[
-                  const Text('No se pudo recuperar el borrador.'),
+                  Text(S.of(context).text('No se pudo recuperar el borrador.')),
                   const SizedBox(height: 8),
                   OutlinedButton(
                     onPressed: widget.draft == null
                         ? null
                         : () => c.restore(widget.draft!),
-                    child: const Text('Reintentar'),
+                    child: Text(S.of(context).text('Reintentar')),
                   ),
                 ] else ...[
                   if (!result) ...[
                     Text(
-                      S.stepProgress(c.step.index + 1, FlowStep.values.length),
+                      S
+                          .of(context)
+                          .stepProgress(
+                            c.step.index + 1,
+                            FlowStep.values.length,
+                          ),
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -295,7 +306,9 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                     child: Semantics(
                       header: true,
                       child: Text(
-                        result ? _resultTitle(c) : _title(c.step),
+                        result
+                            ? _resultTitle(context, c)
+                            : _title(context, c.step),
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                     ),
@@ -306,11 +319,14 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                     const SizedBox(height: 24),
                   ],
                   if (c.storageError)
-                    const FlowNotice(S.storageError, kind: BannerKind.error),
+                    FlowNotice(
+                      S.of(context).storageError,
+                      kind: BannerKind.error,
+                    ),
                   if (outcome == SubmitState.sending) ...[
                     const LinearProgressIndicator(),
                     const SizedBox(height: 16),
-                    const Text(S.sending),
+                    Text(S.of(context).sending),
                   ] else if (result)
                     ResultView(controller: c)
                   else ...[
@@ -322,7 +338,10 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                       FlowStep.review => ReviewStep(controller: c),
                     },
                     if (c.submitState == SubmitState.failed)
-                      const FlowNotice(S.sendError, kind: BannerKind.error),
+                      FlowNotice(
+                        S.of(context).sendError,
+                        kind: BannerKind.error,
+                      ),
                   ],
                 ],
               ],
@@ -334,21 +353,22 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
   }
 }
 
-String _title(FlowStep step) => switch (step) {
-  FlowStep.photo => S.stepPhoto,
-  FlowStep.location => S.stepLocation,
-  FlowStep.category => S.stepCategory,
-  FlowStep.note => S.stepNote,
-  FlowStep.review => S.stepReview,
+String _title(BuildContext context, FlowStep step) => switch (step) {
+  FlowStep.photo => S.of(context).stepPhoto,
+  FlowStep.location => S.of(context).stepLocation,
+  FlowStep.category => S.of(context).stepCategory,
+  FlowStep.note => S.of(context).stepNote,
+  FlowStep.review => S.of(context).stepReview,
 };
 
-String _resultTitle(ReportFlowController c) => switch (c.submitState) {
-  SubmitState.queued => S.waitingNetwork,
-  SubmitState.manualSaved => S.draft,
-  SubmitState.followed => S.following,
-  _ => switch (c.result?.status) {
-    'verified' => S.resultVerified,
-    'rejected' => S.resultRejected,
-    _ => S.resultPending,
-  },
-};
+String _resultTitle(BuildContext context, ReportFlowController c) =>
+    switch (c.submitState) {
+      SubmitState.queued => S.of(context).waitingNetwork,
+      SubmitState.manualSaved => S.of(context).draft,
+      SubmitState.followed => S.of(context).following,
+      _ => switch (c.result?.status) {
+        'verified' => S.of(context).resultVerified,
+        'rejected' => S.of(context).resultRejected,
+        _ => S.of(context).resultPending,
+      },
+    };

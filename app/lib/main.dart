@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/config.dart';
+import 'core/app_preferences.dart';
+import 'core/strings.dart';
 import 'core/date_format.dart';
 import 'data/api_client.dart';
 import 'data/local_citizen_store.dart';
@@ -32,6 +34,7 @@ Future<void> main() async {
   ErrorWidget.builder = (details) => FriendlyErrorView(details: details);
   await initializeDateFormatting(appLanguageCode);
   final prefs = await SharedPreferences.getInstance();
+  final preferences = AppPreferences(preferences: prefs);
   final changelog = ChangelogController(preferences: prefs);
   try {
     await changelog.initialize();
@@ -82,9 +85,20 @@ Future<void> main() async {
   );
   runApp(
     AldiaApp(
+      preferences: preferences,
       repository: repository,
       location: const GeolocatorLocationService(),
-      photos: CameraPhotoService(),
+      photos: CameraPhotoService(
+        strings: () {
+          final locale =
+              preferences.locale ??
+              basicLocaleListResolution(
+                WidgetsBinding.instance.platformDispatcher.locales,
+                const [Locale('es', 'GT'), Locale('en')],
+              );
+          return LocalizedStrings(locale.languageCode);
+        },
+      ),
       geocoder: NominatimGeocoder(client: client),
       drafts: drafts,
       outbox: outbox,

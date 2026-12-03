@@ -10,7 +10,7 @@ import '../services/geocoder_service.dart';
 ///
 /// Shows [label] when given, else looks the address up for [position]
 /// (cached by the geocoder). While loading, or when no address is known, it
-/// shows [S.pointOnMap].
+/// shows [S.of(context).pointOnMap].
 class PlaceText extends StatefulWidget {
   const PlaceText({
     super.key,
@@ -61,7 +61,7 @@ class _PlaceTextState extends State<PlaceText> {
     builder: (context, snapshot) {
       final text = widget.label.isUsable
           ? widget.label!
-          : (snapshot.data ?? S.pointOnMap);
+          : (snapshot.data ?? S.of(context).pointOnMap);
       final label = Text(text, style: widget.style);
       if (!widget.icon) return label;
       return Row(

@@ -78,7 +78,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: widget.onDone,
-                    child: const Text(S.onboardingSkip),
+                    child: Text(S.of(context).onboardingSkip),
                   ),
                 ),
                 Expanded(
@@ -111,14 +111,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           Semantics(
                             header: true,
                             child: Text(
-                              S.onboardingTitles[i],
+                              S.of(context).onboardingTitles[i],
                               textAlign: TextAlign.center,
                               style: theme.textTheme.headlineSmall,
                             ),
                           ),
                           const SizedBox(height: AldiaSpace.m),
                           Text(
-                            S.onboardingBodies[i],
+                            S.of(context).onboardingBodies[i],
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
@@ -130,7 +130,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Semantics(
-                  label: S.onboardingPage(_page + 1, _count),
+                  label: S.of(context).onboardingPage(_page + 1, _count),
                   excludeSemantics: true,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -156,7 +156,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: _next,
-                      child: Text(_last ? S.onboardingStart : S.next),
+                      child: Text(
+                        _last
+                            ? S.of(context).onboardingStart
+                            : S.of(context).next,
+                      ),
                     ),
                   ),
                 ),

@@ -1,6 +1,6 @@
 # Aldia citizen app
 
-Flutter / Dart app for Android, iOS and the Linux demo, in Spanish (Guatemala). Citizens report street problems with a
+Flutter / Dart app for Android, iOS and the Linux demo, in Spanish (Guatemala) and English. Citizens report street problems with a
 live photo. Contract: `../documentation/api-contract.md`; UI decisions: `../documentation/ui/app-ui-notes.md`.
 No reference assets, copy or code are included.
 
@@ -79,9 +79,36 @@ include `X-Device-ID` with the bearer, including outbox retries. Offline logout 
 explains that server revocation could not be confirmed; verify again online to rotate the server token.
 It defaults to memory in tests. Inbox storage failures do not trigger another upload of an accepted report.
 
-Aldia's shared palette remains in `lib/core/theme.dart` and `../documentation/design-tokens.md`. Screens preserve semantics, 48 dp targets, the light scheme (the app is light only, as in Figma; the dark scheme is kept unused),
+Aldia's shared palette remains in `lib/core/theme.dart` and `../documentation/design-tokens.md`. Screens preserve semantics, 48 dp targets, light and dark schemes,
 scrollable layouts at 200% text and reduced-motion routes, sheets and tabs. Tests inject offline map tiles, GPS, camera
 and geocoder; they never query Nominatim.
+
+### Appearance and language
+
+Both follow the device by default. Perfil offers **Apariencia: Sistema / Claro / Oscuro** and
+**Idioma: Sistema / Español / English**. `AppPreferences` saves manual choices in `shared_preferences` before
+notifying the UI. Unsupported device languages fall back to Spanish (`es-GT`); English uses US spelling and dates.
+Theme changes have no animation, including with reduced motion enabled.
+
+Strings use Flutter's `Localizations` with `S.delegate` and context-scoped `S.of(context)`. Keeping the existing
+Spanish `S` constants avoids an ARB migration and preserves Spanish test fixtures. For a new string, add its exact
+Spanish wording and English translation to `englishStrings` in `lib/core/strings.dart`, then call
+`S.of(context).text('Spanish source wording')`. Reusable strings can also have a Spanish `S` constant and a
+`LocalizedStrings` getter. For parameters and plurals, add a typed method to `LocalizedStrings`; keep Spanish wording
+unchanged. Never pass API notes, addresses or citizen names through translation. Category IDs and state codes stay
+unchanged; their known labels are localized at display time.
+
+Test with an English/dark device, switch both choices in Perfil, restart, then return to Sistema and change device
+settings while the app stays open. Check Inicio, Explorar (map/list, filters and pins), Mis reportes (drafts/outbox),
+detail, login and the full reporting flow at 200% text. Replay onboarding from Perfil. The automated coverage is in
+`test/features/display_preferences_test.dart`, `test/core/strings_test.dart` and the existing theme contrast tests:
+
+```bash
+flutter test test/features/display_preferences_test.dart test/core/strings_test.dart test/core/theme_test.dart
+```
+
+Widget tests require a runner that permits Flutter's local loopback socket. In restricted sandboxes, run
+`dart format --set-exit-if-changed lib test` and `flutter analyze --no-pub`, then run `flutter test` outside the sandbox.
 
 ## Address search
 

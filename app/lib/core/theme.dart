@@ -157,7 +157,7 @@ class AldiaSpace {
   static const double fabClearance = 88;
 }
 
-/// Light theme (default).
+/// Light scheme; the app follows device brightness by default.
 ThemeData buildTheme() => _build(Brightness.light);
 
 /// Dark theme: inverted neutral surfaces/text and legible muted status colors.
@@ -336,7 +336,7 @@ ThemeData _build(Brightness brightness) {
       titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),
     ),
     tabBarTheme: TabBarThemeData(
-      indicatorColor: AldiaColors.accent,
+      indicatorColor: dark ? AldiaColors.darkAccent : AldiaColors.accent,
       indicatorSize: TabBarIndicatorSize.tab,
       dividerColor: Colors.transparent,
       labelColor: scheme.onSurface,

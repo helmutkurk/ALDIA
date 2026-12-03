@@ -14,7 +14,9 @@ extension NumX on num {
   }
 
   /// 1234 → "1.2 k", for tight spots such as map pins.
-  String humanizedCompact() {
-    return NumberFormat.compact(locale: _numberLocale).format(this);
+  String humanizedCompact({String languageCode = 'es'}) {
+    return NumberFormat.compact(
+      locale: languageCode == 'en' ? 'en_US' : _numberLocale,
+    ).format(this);
   }
 }

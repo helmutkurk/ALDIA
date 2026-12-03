@@ -14,6 +14,8 @@ import 'package:aldia_app/services/location_service.dart';
 import 'package:aldia_app/services/geocoder_service.dart';
 import 'package:aldia_app/services/photo_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:aldia_app/core/strings.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -161,6 +163,8 @@ Widget harness({
   DraftStore? drafts,
   OutboxService? outbox,
   ClustersApi? clusters,
+  ThemeData? theme,
+  Locale locale = const Locale('es', 'GT'),
 }) => MultiProvider(
   providers: [
     Provider<ReportRepository>.value(value: repository),
@@ -173,5 +177,16 @@ Widget harness({
     Provider<ClustersApi?>.value(value: clusters),
     Provider<TileProvider>.value(value: OfflineTileProvider()),
   ],
-  child: MaterialApp(theme: buildTheme(), home: home),
+  child: MaterialApp(
+    theme: theme ?? buildTheme(),
+    locale: locale,
+    supportedLocales: const [Locale('es', 'GT'), Locale('en')],
+    localizationsDelegates: const [
+      S.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: home,
+  ),
 );
