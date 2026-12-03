@@ -184,6 +184,39 @@ def test_exif_time_offset_and_configured_age() -> None:
 
 
 @pytest.mark.parametrize(
+    ("timestamp", "zone"),
+    [
+        ("2026:11:19 06:00:30", "UTC-06:00"),
+        ("2026:11:19 07:01:00", "UTC-05:00"),
+        ("2026:11:19 12:00:00", "UTC"),
+        ("2026:11:20 02:00:00", "UTC+14:00"),
+    ],
+)
+def test_exif_time_without_zone_uses_whole_hour_zone(timestamp: str, zone: str) -> None:
+    c = check("exif_time", exif=time_exif(timestamp))
+    assert (c.passed, c.code) == (True, "exif_time_ok")
+    assert f"sin zona EXIF, se asume {zone}" in c.detail
+
+
+@pytest.mark.parametrize(
+    ("timestamp", "captured_at", "code"),
+    [
+        # Local time six hours behind, but ten minutes off the app time.
+        ("2026:11:19 05:50:00", NOW, "exif_time_mismatch"),
+        # No real zone is twenty hours away, so UTC stays and the age fails.
+        ("2026:11:18 16:00:00", NOW, "exif_time_outside"),
+        # Zone found, but the photo is an hour older than the server time.
+        ("2026:11:19 05:00:00", NOW - timedelta(hours=1), "exif_time_outside"),
+    ],
+)
+def test_exif_time_without_zone_still_fails(
+    timestamp: str, captured_at: datetime, code: str
+) -> None:
+    c = check("exif_time", exif=time_exif(timestamp), captured_at=captured_at)
+    assert (c.passed, c.code) == (False, code)
+
+
+@pytest.mark.parametrize(
     ("timestamp", "offset"),
     [
         ("nonsense", None),

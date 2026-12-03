@@ -54,7 +54,9 @@ Settings come from the process environment. No environment files are loaded.
 - `sharpness` and `exposure`: assess usability on an aspect-preserving grayscale
   thumbnail with a maximum side of 320 pixels.
 - `exif_time`: checks DateTimeOriginal age and agreement within 120 seconds of
-  submitted time. Honors OffsetTimeOriginal; absent offset explicitly assumes UTC.
+  submitted time. Honors OffsetTimeOriginal. Without it, the whole-hour zone
+  (UTC-12 to UTC+14) closest to the submitted time is assumed, because phones
+  often write local time; minutes and seconds must still agree.
 - `exif_gps`: valid DMS coordinates must be within 150 m of the submitted point.
   Missing time/GPS passes with `exif_missing` and detail `sin EXIF`; malformed
   present metadata fails. EXIF is neither trusted attestation nor proof of place.

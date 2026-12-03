@@ -48,7 +48,9 @@ def create_report(
             clean = services.storage.prepare(content)
         except ValueError as exc:
             raise HTTPException(422) from exc
-        result = services.verifier.verify(clean, data)
+        # The verifier needs the original EXIF time and GPS; only the clean copy
+        # is stored. The verifier decodes the original with its own size limits.
+        result = services.verifier.verify(content, data)
         verification: Verification | None = None
         if result is not None:
             duplicate = is_duplicate(
