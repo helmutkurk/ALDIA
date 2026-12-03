@@ -32,6 +32,8 @@ import base64
 import json
 import os
 import random
+import subprocess
+import sys
 import time
 from io import BytesIO
 from pathlib import Path
@@ -405,6 +407,27 @@ def test_heuristic_mode_never_builds_a_detector(
     with TestClient(create_app(Settings())) as client:
         response = post_photo(client, stripes((640, 480)))
     assert response.status_code == 200, response.text
+
+
+def test_heuristic_mode_does_not_import_opencv() -> None:
+    # A fresh interpreter, because this test run may already have loaded cv2.
+    code = (
+        "import sys\n"
+        "from app.main import create_app\n"
+        "from app.config import Settings\n"
+        "create_app(Settings())\n"
+        "assert 'cv2' not in sys.modules, 'cv2 imported in heuristic mode'\n"
+    )
+    env = {key: value for key, value in os.environ.items() if key != "VERIFIER_MODE"}
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=Path(__file__).parents[1],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_redaction_model_dir_setting(monkeypatch: pytest.MonkeyPatch) -> None:
