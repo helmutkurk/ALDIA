@@ -55,8 +55,6 @@ export function createReportPage(
       title.tabIndex = -1;
       details.querySelector('h2').replaceWith(title);
       details.querySelector('.detail-link').remove();
-      const checksHeading = details.querySelector('h3');
-      checksHeading.replaceWith(element('h2', '', checksHeading.textContent));
       const location = element('section', 'report-location');
       const locationTitle = element('h2', '', t.location);
       const mapElement = element('div', 'location-map');

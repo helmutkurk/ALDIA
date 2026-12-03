@@ -153,24 +153,26 @@ describe('popup content', () => {
     );
     expect(node.querySelector('script, [onload], img')).toBeNull();
     expect(node.textContent).toContain('<script>alert(1)</script>');
-    expect(node.textContent).toContain('no es una verificación real');
-    expect(node.textContent).toContain('No superada');
+    expect(node.textContent).not.toContain('No superada');
   });
 
-  it('shows captured date, localized checks and a photo with meaningful alternative text', () => {
+  it('shows captured date and a photo with meaningful alternative text, without the per-check report', () => {
     const node = createReportDetails(report());
     expect(node.querySelector('img').alt).toContain('Bache');
     expect(node.querySelector('time').dateTime).toBe(report().captured_at);
-    expect(node.textContent).toContain('Antigüedad');
+    expect(node.querySelector('.verification-checks')).toBeNull();
+    expect(node.textContent).not.toContain('Superada');
+    expect(node.textContent).not.toContain('Comprobaciones');
     node.querySelector('img').dispatchEvent(new window.Event('error'));
     expect(node.textContent).toContain('Foto no disponible');
   });
 
   it('handles a pending report without verification', () => {
-    expect(
-      createReportDetails(report({ status: 'pending', verification: null }))
-        .textContent,
-    ).toContain('Verificación pendiente');
+    const node = createReportDetails(
+      report({ status: 'pending', verification: null }),
+    );
+    expect(node.querySelector('h2').textContent).toBe('Bache');
+    expect(node.textContent).not.toContain('Comprobaciones');
   });
 });
 
