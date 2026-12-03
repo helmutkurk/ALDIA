@@ -182,9 +182,11 @@ def clusters(
 def queue(
     filters: Annotated[QueueFilters, Query()], session: SessionDep, role: StaffDep
 ) -> QueueOut:
-    query = report_query(filters).where(
-        Report.state == "nuevo", Report.assignee.is_(None)
-    )
+    query = report_query(filters)
+    if filters.tab == "in_review":
+        query = query.where(Report.state == "en_revision")
+    else:
+        query = query.where(Report.state == "nuevo", Report.assignee.is_(None))
     rows, total = page(
         session,
         query.order_by(Report.verified_at, Report.id),

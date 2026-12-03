@@ -366,7 +366,7 @@ describe('queue tabs and pagination', () => {
     expect(root.textContent).toContain(ui.staffNeeded);
     expect(root.querySelector('form')).toBeNull();
   });
-  it('loads the review queue oldest first, exposes age and offers no rejected-by-verifier queue', async () => {
+  it('loads the review queue oldest first, exposes age, counts "En revisión" and offers no rejected-by-verifier queue', async () => {
     const staff = session('supervisor');
     const root = mount();
     const fetchImpl = vi.fn(async () =>
@@ -388,10 +388,17 @@ describe('queue tabs and pagination', () => {
     );
     expect(root.querySelector('.age-badge').textContent).toBe(ui.age(73));
     const tabs = root.querySelectorAll('[role="tab"]');
-    expect(tabs).toHaveLength(1);
+    expect([...tabs].map((tab) => tab.firstChild.textContent)).toEqual([
+      ui.review,
+      ui.in_review,
+    ]);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    // Both badges carry a count: the second tab is fetched for its total.
+    expect(
+      [...tabs].map((tab) => tab.querySelector('.queue-tab-count').textContent),
+    ).toEqual(['1', '1']);
     expect(root.querySelector('#queue-rejected')).toBeNull();
-    expect(root.textContent).not.toContain(ui.rejected);
+    expect(root.textContent).not.toContain('Rechazadas');
     expect(root.querySelector('.triage-foot')).toBeNull();
   });
   it('paginates in batches of 25', async () => {
@@ -411,10 +418,57 @@ describe('queue tabs and pagination', () => {
     );
     next.click();
     await flush();
-    const query = new URL(fetchImpl.mock.calls[1][0]).searchParams;
+    const query = fetchImpl.mock.calls
+      .map(([url]) => new URL(url).searchParams)
+      .find((params) => params.get('offset'));
     expect(query.get('offset')).toBe('25');
     expect(query.get('limit')).toBe('25');
     expect(query.get('tab')).toBe('review');
+  });
+});
+
+describe('"En revisión" tab', () => {
+  it('lists reports already moved to review, by click or arrow key', async () => {
+    const staff = session('operator');
+    const root = mount();
+    const fetchImpl = vi.fn(async (url) =>
+      json(
+        new URL(url).searchParams.get('tab') === 'in_review'
+          ? { items: [], total: 0, limit: 25, offset: 0 }
+          : {
+              items: [report({ state: 'nuevo' })],
+              total: 1,
+              limit: 25,
+              offset: 0,
+            },
+      ),
+    );
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    const [review, inReview] = root.querySelectorAll('[role="tab"]');
+    review.focus();
+    review.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
+    await flush();
+    expect(inReview.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(inReview);
+    expect(root.querySelector('.triage-sub').textContent).toBe(
+      ui.triageSubInReview,
+    );
+    expect(root.querySelector('.queue-empty').textContent).toBe(
+      ui.queueEmptyInReview,
+    );
+    const last = new URL(fetchImpl.mock.calls.at(-2)[0]).searchParams;
+    expect(last.get('tab')).toBe('in_review');
+    review.click();
+    await flush();
+    expect(review.getAttribute('aria-selected')).toBe('true');
+    expect(root.querySelector('.queue-row')).not.toBeNull();
   });
 });
 

@@ -368,13 +368,15 @@ export const ui = Object.freeze({
     'Para marcar un duplicado, lleva primero el reporte a En revisión.',
   triage: 'Bandeja de revisión',
   review: 'Por revisar',
-  rejected: 'Rechazadas por verificador',
+  in_review: 'En revisión',
   age: (hours) =>
     hours >= 48
       ? `hace ${Math.floor(hours / 24)} d`
       : `hace ${Math.max(0, Math.floor(hours))} h`,
   triageSub:
     'Reportes nuevos para revisar, asignar y mover de estado. Los más antiguos primero.',
+  triageSubInReview:
+    'Reportes que ya pasaron a revisión: asígnalos, prográmalos o ciérralos. Los más antiguos primero.',
   triageFoot:
     'Las operadoras no pueden anular un rechazo del verificador; una supervisora sí, con un motivo interno. Cada cambio queda en el historial del reporte.',
   queueColumns: Object.freeze([
@@ -393,7 +395,7 @@ export const ui = Object.freeze({
   queueQuick: 'Pasar a revisión',
   queueQuickBusy: 'Pasando…',
   queueMoved: (title, state) =>
-    `${title} pasó a «${state}». Ya no está en esta cola.`,
+    `${title} pasó a «${state}». Lo encuentras en la pestaña «${state}».`,
   queueSaved: 'Cambio guardado.',
   openReport: 'Abrir reporte',
   closeNotice: 'Cerrar aviso',
@@ -437,7 +439,7 @@ export const ui = Object.freeze({
   }),
   queueMore: 'Más',
   queueEmptyReview: 'Todo al día. No hay reportes pendientes de revisión.',
-  queueEmptyRejected: 'No hay reportes rechazados para revisar.',
+  queueEmptyInReview: 'No hay reportes en revisión.',
   queueError: 'No se pudo cargar la bandeja.',
   staffNeeded: 'Inicia sesión en Modo personal para gestionar la bandeja.',
   override: 'Anular rechazo',

@@ -65,7 +65,8 @@ export function createTriage(
   const titles = element('div', 'triage-titles');
   const heading = element('h1', '', ui.navTriage);
   heading.tabIndex = -1;
-  titles.append(heading, element('p', 'triage-sub', ui.triageSub));
+  const sub = element('p', 'triage-sub', ui.triageSub);
+  titles.append(heading, sub);
   const tabs = element('div', 'queue-tabs');
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute('aria-label', ui.triage);
@@ -107,25 +108,46 @@ export function createTriage(
     notice.replaceChildren(...parts, close);
     notice.hidden = false;
   };
+  // "Por revisar" = new and unassigned; "En revisión" = already moved with "Pasar a revisión".
   // Only verified photos reach the government, so there is no "rejected by the verifier" queue.
-  const counts = { review: null };
-  const buttons = ['review'].map((id) => {
+  const TABS = ['review', 'in_review'];
+  const counts = { review: null, in_review: null };
+  const select = (id) => {
+    tab = id;
+    offset = 0;
+    load();
+  };
+  const buttons = TABS.map((id) => {
     const button = element('button');
     button.type = 'button';
     button.id = `queue-${id}`;
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-controls', content.id);
-    button.addEventListener('click', () => {
-      tab = id;
-      offset = 0;
-      load();
-    });
+    button.addEventListener('click', () => select(id));
     tabs.append(button);
     return button;
   });
+  // ARIA tabs: arrow keys, Home and End move between tabs.
+  tabs.addEventListener('keydown', (event) => {
+    const index = TABS.indexOf(tab);
+    const next =
+      event.key === 'ArrowRight'
+        ? (index + 1) % TABS.length
+        : event.key === 'ArrowLeft'
+          ? (index - 1 + TABS.length) % TABS.length
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? TABS.length - 1
+              : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    select(TABS[next]);
+    buttons[next].focus();
+  });
   const renderTabs = () =>
     buttons.forEach((button, index) => {
-      const id = ['review'][index];
+      const id = TABS[index];
       const count = element('span', 'queue-tab-count');
       if (Number.isSafeInteger(counts[id]))
         count.textContent = String(counts[id]);
@@ -232,6 +254,7 @@ export function createTriage(
     actions = [];
     root.replaceChildren(head, notice, content);
     renderTabs();
+    sub.textContent = tab === 'in_review' ? ui.triageSubInReview : ui.triageSub;
     content.setAttribute('aria-labelledby', `queue-${tab}`);
     if (!(staff?.getRole?.() || staff?.getToken())) {
       content.replaceChildren(element('p', 'triage-message', ui.staffNeeded));
@@ -240,7 +263,18 @@ export function createTriage(
     content.replaceChildren(element('p', 'triage-message', t.loading));
     content.setAttribute('aria-busy', 'true');
     try {
-      const page = await api.getQueue(tab, { offset }, { signal: own.signal });
+      const pending = api.getQueue(tab, { offset }, { signal: own.signal });
+      // The other tab's badge count, without blocking this list.
+      for (const other of TABS.filter((id) => id !== tab))
+        api
+          .getQueue(other, {}, { signal: own.signal })
+          .then((otherPage) => {
+            if (current !== generation) return;
+            counts[other] = otherPage.total;
+            renderTabs();
+          })
+          .catch(() => {});
+      const page = await pending;
       if (current !== generation) return;
       counts[tab] = page.total;
       renderTabs();
@@ -276,7 +310,13 @@ export function createTriage(
         ...(page.items.length ? [columns, list] : [list]),
       );
       if (!page.items.length)
-        content.append(element('p', 'queue-empty', ui.queueEmptyReview));
+        content.append(
+          element(
+            'p',
+            'queue-empty',
+            tab === 'in_review' ? ui.queueEmptyInReview : ui.queueEmptyReview,
+          ),
+        );
       content.append(pager);
     } catch (error) {
       if (current !== generation || error.name === 'AbortError') return;

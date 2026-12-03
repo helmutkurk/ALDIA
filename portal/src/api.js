@@ -110,7 +110,7 @@ export function createApiClient({
         options,
       );
     },
-    /** @param {'review'|'rejected'} tab @param {ReportQuery} [query] @param {import('./api-types.js').ReadOptions} [options] @returns {Promise<ReportPage>} */
+    /** @param {'review'|'in_review'} tab @param {ReportQuery} [query] @param {import('./api-types.js').ReadOptions} [options] @returns {Promise<ReportPage>} */
     getQueue(tab, query = {}, options) {
       const url = new URL('queue', base);
       url.searchParams.set('tab', tab);

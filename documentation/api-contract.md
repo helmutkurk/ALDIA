@@ -228,7 +228,7 @@ second token `SUPERVISOR_TOKEN` (optional) gives role `supervisor` for overrides
 | `POST /api/reports/{id}/assign` | staff. Body `{"assignee": str(<=60) or null}`; stores an event-free assignment record (`assigned_at`). |
 | `GET /api/reports/{id}/nearby` | open reports of the same category within 100 m created in the last 30 days (excludes itself), nearest first, max 10, with thumbnail url. For duplicate suggestions. |
 | `GET /api/reports/clusters` | `bbox` (required), `zoom` (0-20). Grid-clustered pins: `{"clusters": [{"lat","lon","count","ids"?: [first 5 ids]}], "total"}`. At zoom >= 15 returns single reports (see v0.5). Max 500 items. Light payload (no photos). |
-| `GET /api/queue` | staff-friendly triage list: `?tab=review` (the only value; `tab=rejected` was removed on 2026-12-03 and returns 422): state `nuevo`, `status = verified` and no assignee, oldest `verified_at` first, each with `age_hours`. Same pagination as the list. |
+| `GET /api/queue` | staff-friendly triage list: `?tab=review|in_review` (`tab=rejected` was removed on 2026-12-03 and returns 422). `review` = state `nuevo`, no assignee; `in_review` = state `en_revision`, any assignee. Both verified only, oldest `verified_at` first, each with `age_hours`. Same pagination as the list. |
 
 ### List, stats and export changes
 

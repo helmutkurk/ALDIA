@@ -268,10 +268,12 @@ def test_queue_rejected_assignment_and_filtering(client: TestClient) -> None:
     newer = seed(client, age_days=1)
     assigned = seed(client, age_days=4, assignee="Cuadrilla")
     rejected = seed(client, state="rechazado_verificador", status="rejected")
-    seed(client, state="en_revision")
+    moved = seed(client, state="en_revision")
     result = client.get("/api/queue?tab=review", headers=OPERATOR).json()
     assert [item["id"] for item in result["items"]] == [older, newer]
     assert result["items"][0]["age_hours"] > result["items"][1]["age_hours"]
+    in_review = client.get("/api/queue?tab=in_review", headers=OPERATOR).json()
+    assert [item["id"] for item in in_review["items"]] == [moved]
     # Verifier rejections never reach the government queue.
     assert client.get("/api/queue?tab=rejected", headers=OPERATOR).status_code == 422
     assert client.get(f"/api/reports/{rejected}", headers=OPERATOR).status_code == 404

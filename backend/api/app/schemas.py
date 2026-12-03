@@ -350,8 +350,9 @@ class NearbyOut(StrictModel):
 
 
 class QueueFilters(ReportFilters):
+    # review: new and unassigned. in_review: moved to "en_revision" (any assignee).
     # "rejected" was dropped: verifier rejections never reach the government queue.
-    tab: Literal["review"] = "review"
+    tab: Literal["review", "in_review"] = "review"
 
 
 class QueueItem(ReportOut):
