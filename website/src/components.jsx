@@ -1,11 +1,32 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { frames, sources, states, storySteps } from './content.js';
+import wordmarkOnDark from './assets/aldia-wordmark-on-dark.svg';
+import wordmarkOnLight from './assets/aldia-wordmark-on-light.svg';
 import { BeforeAfter, ProductBrowser, ProductPhone } from './Product.jsx';
 import {
   annualVisitSavings,
   documentedRecovery,
   quetzales,
 } from './calculator.js';
+
+export function Wordmark({ onDark = false, decorative = false }) {
+  const logo = (
+    <img
+      src={onDark ? wordmarkOnDark : wordmarkOnLight}
+      alt={decorative ? '' : 'AlDía'}
+      width="368"
+      height="116"
+    />
+  );
+  return onDark ? (
+    logo
+  ) : (
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcSet={wordmarkOnDark} />
+      {logo}
+    </picture>
+  );
+}
 
 export function ConfigLink({ url, children, className = '' }) {
   const id = useId();

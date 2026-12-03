@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>AlDía</title>
+  <path
+    fill="#0B2A40"
+    d="M200 12H824Q1012 12 1012 200V824Q1012 1012 824 1012H200Q12 1012 12 824V200Q12 12 200 12Z"
+  />
+  <path
+    fill="#FF7A59"
+    fill-rule="evenodd"
+    d="M200 12H824Q1012 12 1012 200V824Q1012 1012 824 1012H200Q12 1012 12 824V200Q12 12 200 12Z M200 24H824Q1000 24 1000 200V824Q1000 1000 824 1000H200Q24 1000 24 824V200Q24 24 200 24Z"
+  />
+  <g transform="translate(137 137) scale(7.5)">
+    <path
+      fill="#FFFFFF"
+      d="M0 100 37 0H61L75 31 62 45 49 14 20 100Z M82 54 100 100H79L68 69Z"
+    />
+    <path fill="#FF7A59" d="M20 61 29 52 45 68 91 20 100 29 45 87Z" />
+  </g>
+</svg>

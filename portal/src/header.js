@@ -1,3 +1,4 @@
+import wordmarkOnDark from './assets/aldia-wordmark-on-dark.svg';
 import { filtersHash } from './filters.js';
 import { ui, t } from './i18n.js';
 
@@ -10,16 +11,19 @@ export function createSiteHeader(root, { onStaff, onLogout = () => {} }) {
   const brand = document.createElement('a');
   brand.className = 'brand';
   brand.href = '#/';
-  const brandName = document.createElement('span');
+  const brandName = document.createElement('img');
   brandName.className = 'brand-name';
-  brandName.textContent = t.appName;
+  brandName.src = wordmarkOnDark;
+  brandName.alt = 'AlDía';
+  brandName.width = 132;
+  brandName.height = 42;
   const brandTagline = document.createElement('span');
   brandTagline.className = 'brand-tagline';
   brandTagline.textContent = ui.brandTagline;
   const brandText = document.createElement('span');
   brandText.className = 'brand-text';
   brandText.append(brandName, brandTagline);
-  brand.append(icon('logo'), brandText);
+  brand.append(brandText);
   const nav = document.createElement('nav');
   nav.className = 'site-nav';
   nav.id = 'site-navigation';
@@ -169,28 +173,13 @@ const ICON_PATHS = {
 };
 
 /** Decorative inline SVG icon (static paths, no API data).
- * @param {'logo' | keyof typeof ICON_PATHS} name
+ * @param {keyof typeof ICON_PATHS} name
  */
 function icon(name) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
-  if (name === 'logo') {
-    svg.setAttribute('viewBox', '0 0 40 40');
-    svg.setAttribute('class', 'brand-logo');
-    const pin = document.createElementNS(ns, 'path');
-    pin.setAttribute(
-      'd',
-      'M20 3c-7.2 0-13 5.6-13 12.6C7 25 20 37 20 37s13-12 13-21.4C33 8.6 27.2 3 20 3z',
-    );
-    pin.setAttribute('class', 'brand-logo-pin');
-    const check = document.createElementNS(ns, 'path');
-    check.setAttribute('d', 'M14 16.5l4.2 4.2L26.5 12');
-    check.setAttribute('class', 'brand-logo-check');
-    svg.append(pin, check);
-    return svg;
-  }
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('class', 'nav-icon');
   for (const d of ICON_PATHS[name]) {
