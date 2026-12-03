@@ -24,6 +24,10 @@ import { loadWorkspace } from './workspace-load.js';
 import { createMapKpis } from './map-kpis.js';
 import { createLanding } from './landing.js';
 import { createMapEmptyNotice } from './map-empty.js';
+import { locale } from './locale.js';
+
+document.documentElement.lang = locale;
+document.title = `${t.appName} · ${t.portalTitle}`;
 
 // Guatemala City and its neighbours. A linked view outside this area, or wider
 // than about one city, opens on the default city view instead.
@@ -77,6 +81,7 @@ export function createPortal({
   const side = element('section', 'selected-report');
   const staffRoot = element('div', 'staff-root');
   staffRoot.id = 'staff-access';
+  staffRoot.dataset.pitch = `${ui.landing.headline}\n\n${ui.landing.sub}`;
   const staffPanel = createStaffPanel(staffRoot, staff, api);
   staffRoot.hidden = true;
   // With a zone chosen, the list covers that zone's box, not whatever else the map shows.

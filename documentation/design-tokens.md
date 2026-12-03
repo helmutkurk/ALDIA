@@ -5,8 +5,8 @@ portal, based on the Guatemala flag sky blue, with a coral accent and status col
 Rationale, contrast measurements and Material 3 roles: [`app/docs/ux/design-direction.md`](../app/docs/ux/design-direction.md).
 
 **Status:** the app implements these values in `app/lib/core/theme.dart` (tested in `app/test/core/theme_test.dart`).
-The portal (`portal/src/styles/tokens.css`) still uses the previous calm teal palette until it adopts this file
-(portal owner: Isa). Until then the two products do not match.
+The portal (`portal/src/styles/tokens.css`) adopted the shared palette on 2026-12-03, with a navy shell,
+coral key actions and light/dark modes (system default or saved preference).
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -14,10 +14,10 @@ The portal (`portal/src/styles/tokens.css`) still uses the previous calm teal pa
 | `primary-dark` | `#235E8F` | — | pressed state, text links, focus ring (6.8:1 on white) |
 | `brand` | `#4997D0` | — | logo, map clusters, chart lines; **non-text only** (3.2:1) |
 | `accent` | `#FF7A59` | `#FF9A80` | badges, alerts, key call to action; text on it is `#1F2933`; never used as text |
-| `bar` | `#235E8F` | `#0B2A40` | top bar of the shell until those screens move to light surfaces |
+| `bar` | `#0B2A40` | `#0B2A40` | top bar of the shell until those screens move to light surfaces |
 | `background` / `surface` | `#FFFFFF` | `#12181D` / `#1B2329` | page, sheets |
 | `card` | `#EAF4FB` | `#1B2329` | cards, tiles, metric cards |
-| `primary-container` | `#D3E7F6` | — | selected chip, navigation indicator, info banners (text `#0B2A40`) |
+| `primary-container` | `#D3E7F6` | `#22303A` | selected chip, navigation indicator, info banners (light text `#0B2A40`, dark text `#F3F4F6`) |
 | `border` | `#C5D9E8` | `#313C45` | thin decorative borders and dividers |
 | `outline` | `#6B7280` | `#C5CDD5` | input and control outlines (3:1 non-text) |
 | `text` | `#1F2933` | `#F3F4F6` | main text |
@@ -130,10 +130,10 @@ These are source-confirmed differences, not implicit decisions to replace either
 
 | Area | App today | Portal today |
 |---|---|---|
-| Palette / mode | Primary `#2A6FA8`, coral accent `#FF7A59`; light and dark themes | Primary/accent `#2F6FB0`, navy bar `#0F2A44`, gray background `#F6F7F9`; no dark palette in the inspected CSS |
-| Case-state hues (light) | Open amber `#B26A00`; work violet `#7E57C2`; resolved `#17735A`; closed `#6B7280` | Open red `#DC4C4C`; work orange `#D4702A`; resolved `#2E8B57`; closed `#858F9E` |
-| Verifier verdict | `verified` uses the violet `inWork` color; rejected uses `danger` `#B91C1C` | Verified badge uses success green `#027A48`; rejected badge uses danger `#B42318`. `states.js` groups `rechazado_verificador` under `closed`, so its case chip is gray even though its verifier badge and rejected map pin are red |
-| Pending encoding | Pending verdict and case dots are hollow, muted outline | Pending case chip has a dashed muted outline over white; pending verifier badge instead uses the filled red `--state-open` |
+| Palette / mode | Primary `#2A6FA8`, coral accent `#FF7A59`; light and dark themes | Shared primary `#2A6FA8`, coral `#FF7A59`, navy shell `#0B2A40`; full dark palette (`#12181D` background, `#1B2329` surface, `#22303A` container), system default and saved override. Coral key actions use `#1F2933` text. Adopted 2026-12-03. |
+| Case-state hues (light) | Open amber `#B26A00`; work violet `#7E57C2`; resolved `#17735A`; closed `#6B7280` | Shared open amber `#B26A00`; work violet `#7E57C2`; resolved `#17735A`; closed `#6B7280` (2026-12-03) |
+| Verifier verdict | `verified` uses the violet `inWork` color; rejected uses `danger` `#B91C1C` | Verified badge uses success green `#17735A`; rejected badge uses danger `#B91C1C`. `states.js` groups `rechazado_verificador` under `closed`, so its case chip is gray even though its verifier badge and rejected map pin are red |
+| Pending encoding | Pending verdict and case dots are hollow, muted outline | Pending case and verifier dots use a hollow muted outline on the themed surface (2026-12-03) |
 | State wording | `citizen_states.dart` provides citizen words, e.g. “Recibido”, “Cerrado”, “Ya está reportado” | `stateLabel()` uses the official `ui.states` dictionary even in public report details: “Nuevo”, “No procede”, “Duplicado”; groups also use “En trabajo” rather than app “En proceso” |
 | Typography | Platform defaults, explicit app text overrides; `titleLarge` is 20 / 700 despite the older summary above saying titles 600 | Local Inter/system fallback, 14px root, mostly smaller 12/13/14px content and 600 headings; no shared typography tokens |
 | Spacing | 4-based `AldiaSpace`, with local 2/6/14dp exceptions | Mixed rem and px, including off-grid padding/gaps; rem steps do not match app tokens |
@@ -150,7 +150,7 @@ The team meeting of 2026-12-01 requested “azul en proceso, rojo rechazado, ver
 
 | Option | Trade-off |
 |---|---|
-| Keep current app tokens: violet work, red verification rejection, green resolved | Work remains distinct from blue primary/actions. It does not match the meeting's blue request, and the portal's orange work color still needs alignment. Municipal closure currently remains gray, not red. |
+| Keep current app tokens: violet work, red verification rejection, green resolved | Work remains distinct from blue primary/actions. It does not match the meeting's blue request, and the portal now shares the violet work color. Municipal closure currently remains gray, not red. |
 | Adopt the meeting wording/colors: blue work, red rejected, green fixed | Matches the requested association, but blue would also mean primary/action; dot + word remains essential. The team must specify whether red “rechazado” means verifier failure, municipal refusal or both, and whether the change is local to Mis reportes or shared across products. No exact blue/red/green shades were supplied. |
 
 No token or state mapping changes here. “Arreglado” is not the current `resuelto` label, and municipal rejection is

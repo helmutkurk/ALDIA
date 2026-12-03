@@ -77,9 +77,10 @@ it('summarizes the map area and blanks values it cannot trust', () => {
   expect(root.querySelector('.map-kpi-value').textContent).toBe('—');
 });
 
-it('loads the redesign layer last with the wide-screen layout and the split-screen login', () => {
+it('loads the redesign layout followed by the shared theme and preference overrides', () => {
   const app = css('app').trim().split(/\r?\n/);
-  expect(app.at(-1).trim()).toBe("@import './redesign.css';");
+  expect(app.at(-1).trim()).toBe("@import './preferences.css';");
+  expect(app.indexOf("@import './redesign.css';")).toBeLessThan(app.length - 1);
   const redesign = css('redesign');
   expect(redesign).toContain('@media (min-width: 1001px)');
   expect(redesign).toContain("'list map'");

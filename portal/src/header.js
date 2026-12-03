@@ -1,6 +1,7 @@
 import wordmarkOnDark from './assets/aldia-wordmark-on-dark.svg';
 import { filtersHash } from './filters.js';
 import { ui, t } from './i18n.js';
+import { createPreferences } from './preferences.js';
 
 /** Slim site header shared by every route. Links keep the current map scope.
  * All text is static copy from i18n.js; nothing from the API is rendered here.
@@ -31,7 +32,7 @@ export function createSiteHeader(root, { onStaff, onLogout = () => {} }) {
   const menu = document.createElement('button');
   menu.type = 'button';
   menu.className = 'menu-toggle';
-  menu.textContent = 'Menú';
+  menu.textContent = ui.menu;
   menu.setAttribute('aria-controls', nav.id);
   menu.setAttribute('aria-expanded', 'false');
   const setMenu = (open) => {
@@ -117,7 +118,8 @@ export function createSiteHeader(root, { onStaff, onLogout = () => {} }) {
   orgName.className = 'org-name';
   orgName.textContent = t.city;
   org.append(orgLabel, orgName);
-  root.replaceChildren(brand, menu, nav, account, org);
+  const preferences = createPreferences();
+  root.replaceChildren(brand, menu, nav, preferences.root, account, org);
   return {
     setStaffOpen(open) {
       staff.setAttribute('aria-expanded', String(open));
@@ -143,6 +145,7 @@ export function createSiteHeader(root, { onStaff, onLogout = () => {} }) {
       }
     },
     destroy() {
+      preferences.destroy();
       staff.removeEventListener('click', enterStaff);
       root.removeEventListener('keydown', escape);
       root.classList.remove('nav-open');

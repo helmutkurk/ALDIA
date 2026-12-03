@@ -1,6 +1,7 @@
 import wordmarkOnDark from './assets/aldia-wordmark-on-dark.svg';
 import { element } from './dom.js';
 import { staffError, ui } from './i18n.js';
+import { createPreferences } from './preferences.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -126,7 +127,8 @@ export function createLanding(root, { api, staff, onClose, hide = [] }) {
   const skip = element('a', 'landing-skip', ui.landing.publicMap);
   skip.href = window.location.hash || '#/';
   form.append(head, username.label, password.label, submit, status, note, skip);
-  side.append(form);
+  const preferences = createPreferences();
+  side.append(preferences.root, form);
   root.replaceChildren(intro, side);
 
   const previous = hide.map((node) => node.inert);
@@ -141,6 +143,7 @@ export function createLanding(root, { api, staff, onClose, hide = [] }) {
   function close(reason) {
     if (!open) return;
     open = false;
+    preferences.destroy();
     unsubscribe();
     password.input.value = '';
     root.hidden = true;

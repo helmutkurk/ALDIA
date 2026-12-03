@@ -34,8 +34,16 @@ Checklist:
 - Previous/next within filter, including across a server page boundary.
 - Nearby duplicate thumbnails and selection of a master report.
 - Dashboard counts, percentages/nulls, n, age buckets, category/group distribution.
-- Dark bar, calm teal actions, white surfaces and cool-grey background; system fonts.
-- Status-coloured pins at zoom >=15; selected pin enlarged; primary cluster counts; compact legend.
+- Navy shell, sky-blue secondary actions, coral key actions/counters/cluster highlights with dark text.
+- For ES and EN, review sign-in, map/list, selected detail, report/photo dialog, triage and dashboard in both themes.
+- First load follows OS light/dark; changing the OS updates System, but preserves an explicit Light/Dark override.
+- Reload with a saved theme: no light flash on dark; console has no CSP violation for the bootstrap.
+- ES/EN selection reloads the same hash route/filters and updates html lang, title, categories, states and dates.
+- Saved language wins over browser language; an unsupported browser locale falls back to Spanish.
+- Light/dark choices persist; menu and keyboard access reach both controls at 1440, 1024, 768 and 390px.
+- Dark raster tiles are dimmed; pins, state letters, popups, attribution and zoom controls remain legible.
+- Check chart axes, labels, legends, status dots and error/empty/disabled/focus states in both themes.
+- Status-coloured pins at zoom >=15; selected pin enlarged; coral cluster counts; compact legend.
 - Weekly solid/circle and dashed/square series, direct labels and equivalent table.
 - Sparklines keep solid/circle and dashed/square encodings with named values.
 - Category stacks use primary/hatching/outlined fills matching the legend and written counts.
@@ -48,7 +56,7 @@ Checklist:
 - Logout/pagehide immediately removes internal notes and staff-only controls.
 - Place search requires Buscar/Enter, 500ms debounce and 1s rate limit; cache.
 - Place results work with Tab/arrows/Enter/Space/Escape; hint and attribution are reachable via ?.
-- Header ? guide is dismissible/reopenable; staff login focus is retained; no browser storage.
+- Header ? guide is dismissible/reopenable; staff login focus is retained; only appearance/language preferences in browser storage.
 - Skip link focuses the current page without routing back to the map.
 - Seven-day values use their own dated request; weekly sparkline grouping is explicit.
 - All controls work by keyboard with visible focus; map has the list alternative.

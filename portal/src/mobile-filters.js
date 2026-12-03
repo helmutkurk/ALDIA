@@ -14,7 +14,7 @@ export function mobileFilters(filters) {
   dialog.setAttribute('aria-labelledby', 'mobile-filters-title');
   const title = element('h2', '', t.filters);
   title.id = 'mobile-filters-title';
-  const done = element('button', 'filters-done', 'Ver reportes');
+  const done = element('button', 'filters-done', t.viewReports);
   done.type = 'button';
   dialog.append(title, done);
   button.addEventListener('click', () => {

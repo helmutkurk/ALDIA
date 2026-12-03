@@ -7,6 +7,7 @@ import { reportState } from './states.js';
 import { createPhoto } from './photo.js';
 import { categoryLabel } from './categories.js';
 import { ui, staffError, formatDate, t } from './i18n.js';
+import { formatCoordinate } from './locale.js';
 
 /** Standalone, cancellable report view. Report strings are never interpreted as HTML.
  * @param {HTMLElement} root
@@ -110,7 +111,10 @@ export function createReportPage(
             : t.unknownDate,
         ],
         [ui.assignee, report.assignee ?? ui.unassigned],
-        [ui.coordinates, `${report.latitude}, ${report.longitude}`],
+        [
+          ui.coordinates,
+          `${formatCoordinate(report.latitude)}, ${formatCoordinate(report.longitude)}`,
+        ],
       ])
         metadata.append(element('dt', '', label), element('dd', '', value));
       // No status history: the portal only receives verified photos, so the

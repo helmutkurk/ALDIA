@@ -153,9 +153,9 @@
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   border: 3px solid var(--surface);
-  box-shadow: 0 3px 8px rgb(31 41 51 / 40%);
+  box-shadow: var(--shadow-pin);
   background: var(--state-closed);
-  color: #fff;
+  color: var(--on-state);
   font-size: 0;
 }
 .status-pin .pin-icon {
@@ -192,7 +192,7 @@
   transform: rotate(-45deg) scale(1.25);
   box-shadow:
     0 0 0 2px var(--focus),
-    0 4px 12px rgb(31 41 51 / 35%);
+    var(--shadow-pin-selected);
 }
 .status-pin.status-pin--rejected {
   background: var(--danger);
@@ -208,9 +208,9 @@
   height: 48px;
   border-radius: 50%;
   border: 3px solid var(--surface);
-  box-shadow: 0 3px 8px rgb(31 41 51 / 40%);
-  color: var(--on-primary);
-  background: var(--primary);
+  box-shadow: var(--shadow-pin);
+  color: var(--on-accent);
+  background: var(--accent);
   font-weight: 800;
   font-size: var(--text-lg);
 }

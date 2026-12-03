@@ -1,10 +1,11 @@
+import { locale } from './locale.js';
 import { element } from './dom.js';
 import { categoryIcon, categoryLabel } from './categories.js';
 import { formatDate, t } from './i18n.js';
 import { STATE_GROUPS, reportState, chipLabel } from './states.js';
 import { createPhoto } from './photo.js';
 
-const relative = new Intl.RelativeTimeFormat('es', { numeric: 'always' });
+const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'always' });
 /** Use elapsed days, hours or minutes; preserve the exact local date in the tooltip. */
 export function relativeDate(value, now = Date.now()) {
   const elapsed = new Date(value).getTime() - now;
@@ -17,7 +18,7 @@ export function relativeDate(value, now = Date.now()) {
     if (Math.abs(elapsed) >= ms)
       return relative.format(Math.trunc(elapsed / ms), unit);
   }
-  return 'hace un momento';
+  return t.justNow;
 }
 
 /** Only the row contents change: the parent retains its focused selection button. */

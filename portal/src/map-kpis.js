@@ -1,8 +1,9 @@
+import { intlLocale, formatNumber } from './locale.js';
 import { element } from './dom.js';
 import { ui } from './i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const days = new Intl.NumberFormat('es-GT', {
+const days = new Intl.NumberFormat(intlLocale, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
@@ -58,7 +59,7 @@ export function createMapKpis(root) {
     render(stats) {
       const weekly = Array.isArray(stats?.weekly) ? stats.weekly : [];
       const count = (value) =>
-        Number.isSafeInteger(value) ? String(value) : '—';
+        Number.isSafeInteger(value) ? formatNumber(value) : '—';
       open.value.textContent = count(stats?.abiertos);
       work.value.textContent = count(stats?.by_state_group?.in_work);
       resolved.value.textContent = count(stats?.resueltos);

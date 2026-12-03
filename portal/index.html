@@ -3,7 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#3A3F44" />
+    <meta name="theme-color" content="#0B2A40" />
+    <script>
+      (() => {
+        let saved;
+        try {
+          saved = localStorage.getItem('aldia-theme');
+        } catch {
+          /* Storage is optional. */
+        }
+        const dark = window.matchMedia?.(
+          '(prefers-color-scheme: dark)',
+        ).matches;
+        document.documentElement.dataset.theme =
+          saved === 'light' || saved === 'dark'
+            ? saved
+            : dark
+              ? 'dark'
+              : 'light';
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>%PORTAL_TITLE%</title>
   </head>

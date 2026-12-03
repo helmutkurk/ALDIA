@@ -23,6 +23,7 @@ export default defineConfig(({ mode }) => ({
   preview: { port: 5173, strictPort: true, proxy },
   test: {
     environment: 'jsdom',
+    setupFiles: ['tests/setup-locale.js'],
     include: ['tests/**/*.test.js'],
     clearMocks: true,
     restoreMocks: true,

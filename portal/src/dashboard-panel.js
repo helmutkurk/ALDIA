@@ -1,13 +1,14 @@
+import { intlLocale, formatNumber } from './locale.js';
 import { categoryLabel } from './categories.js';
 import { element } from './dom.js';
 import { t, ui } from './i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const one = new Intl.NumberFormat('es-GT', {
+const one = new Intl.NumberFormat(intlLocale, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
-const whole = new Intl.NumberFormat('es-GT', { maximumFractionDigits: 0 });
+const whole = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 0 });
 const s = ui.stats;
 
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -126,7 +127,7 @@ const svgNode = (tag, attrs = {}) => {
 /** "2026-W47" becomes "S47"; anything else is shown as plain text, never parsed as markup. */
 const weekLabel = (week) => {
   const match = /^\d{4}-W(\d{2})$/.exec(String(week));
-  return match ? `S${match[1]}` : String(week).slice(0, 12);
+  return match ? ui.weekShort(match[1]) : String(week).slice(0, 12);
 };
 
 /** Weekly received vs. resolved lines with totals on the right and a table for screen readers. */
@@ -195,7 +196,7 @@ export function trendCard(stats) {
         'text-anchor': 'end',
         class: 'stat-axis',
       });
-      label.textContent = String(value);
+      label.textContent = formatNumber(value);
       svg.append(label);
     }
     const points = (key) =>
@@ -248,8 +249,8 @@ export function trendCard(stats) {
     th.scope = 'row';
     row.append(
       th,
-      element('td', '', String(w.recibidos)),
-      element('td', '', String(w.resueltos)),
+      element('td', '', formatNumber(w.recibidos)),
+      element('td', '', formatNumber(w.resueltos)),
     );
     tbody.append(row);
   }
@@ -316,7 +317,9 @@ export function repairCard(rows) {
   for (const row of usable) {
     const item = element('li', 'stat-row');
     const name = element('span', 'stat-row-label', categoryLabel(row.category));
-    name.append(element('span', 'stat-row-n', ` · ${row.n_resueltos}`));
+    name.append(
+      element('span', 'stat-row-n', ` · ${formatNumber(row.n_resueltos)}`),
+    );
     const track = element('span', 'stat-track');
     track.setAttribute('aria-hidden', 'true');
     if (finite(row.mediana_reparacion_horas))
@@ -409,7 +412,7 @@ export function agesCard(ages = {}) {
     column.style.height = `${Math.max(2, (values[index] / max) * 100).toFixed(1)}%`;
     column.setAttribute('aria-hidden', 'true');
     item.append(
-      element('span', 'stat-column-value', String(values[index])),
+      element('span', 'stat-column-value', formatNumber(values[index])),
       column,
       element('span', 'stat-column-label', `${id} ${t.dash.days}`),
     );

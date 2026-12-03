@@ -1,3 +1,4 @@
+import { formatNumber } from './locale.js';
 import { CATEGORIES } from './categories.js';
 import { RESOLUTIONS, STATUSES, t, ui } from './i18n.js';
 import { element } from './dom.js';
@@ -129,14 +130,16 @@ export function createDashboard(
     for (const { id, label } of entries) {
       const value = counts[id] ?? 0;
       const row = element('li');
-      const link = listLink(`${label}: ${value}`, { [dimension]: id });
+      const link = listLink(`${label}: ${formatNumber(value)}`, {
+        [dimension]: id,
+      });
       link.className = 'bar-label';
       const meter = document.createElement('meter');
       meter.min = 0;
       meter.max = Math.max(total, 1);
       meter.value = value;
-      meter.setAttribute('aria-label', `${label}: ${value}`);
-      meter.textContent = String(value);
+      meter.setAttribute('aria-label', `${label}: ${formatNumber(value)}`);
+      meter.textContent = formatNumber(value);
       row.append(link, meter);
       list.append(row);
     }

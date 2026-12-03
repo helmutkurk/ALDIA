@@ -242,7 +242,7 @@ button:disabled {
 }
 .menu-toggle:where(:hover, :active) {
   color: var(--on-bar);
-  background: rgb(255 255 255 / 16%);
+  background: var(--bar-control);
   border-color: var(--on-bar);
 }
 .site-nav {
@@ -268,7 +268,7 @@ button:disabled {
 }
 .site-nav a:hover,
 .site-nav button:hover {
-  background: rgb(255 255 255 / 16%);
+  background: var(--bar-control);
 }
 /* The current page: orange underline plus bold weight, not colour alone. */
 .site-nav a[aria-current='page'] {
@@ -278,6 +278,6 @@ button:disabled {
 }
 .site-nav .staff-link {
   margin-left: 0.5rem;
-  border-color: rgb(255 255 255 / 70%);
+  border-color: var(--bar-outline);
   border-bottom-width: 1px;
 }
