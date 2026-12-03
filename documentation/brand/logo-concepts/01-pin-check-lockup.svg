@@ -4,7 +4,7 @@
 <path fill="#2A6FA8" fill-rule="evenodd" d="M32 59C26 52 10 38 10 27a22 22 0 0 1 44 0c0 11-16 25-22 32ZM19 26l-5 5 13 13 21-21-5-5-16 16Z"/>
 <g fill="#1F2933" fill-rule="evenodd" transform="translate(80 18)">
 <path d="M0 32 12 1q1-2 4-2t4 2l12 31h-9l-2-7H11l-2 7Zm13-14h6L16 8Z"/>
-<path d="M38 0h8v32h-8Z"/>
+<path d="M38 0h8v23q0 3 3 3h2v6h-4q-9 0-9-9Z"/>
 <path d="M54 0h12c13 0 19 6 19 16S79 32 66 32H54Zm9 8v16h3c7 0 10-3 10-8s-3-8-10-8Z"/>
 <path d="M92 10h8v22h-8Zm-1-4 5-8h9l-7 8Z"/>
 <path d="M118 9c-9 0-14 4-14 12s5 12 13 12q5 0 8-4v3h8V10h-8v2q-3-3-7-3Zm1 7c4 0 6 2 6 5s-2 5-6 5-6-2-6-5 2-5 6-5Z"/>
