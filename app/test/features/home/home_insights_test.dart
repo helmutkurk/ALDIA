@@ -9,6 +9,7 @@ import 'package:aldia_app/data/report_repository.dart';
 import 'package:aldia_app/features/home/home_map_preview.dart';
 import 'package:aldia_app/features/home/home_screen.dart';
 import 'package:aldia_app/features/home/report_map_view.dart';
+import 'package:aldia_app/features/onboarding/onboarding_screen.dart';
 import 'package:aldia_app/services/location_service.dart';
 import 'package:aldia_app/widgets/neutral_map_pin.dart';
 import 'package:flutter/material.dart';
@@ -42,32 +43,35 @@ class _PassiveLocation implements LocationService, LastKnownLocation {
 }
 
 void main() {
-  testWidgets('Inicio info button opens the three-part explanation', (
+  testWidgets('Inicio has one app-bar info button that opens the full guide', (
     tester,
   ) async {
     await tester.pumpWidget(
       harness(home: const HomeScreen(), repository: repositoryWith()),
     );
     await tester.pumpAndSettle();
-    final info = find.byTooltip('Cómo funciona AlDía');
-    expect(find.bySemanticsLabel('Cómo funciona AlDía'), findsOneWidget);
+    final info = find.byTooltip(S.onboardingInfo);
+    expect(info, findsOneWidget);
+    expect(find.widgetWithIcon(IconButton, Icons.info_outline), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: info),
+      findsOneWidget,
+    );
+    expect(find.text('Tu ciudad, AlDía'), findsOneWidget);
+    expect(find.byTooltip('Cómo funciona AlDía'), findsNothing);
     expect(tester.getSize(info).width, greaterThanOrEqualTo(48));
     expect(tester.getSize(info).height, greaterThanOrEqualTo(48));
     await tester.tap(info);
     await tester.pumpAndSettle();
-    for (final part in ['Reportar', 'Explorar / mapa', 'Mis reportes']) {
-      expect(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.text(part),
-        ),
-        findsOneWidget,
-      );
-    }
-    await tester.ensureVisible(find.text('Cerrar'));
-    await tester.tap(find.text('Cerrar'));
-    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.text(S.onboardingTitles.first), findsOneWidget);
+    expect(find.text(S.onboardingBodies.first), findsOneWidget);
+    expect(find.text('Cómo funciona AlDía'), findsNothing);
     expect(find.byType(BottomSheet), findsNothing);
+    await tester.tap(find.text(S.onboardingSkip));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingScreen), findsNothing);
+    expect(info, findsOneWidget);
   });
 
   testWidgets('tapping the map card opens the existing Explorar map', (
@@ -165,8 +169,10 @@ void main() {
     });
   }
 
-  for (final total in [null, 0, 1, 137, 'unavailable']) {
-    testWidgets('today line uses a known total only ($total)', (tester) async {
+  for (final total in [null, 0, 1, 2, 137, 'unavailable']) {
+    testWidgets('today line uses a positive known total only ($total)', (
+      tester,
+    ) async {
       final response = Completer<http.Response>();
       final client = MockClient((request) async {
         if (request.url.queryParameters.containsKey('created_from')) {
@@ -187,17 +193,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('Hoy se reportaron'), findsNothing);
+      expect(find.textContaining('Hoy se report'), findsNothing);
       response.complete(
         total == 'unavailable'
             ? http.Response('{}', 503)
             : http.Response(jsonEncode({'items': [], 'total': total}), 200),
       );
       await tester.pumpAndSettle();
-      if (total is int) {
-        expect(find.text(S.reportsToday(total)), findsOneWidget);
+      if (total is int && total > 0) {
+        final expected = switch (total) {
+          1 => 'Hoy se reportó 1 problema en tu zona',
+          2 => 'Hoy se reportaron 2 problemas en tu zona',
+          _ => S.reportsToday(total),
+        };
+        expect(find.text(expected), findsOneWidget);
       } else {
-        expect(find.textContaining('Hoy se reportaron'), findsNothing);
+        expect(find.textContaining('Hoy se report'), findsNothing);
       }
       expect(
         find.bySemanticsLabel('Mapa de reportes cercanos. Abrir Explorar'),
