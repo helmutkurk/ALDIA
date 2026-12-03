@@ -75,6 +75,7 @@ class _MapViewState extends State<MapView> {
     FocusManager.instance.primaryFocus?.unfocus();
     return showModalBottomSheet<void>(
       context: context,
+      barrierLabel: S.close,
       sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
           ? AnimationStyle.noAnimation
           : null,
@@ -108,6 +109,7 @@ class _MapViewState extends State<MapView> {
     FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet<void>(
       context: context,
+      barrierLabel: S.close,
       isScrollControlled: true,
       showDragHandle: true,
       sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)

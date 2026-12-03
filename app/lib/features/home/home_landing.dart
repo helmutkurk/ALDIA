@@ -150,6 +150,7 @@ class Landing extends StatelessWidget {
     BuildContext context,
   ) => showModalBottomSheet<void>(
     context: context,
+    barrierLabel: S.close,
     isScrollControlled: true,
     sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
         ? AnimationStyle.noAnimation

@@ -278,11 +278,14 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        minHeight: 4,
-                        value: (c.step.index + 1) / FlowStep.values.length,
+                    // The "Paso x de y" text above already says this.
+                    ExcludeSemantics(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          minHeight: 4,
+                          value: (c.step.index + 1) / FlowStep.values.length,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),

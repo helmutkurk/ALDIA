@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+import '../core/strings.dart';
+
 /// Shows a modal sheet anchored to the bottom edge of the screen.
 ///
 /// A spring-driven replacement for showModalBottomSheet. The sheet enters
@@ -24,6 +26,7 @@ Future<T?> showSpringBottomSheet<T>({
   if (MediaQuery.disableAnimationsOf(context)) {
     return showModalBottomSheet<T>(
       context: context,
+      barrierLabel: S.close,
       sheetAnimationStyle: AnimationStyle.noAnimation,
       builder: builder,
     );
