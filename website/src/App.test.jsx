@@ -1,7 +1,12 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from './App.jsx';
+import App, { TeamAvatar } from './App.jsx';
+import { selectSite, sites } from './sites.js';
+import { languageStorageKey } from './i18n.jsx';
+import es from './i18n/es.js';
+import en from './i18n/en.js';
+import { sources, storySteps, team } from './content.js';
 import { Calculator, Story } from './components.jsx';
 import { annualVisitSavings, documentedRecovery } from './calculator.js';
 import { readConfig } from './config.js';
@@ -12,7 +17,9 @@ let container;
 let root;
 
 beforeEach(() => {
-  window.history.replaceState(null, '', '#/');
+  window.history.replaceState(null, '', '/#/');
+  window.localStorage.clear();
+  window.localStorage.setItem(languageStorageKey, 'es');
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
@@ -22,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.stubGlobal('requestAnimationFrame', (callback) => {
     callback();
@@ -53,8 +61,7 @@ function changeValue(selector, value) {
 
 describe('public navigation', () => {
   it.each([
-    ['#/', 'Cada reporte de la calle'],
-    ['#/pitch', 'La calle avisa.'],
+    ['#/', 'Problemas de la ciudad.'],
     ['#/tecnologia', 'Una arquitectura clara.'],
     ['#/legal/privacidad', 'Privacidad'],
     ['#/legal/terminos', 'Términos de uso'],
@@ -166,35 +173,16 @@ describe('public navigation', () => {
   });
 });
 
-describe('pitch interaction', () => {
-  it('advances with the keyboard, updates progress and preserves range keys', () => {
+describe('retired pitch links', () => {
+  it('falls back to home without pitch navigation or controls', () => {
     window.history.replaceState(null, '', '#/pitch');
     mount();
-    act(() =>
-      container.querySelector('h1').dispatchEvent(
-        new window.KeyboardEvent('keydown', {
-          key: 'PageDown',
-          bubbles: true,
-          cancelable: true,
-        }),
-      ),
+    expect(container.querySelector('main h1').textContent).toContain(
+      'Problemas de la ciudad.',
     );
-    expect(container.querySelector('progress').value).toBe(2);
-    expect(document.activeElement.textContent).toContain('Menos visitas');
-    act(() =>
-      container.querySelector('#cost').dispatchEvent(
-        new window.KeyboardEvent('keydown', {
-          key: 'ArrowRight',
-          bubbles: true,
-          cancelable: true,
-        }),
-      ),
-    );
-    expect(container.querySelector('progress').value).toBe(2);
-    act(() =>
-      container.querySelector('[aria-label="Bloque anterior"]').click(),
-    );
-    expect(container.querySelector('progress').value).toBe(1);
+    expect(document.activeElement).toBe(container.querySelector('main h1'));
+    expect(container.querySelector('a[href="#/pitch"]')).toBeNull();
+    expect(container.querySelector('.pitch, progress')).toBeNull();
   });
 });
 
@@ -360,5 +348,211 @@ describe('product presentation', () => {
     });
     expect(container.querySelector('.reveal-pending')).toBeNull();
     expect(disconnect).toHaveBeenCalled();
+  });
+});
+
+describe('language and regional editions', () => {
+  function languageButton(code) {
+    return [...container.querySelectorAll('.language-switch button')].find(
+      (button) => button.textContent === code,
+    );
+  }
+  it('switches the whole page, preserves keyboard focus and persists after remount', () => {
+    mount();
+    const english = languageButton('EN');
+    english.focus();
+    act(() => english.click());
+    expect(document.activeElement).toBe(english);
+    expect(english.getAttribute('aria-pressed')).toBe('true');
+    expect(languageButton('ES').getAttribute('aria-pressed')).toBe('false');
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('AlDía — From the street to a solution');
+    expect(container.querySelector('h1').textContent).toBe(
+      'City problems. Reports with evidence and follow-up.',
+    );
+    expect(container.querySelector('.menu-toggle').textContent).toContain(
+      'Menu',
+    );
+    expect(container.querySelector('.team-grid').textContent).toContain(
+      'Backend and verifier',
+    );
+    expect(container.querySelector('.story-card h3').textContent).toBe(
+      'A pothole appears.',
+    );
+    expect(container.querySelector('.bento-app img').alt).toContain(
+      'AlDía app home',
+    );
+    expect(
+      container.querySelector('.verification-checks').textContent,
+    ).toContain('Declared location');
+    expect(container.querySelector('.states').textContent).toContain(
+      'Received',
+    );
+    expect(
+      container.querySelector('.source-ref').getAttribute('aria-label'),
+    ).toContain('Source 2:');
+    expect(window.localStorage.getItem(languageStorageKey)).toBe('en');
+    act(() => root.render(null));
+    mount();
+    expect(languageButton('EN').getAttribute('aria-pressed')).toBe('true');
+    changeHash('#/tecnologia');
+    expect(container.querySelector('h1').textContent).toContain(
+      'A clear architecture.',
+    );
+    expect(document.title).toBe('AlDía — Technology');
+    changeHash('#/legal/privacidad');
+    expect(container.querySelector('.legal-page').lang).toBe('es');
+    expect(container.querySelector('[lang="en"]').textContent).toContain(
+      'The Spanish version is the reference.',
+    );
+    act(() => languageButton('ES').click());
+    expect(document.documentElement.lang).toBe('es');
+    expect(container.querySelector('.legal-language-note')).toBeNull();
+    expect(window.localStorage.getItem(languageStorageKey)).toBe('es');
+  });
+
+  it.each([
+    ['en-US', 'en'],
+    ['es-GT', 'es'],
+    ['de-DE', 'es'],
+  ])('uses browser language %s initially', (browser, expected) => {
+    window.localStorage.removeItem(languageStorageKey);
+    vi.spyOn(window.navigator, 'language', 'get').mockReturnValue(browser);
+    mount();
+    expect(document.documentElement.lang).toBe(expected);
+  });
+
+  it('uses the saved preference before the browser language', () => {
+    vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-US');
+    mount();
+    expect(document.documentElement.lang).toBe('es');
+  });
+
+  it('keeps the language switch usable when browser storage is blocked', () => {
+    vi.spyOn(window.Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('Blocked');
+    });
+    vi.spyOn(window.Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('Blocked');
+    });
+    mount();
+    act(() => languageButton('EN').click());
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('previews Colombia with local vocabulary and no numeric metrics', () => {
+    window.history.replaceState(null, '', '/?sitio=co#/');
+    mount();
+    expect(container.querySelector('.site-edition').textContent).toContain(
+      'Colombia · Bogotá · Borrador regional',
+    );
+    expect(container.querySelector('.hero-subtitle').textContent).toContain(
+      'sumideros y andenes',
+    );
+    expect(container.querySelector('.metrics').textContent).not.toMatch(/\d/);
+    expect(container.querySelector('.metrics').textContent).toContain(
+      'Cada problema necesita seguimiento',
+    );
+    expect(
+      container.querySelector('.hero-image').getAttribute('src'),
+    ).toContain('k0-portada.webp');
+    expect(container.querySelector('.hero-caption').textContent).toContain(
+      'foto local pendiente',
+    );
+    expect(container.querySelector('.regional-note').textContent).toContain(
+      'Guatemala',
+    );
+    changeHash('#/tecnologia');
+    changeHash('#/');
+    expect(container.querySelector('.site-edition').textContent).toContain(
+      'Colombia',
+    );
+    act(() => languageButton('EN').click());
+    expect(container.querySelector('.metrics').textContent).not.toMatch(/\d/);
+    expect(container.querySelector('.hero-subtitle').textContent).toContain(
+      'drains, and sidewalks',
+    );
+  });
+
+  it('keeps Mexico a draft without a city or numeric metrics', () => {
+    window.history.replaceState(null, '', '/?sitio=mx#/');
+    mount();
+    expect(container.querySelector('.site-edition').textContent).toContain(
+      'México · Ciudad por definir · Borrador regional',
+    );
+    expect(container.querySelector('.hero-subtitle').textContent).toContain(
+      'coladeras y banquetas',
+    );
+    expect(container.querySelector('.metrics').textContent).not.toMatch(/\d/);
+  });
+
+  it('selects a known preview before the build site and defaults safely', () => {
+    expect(selectSite('?sitio=co', 'mx')).toBe(sites.co);
+    expect(selectSite('', 'mx')).toBe(sites.mx);
+    expect(selectSite('', undefined)).toBe(sites.gt);
+    expect(selectSite('?sitio=unknown', 'co')).toBe(sites.co);
+    expect(selectSite('?sitio=toString', 'constructor')).toBe(sites.gt);
+  });
+
+  it('labels the Guatemala pothole example and uses figures from the source records', () => {
+    mount();
+    expect(container.querySelector('.metric-context').textContent).toBe(
+      'Ejemplo: baches en Ciudad de Guatemala',
+    );
+    expect(
+      [...container.querySelectorAll('.metrics strong')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual([sources[1].metric.value, sources[2].metric.value]);
+    expect(container.querySelector('.hero-stage').textContent).not.toMatch(
+      /\d/,
+    );
+    expect(container.querySelector('.bento-app img').getAttribute('src')).toBe(
+      './img/product/app-home.webp',
+    );
+    // The story retains its original Spanish copy.
+    expect(
+      [...container.querySelectorAll('.story-card h3')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(storySteps.map((step) => step.title));
+  });
+
+  it('has a complete English entry for every Spanish key', () => {
+    expect(Object.keys(en).sort()).toEqual(Object.keys(es).sort());
+    expect(
+      Object.values(en).every(
+        (value) => typeof value === 'string' && value.length,
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('team portraits', () => {
+  it('shows initials until approved photos are listed', () => {
+    mount();
+    expect(container.querySelectorAll('.team-photo')).toHaveLength(0);
+    expect(
+      [...container.querySelectorAll('.avatar')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(team.map((member) => member[0]));
+  });
+
+  it('renders a listed portrait with alt text and falls back when loading fails', () => {
+    mount(
+      <TeamAvatar
+        initials="HK"
+        name="Helmut Kurk Sierra"
+        slug="helmut"
+        photos={['helmut']}
+      />,
+    );
+    const photo = container.querySelector('img');
+    expect(photo.getAttribute('src')).toBe('./img/team/helmut.webp');
+    expect(photo.alt).toBe('Helmut Kurk Sierra');
+    act(() => photo.dispatchEvent(new window.Event('error')));
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('.avatar').textContent).toBe('HK');
   });
 });

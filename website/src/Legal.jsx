@@ -1,3 +1,4 @@
+import { useT } from './i18n.jsx';
 export const legalTitles = {
   privacidad: 'Privacidad',
   terminos: 'Términos de uso',
@@ -11,21 +12,30 @@ function Contact({ email }) {
     </p>
   ) : (
     <p>
-      Canal de contacto: por definir. No hay un correo de contacto publicado en
-      esta versión.
+      Contacto pendiente de publicación (marcador de posición). No hay un correo
+      de contacto publicado en esta versión.
     </p>
   );
 }
 
 export default function Legal({ page, config }) {
+  const { language, t } = useT();
   return (
-    <article className="legal-page container">
+    <article className="legal-page container" lang="es">
       <a className="back-link" href="#/">
         ← Volver al inicio
       </a>
+      {language === 'en' && (
+        <p lang="en" className="legal-language-note">
+          {t(
+            'La versión en español es la referencia. Estos documentos son borradores de un proyecto en desarrollo.',
+          )}
+        </p>
+      )}
+      <p>AlDía · Proyecto en desarrollo</p>
       <p className="draft-label">Borrador — pendiente de revisión legal</p>
       <h1 tabIndex="-1">{legalTitles[page]}</h1>
-      <p className="muted">Versión del 1 de diciembre de 2026 · Equipo AlDía</p>
+      <p className="muted">Versión del 3 de diciembre de 2026 · Equipo AlDía</p>
       {page === 'privacidad' && (
         <>
           <p>
@@ -37,10 +47,10 @@ export default function Legal({ page, config }) {
           <h2>Datos del sitio público</h2>
           <p>
             Este sitio no incluye formularios, analítica, mapas externos ni
-            fuentes de terceros. La calculadora funciona en tu navegador y no
-            envía los valores a AlDía. El proveedor de alojamiento podría
-            procesar datos técnicos de acceso; proveedor y retención: por
-            definir al desplegar.
+            fuentes de terceros. La preferencia de idioma se guarda en el
+            almacenamiento local de tu navegador; no se envía a AlDía. El
+            proveedor de alojamiento podría procesar datos técnicos de acceso;
+            proveedor y retención: por definir al desplegar.
           </p>
           <h2>Datos de los reportes</h2>
           <p>
@@ -94,18 +104,9 @@ export default function Legal({ page, config }) {
           </p>
           <h2>Conservación</h2>
           <p>
-            No hay una política de retención definitiva ni tareas automáticas de
-            borrado implementadas. La propuesta operativa plantea conservar
-            reportes resueltos o cerrados y fotos por 180 días, revisar abiertos
-            cada 90 días, auditorías de autenticación por 90 días, registros de
-            aplicación por 14 días y copias de seguridad por 30 días. Requiere
-            aprobación municipal e implementación; no describe un borrado que ya
-            ocurra.
-          </p>
-          <p>
-            Las sesiones ciudadanas vencen a los 90 días y las del personal a
-            las 12 horas; se comprueban al usarlas. La retención definitiva de
-            cuentas y alias está por definir.
+            La política de retención y los responsables de cada despliegue están
+            por definir. El borrado automático por retención y la eliminación de
+            cuentas por autoservicio no están implementados.
           </p>
           <h2>Solicitudes sobre tus datos</h2>
           <p>
@@ -188,8 +189,9 @@ export default function Legal({ page, config }) {
       {page === 'aviso' && (
         <>
           <p>
-            AlDía es un proyecto en desarrollo de un equipo de estudiantes.
-            Todavía no existe una entidad legal constituida para el proyecto.
+            AlDía es un proyecto en desarrollo de un equipo de estudiantes. La
+            entidad operadora y los datos legales de cada despliegue están
+            pendientes de confirmación.
           </p>
           <h2>Responsable</h2>
           <p>
@@ -206,9 +208,9 @@ export default function Legal({ page, config }) {
             reportes reales ni reparaciones ejecutadas por una municipalidad.
           </p>
           <p>
-            Las cifras públicas incluyen sus fuentes y contexto. La calculadora
-            usa supuestos ajustables: sus resultados son estimaciones, no
-            resultados de un piloto ni una oferta económica.
+            Las cifras públicas incluyen sus fuentes y contexto. No representan
+            resultados de AlDía, una oferta económica ni una garantía de
+            atención.
           </p>
           <h2>Contacto y condiciones pendientes</h2>
           <Contact email={config.email} />

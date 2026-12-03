@@ -1,8 +1,8 @@
 # AlDía public website
 
-Public, Spanish-language project website for citizens, municipalities and partners.
+Public, Spanish/English project website for citizens, municipalities and partners.
 It is a React 19 / JavaScript single-page application built with Vite, with a
-scrolling story, public pitch, estimate calculator, technology overview and draft
+scrolling story, product captures, technology overview and draft
 legal pages. No commercial terms or private project material belong here.
 
 ## Run locally
@@ -25,12 +25,13 @@ create or load environment files. Vite has `envDir: false`; provide these public
 values through the process environment or the deployment service at build time.
 They are embedded in the resulting public JavaScript and must never contain secrets.
 
-| Variable               | Purpose                   | When missing or invalid                                             |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------- |
-| `VITE_APP_ANDROID_URL` | Published Android app URL | Disabled “Próximamente” button with an explanation                  |
-| `VITE_APP_IOS_URL`     | Published iOS app URL     | Disabled “Próximamente” button with an explanation                  |
-| `VITE_PORTAL_URL`      | Municipal portal URL      | Disabled “Próximamente” button with an explanation                  |
-| `VITE_CONTACT_EMAIL`   | Public project contact    | Email links are omitted; legal contact remains explicitly undefined |
+| Variable               | Purpose                            | When missing or invalid                                             |
+| ---------------------- | ---------------------------------- | ------------------------------------------------------------------- |
+| `VITE_APP_ANDROID_URL` | Published Android app URL          | Disabled “Próximamente” button with an explanation                  |
+| `VITE_APP_IOS_URL`     | Published iOS app URL              | Disabled “Próximamente” button with an explanation                  |
+| `VITE_PORTAL_URL`      | Municipal portal URL               | Disabled “Próximamente” button with an explanation                  |
+| `VITE_SITE`            | Regional edition: `gt`, `co`, `mx` | `gt` (Guatemala)                                                    |
+| `VITE_CONTACT_EMAIL`   | Public project contact             | Email links are omitted; legal contact remains explicitly undefined |
 
 Web destinations accept absolute HTTP/HTTPS URLs without embedded credentials.
 Use HTTPS in production and only authorized public contact information.
@@ -39,21 +40,13 @@ Changing a variable requires rebuilding.
 ## Routes and navigation
 
 - `#/`: home
-- `#/pitch`: eight-block public pitch
 - `#/tecnologia`: implementation and limitations
 - `#/legal/privacidad`: privacy draft
 - `#/legal/terminos`: terms draft
 - `#/legal/aviso`: legal notice draft
 
-There is no `#/producto` route; product captures appear within the home and pitch
-pages. Unknown routes offer a return home.
-
-The pitch supports normal scrolling, previous/next buttons, and arrow keys or
-Page Down / Page Up while focus is within its content. Inputs, buttons, links and
-other editable controls retain their normal keys; modified shortcuts are ignored.
-Block navigation focuses the next heading and respects reduced motion. A native
-progress element tracks the active block; scrolling updates it through
-IntersectionObserver when available.
+Old `#/pitch` links now render home. There is no `#/producto` route; product
+captures appear within home. Other unknown routes offer a return home.
 
 Home section links use `#/?seccion=historia` (also `problema`, `solucion`,
 `tecnologia`, `municipalidades`, `equipo`, `descargar`) because the hash already
@@ -62,10 +55,18 @@ navigation scrolls and focuses the requested section. Back/Forward uses hash his
 
 ## Content and assets
 
-`src/content.js` holds team names, story frames and numbered public sources with
-their limitations. Calculator outputs are illustrative assumptions, not measured
-savings. Annual visit savings and warranty-period recovery are separate outputs
-and must not be added.
+`src/content.js` holds team names, approved photo slugs, story frames and public
+sources with their limitations. Numeric claims belong in its `sources` records;
+metric values and labels are stored alongside their source, not invented in UI
+components. Guatemala shows citizen-service activity and one explicitly labeled
+pothole example. Colombia and Mexico show general text without numeric metrics.
+The original illustrative pothole story is unchanged in Spanish; regional drafts
+label it as Guatemala context. Product screenshots remain Guatemala demo data,
+not evidence of deployments in other cities.
+
+Team portraits are optional: add a consented photo, then list its slug in
+`teamPhotos`. Missing, unlisted or failed images show initials. See the
+[portrait specification](public/img/team/README.md).
 
 The street scenes, `public/img/k0-portada.webp` through `k6-cierre.webp`, are
 AI-generated illustrations of the same block. Captions label them “Imagen
@@ -132,11 +133,76 @@ recognition, completion-photo upload, automatic assignment rules and outbound
 municipal integration. The legal drafts do not claim automatic blurring, account
 deletion, certification or a deployed municipal integration.
 
+## Regional editions and languages
+
+`src/sites.js` defines each edition's country, city, owner, hero path, currency,
+local vocabulary, sources and metric source indices (zero-based). Ownership:
+
+| Code | Country / city                  | Owner    | Status                              |
+| ---- | ------------------------------- | -------- | ----------------------------------- |
+| `gt` | Guatemala / Ciudad de Guatemala | Isa      | Default edition                     |
+| `co` | Colombia / Bogotá               | Helmut   | DRAFT: Helmut must confirm the city |
+| `mx` | México / city to be confirmed   | Fernando | DRAFT                               |
+
+Select at build time without environment files:
+
+```sh
+VITE_SITE=co npm run build
+```
+
+Preview an edition on any build with `?sitio=co` **before the hash**, for example
+`http://127.0.0.1:4173/?sitio=co#/`. The preview takes precedence over `VITE_SITE`.
+Unknown preview codes use the configured build edition; an invalid build code
+uses `gt`. Follow hash links normally; the edition stays selected.
+
+To add a country:
+
+1. Add an entry in `src/sites.js`, including an owner, currency and draft status.
+2. Confirm the city and regional vocabulary with that owner. Spanish plurals for
+   local sidewalk/drain terms are applied by `useT()`; English uses US terms.
+3. Add a licensed representative image at `public/img/sites/<code>/hero.webp`,
+   accurate alt text, and a credit line in `photoCredit`. Follow the
+   [city image specification](public/img/sites/README.md). Images are detected at
+   build time. Until then a clearly labeled Guatemala illustration is used.
+4. Add verifiable source records to `src/content.js` `sources`, select those
+   records for the edition, and set its metric indices. Leave both lists empty
+   until sources exist. Do not copy Guatemala figures into another country.
+5. Add new display strings and alt text to both translation objects, then run
+   `npm run check` and the external browser checklist.
+
+`src/i18n/es.js` and `src/i18n/en.js` are plain objects, keyed by Spanish source
+copy. `src/i18n.jsx` supplies `useT()` and a language provider without a library.
+Use `t(key, { name: value })` for interpolated strings. Spanish is the fallback;
+English browser language selects English initially. An explicit ES/EN choice
+wins over browser language and is stored as `aldia-language` in localStorage.
+The switch exposes `aria-pressed` and updates `<html lang>` and page titles.
+Storage failure does not break it. Legal documents remain `lang="es"`; English
+visitors see a note that the Spanish draft is the reference.
+
+## Legal draft updates (2026-12-03)
+
+- Consistent public name **AlDía**, project team **Equipo AlDía**, and explicit
+  **proyecto en desarrollo** notice in legal documents and the footer.
+- Contact remains an explicit unpublished placeholder unless a public email is
+  configured. Operator, jurisdiction and deployment details require confirmation.
+- Privacy now describes local language-preference storage. Removed unsupported
+  proposed retention durations and exact session durations from public copy.
+- Removed calculator references from legal pages after retiring the pitch route.
+  Existing calculator code and isolated tests remain; it has no public route.
+- Legal notice now marks the operating entity as pending confirmation. It does
+  not assert incorporation status. Existing limitations on authenticity,
+  municipal response, repairs, integrations and account deletion remain explicit.
+- The English note identifies the Spanish documents as the reference; this is
+  not a substitute for review of each future country's legal requirements.
+
 ## Verification
 
-`npm run test` currently passes **19 tests in one file**. These DOM tests cover
-routes and focus, configured/unavailable links, configuration validation,
-calculator outputs and controls, pitch keyboard navigation, story behavior,
-comparison announcements, navigation/menu behavior and reduced-motion changes.
+`npm run check` runs lint, formatting, DOM tests and the production build. Tests
+cover routes and focus, retired pitch fallback, configured/unavailable links,
+calculator controls, story and reduced motion, comparison announcements, menus,
+language persistence/browser defaults/storage failure, legal language annotation,
+regional selection and vocabulary, sourced metrics and portrait fallback.
 They do not replace browser, visual or complete accessibility checks; follow
-[VERIFICATION.md](VERIFICATION.md) for manual verification.
+[VERIFICATION.md](VERIFICATION.md) outside the sandbox.
+
+Meeting implementation and documentation: Codex, 2026-12-03.

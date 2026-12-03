@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { LanguageProvider, useT } from './i18n.jsx';
+import { SiteProvider, selectSite, useSite, hasSitePhoto } from './sites.js';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { readConfig } from './config.js';
-import { team } from './content.js';
+import { team, teamPhotos } from './content.js';
 import { ProductBrowser, ProductPhone, useReveal } from './Product.jsx';
 import {
   AppLinks,
   Architecture,
-  Calculator,
   ConfigLink,
   Municipalities,
-  Photo,
   Problem,
   Solution,
   Sources,
-  SourceRef,
   Story,
   Wordmark,
 } from './components.jsx';
@@ -29,10 +28,10 @@ const navigation = [
 ];
 
 export function resolveRoute(hash) {
-  const [path, query = ''] = hash.replace(/^#/, '').split('?');
+  let [path, query = ''] = hash.replace(/^#/, '').split('?');
+  if (path === '/pitch') path = '/';
   const known = [
     '/',
-    '/pitch',
     '/tecnologia',
     ...Object.keys(legalTitles).map((page) => `/legal/${page}`),
   ];
@@ -42,7 +41,8 @@ export function resolveRoute(hash) {
   };
 }
 
-function Header({ config, path }) {
+function Header({ config }) {
+  const { t, language, setLanguage } = useT();
   const [open, setOpen] = useState(false);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
@@ -57,24 +57,25 @@ function Header({ config, path }) {
         <a
           className="wordmark"
           href="#/"
-          aria-label="AlDía, inicio"
+          aria-label={t('AlDía, inicio')}
           onClick={() => setOpen(false)}
         >
           <Wordmark />
         </a>
         <button
           className="menu-toggle"
+          aria-label={t(open ? 'Cerrar menú' : 'Menú')}
           aria-expanded={open}
           aria-controls="main-navigation"
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Cerrar menú' : 'Menú'}
+          <span className="menu-label">{t(open ? 'Cerrar menú' : 'Menú')}</span>
           <span aria-hidden="true">{open ? ' −' : ' +'}</span>
         </button>
         <nav
           id="main-navigation"
           className={open ? 'navigation navigation-open' : 'navigation'}
-          aria-label="Navegación principal"
+          aria-label={t('Navegación principal')}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               setOpen(false);
@@ -88,16 +89,9 @@ function Header({ config, path }) {
               href={`#/?seccion=${section}`}
               onClick={() => setOpen(false)}
             >
-              {label}
+              {t(label)}
             </a>
           ))}
-          <a
-            href="#/pitch"
-            aria-current={path === '/pitch' ? 'page' : undefined}
-            onClick={() => setOpen(false)}
-          >
-            Pitch
-          </a>
           <div
             className="mobile-actions"
             onClick={(event) => {
@@ -108,22 +102,36 @@ function Header({ config, path }) {
               url={config.android || config.ios ? '#/?seccion=descargar' : ''}
               className="accent"
             >
-              Descargar la app
+              {t('Descargar la app')}
             </ConfigLink>
             <ConfigLink url={config.portal} className="outline">
-              Portal municipal
+              {t('Portal municipal')}
             </ConfigLink>
           </div>
         </nav>
+        <div className="language-switch" role="group" aria-label={t('Idioma')}>
+          {['es', 'en'].map((code, index) => (
+            <Fragment key={code}>
+              {index > 0 && <span aria-hidden="true">|</span>}
+              <button
+                type="button"
+                aria-pressed={language === code}
+                onClick={() => setLanguage(code)}
+              >
+                {code.toUpperCase()}
+              </button>
+            </Fragment>
+          ))}
+        </div>
         <div className="header-actions">
           <ConfigLink
             url={config.android || config.ios ? '#/?seccion=descargar' : ''}
             className="accent"
           >
-            Descargar la app
+            {t('Descargar la app')}
           </ConfigLink>
           <ConfigLink url={config.portal} className="outline">
-            Portal municipal
+            {t('Portal municipal')}
           </ConfigLink>
         </div>
       </div>
@@ -132,16 +140,18 @@ function Header({ config, path }) {
 }
 
 function Closing({ config }) {
+  const { t } = useT();
   return (
     <div className="closing-inner container">
-      <p className="kicker">Sigamos la conversación</p>
+      <p className="kicker">{t('Sigamos la conversación')}</p>
       <h2>
-        ¿Su municipalidad{' '}
-        <span className="heading-muted">quiere probar AlDía?</span>
+        {t('¿Su municipalidad')}{' '}
+        <span className="heading-muted">{t('quiere probar AlDía?')}</span>
       </h2>
       <p>
-        Estamos construyendo una forma de conectar la evidencia ciudadana con el
-        trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.
+        {t(
+          'Estamos construyendo una forma de conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.',
+        )}
       </p>
       {config.email && (
         <a className="contact-link" href={`mailto:${config.email}`}>
@@ -152,14 +162,17 @@ function Closing({ config }) {
         <AppLinks config={config} />
       </div>
       <p className="closing-note">
-        Proyecto en desarrollo. La disponibilidad de cada acceso se indica en
-        sus botones.
+        {t(
+          'Proyecto en desarrollo. La disponibilidad de cada acceso se indica en sus botones.',
+        )}
       </p>
     </div>
   );
 }
 
 function Home({ config }) {
+  const { t } = useT();
+  const site = useSite();
   const root = useRef(null);
   useReveal(root);
   return (
@@ -167,28 +180,38 @@ function Home({ config }) {
       <section className="hero" aria-labelledby="hero-title">
         <img
           className="hero-image"
-          src="./img/k0-portada.webp"
-          alt="Calle de Guatemala al atardecer, con casas de colores, baches y un volcán al fondo."
+          src={hasSitePhoto(site) ? site.hero : './img/k0-portada.webp'}
+          alt={t(
+            hasSitePhoto(site)
+              ? site.heroAlt
+              : 'Ilustración de una calle de Guatemala; imagen local pendiente.',
+          )}
           fetchPriority="high"
           width="1600"
           height="900"
         />
         <div className="hero-content container">
           <div className="hero-copy">
-            <p className="kicker">De la calle a la solución</p>
+            <p className="kicker">{t('De la calle a la solución')}</p>
+            <p className="site-edition">
+              {t(site.country)} ·{' '}
+              {site.city ? t(site.city) : t('Ciudad por definir')}
+              {site.draft && <> · {t('Borrador regional')}</>}
+            </p>
             <h1 id="hero-title" tabIndex="-1">
-              Cada reporte de la calle llega verificado. Cada reparación queda
-              documentada.
+              {t(
+                'Problemas de la ciudad. Reportes con evidencia y seguimiento.',
+              )}
             </h1>
             <p className="hero-subtitle">
-              Ese es el horizonte de AlDía: una foto ciudadana, comprobaciones
-              automáticas y un historial que tu municipalidad puede seguir. La
-              verificación funciona con heurísticas; la foto de cierre está en
-              desarrollo.
+              {t(
+                'Baches, luminarias, basura, tragantes y banquetas: una foto para comunicar el problema y un historial para seguirlo. AlDía es un proyecto en desarrollo; las comprobaciones son heurísticas y la foto de cierre sigue pendiente.',
+              )}
             </p>
             <AppLinks config={config} />
             <a className="hero-story-link" href="#/?seccion=historia">
-              Conoce la vida de un bache <span aria-hidden="true">↓</span>
+              {t('Conoce la vida de un bache ')}
+              <span aria-hidden="true">↓</span>
             </a>
           </div>
           <div className="hero-stage">
@@ -199,44 +222,50 @@ function Home({ config }) {
               <ProductPhone priority />
             </div>
             <div className="hero-data hero-data-first">
-              <strong>~537</strong>
-              <span>
-                puntos de bacheo al mes <SourceRef number={2} />
-              </span>
+              <strong>{t('Foto')}</strong>
+              <span>{t('El problema y su ubicación')}</span>
             </div>
             <div className="hero-data hero-data-second">
-              <strong>15 %</strong>
-              <span>
-                de garantía por 18 meses <SourceRef number={1} />
-              </span>
-            </div>
-            <div className="hero-data hero-data-third">
-              <strong>178,886</strong>
-              <span>
-                atenciones en 2025 <SourceRef number={3} />
-              </span>
+              <strong>{t('Historial')}</strong>
+              <span>{t('Decisiones y seguimiento')}</span>
             </div>
           </div>
         </div>
         <p className="hero-caption">
-          Imagen ilustrativa · Producto con datos de demostración
+          {hasSitePhoto(site)
+            ? t(
+                site.illustration
+                  ? 'Imagen ilustrativa · Producto con datos de demostración'
+                  : 'Foto de la ciudad · Producto con datos de demostración',
+              )
+            : t(
+                'Ilustración de Guatemala; foto local pendiente · Producto con datos de demostración',
+              )}
+          {hasSitePhoto(site) && site.photoCredit && <> · {site.photoCredit}</>}
         </p>
       </section>
       <section id="historia" className="section story-section">
         <div className="section-heading container">
-          <p className="kicker">Una cuadra. Dos posibilidades.</p>
+          <p className="kicker">{t('Una cuadra. Dos posibilidades.')}</p>
           <h2 tabIndex="-1">
-            La vida de un bache.{' '}
+            {t('La vida de un bache.')}{' '}
             <span className="heading-muted">
-              Una cuadra. Dos posibilidades.
+              {t('Una cuadra. Dos posibilidades.')}
             </span>
           </h2>
           <p>
-            El problema no termina cuando alguien lo reporta. Sigue esta
-            historia ilustrativa desde el primer aviso hasta el cierre que
-            queremos documentar.
+            {t(
+              'El problema no termina cuando alguien lo reporta. Sigue esta historia ilustrativa desde el primer aviso hasta el cierre que queremos documentar.',
+            )}
           </p>
         </div>
+        {site.code !== 'gt' && (
+          <p className="container regional-note">
+            {t(
+              'Historia ilustrativa de Guatemala. La fuente citada describe el proceso de esa ciudad.',
+            )}
+          </p>
+        )}
         <Story />
       </section>
       <section id="problema" className="section problem-band">
@@ -255,26 +284,29 @@ function Home({ config }) {
       <section id="tecnologia" className="section technology-band">
         <div className="container">
           <div className="section-heading">
-            <p className="kicker">Tecnología con los pies en la calle</p>
+            <p className="kicker">{t('Tecnología con los pies en la calle')}</p>
             <h2>
-              Construida para conectar.{' '}
-              <span className="heading-muted">Explicada con claridad.</span>
+              {t('Construida para conectar.')}{' '}
+              <span className="heading-muted">
+                {t('Explicada con claridad.')}
+              </span>
             </h2>
             <p>
-              App Flutter, API Python y portal municipal JavaScript. Un
-              verificador heurístico comprueba la foto; las decisiones
-              municipales quedan en el historial.
+              {t(
+                'App Flutter, API Python y portal municipal JavaScript. Un verificador heurístico comprueba la foto; las decisiones municipales quedan en el historial.',
+              )}
             </p>
           </div>
           <Architecture />
           <div className="technology-summary">
             <p>
-              Open311 de lectura y exportación CSV ya disponibles. Cuentas
-              nominales, sesiones revocables y fotos sin EXIF. Reconocimiento de
-              imágenes y foto de cierre en desarrollo.
+              {t(
+                'Open311 de lectura y exportación CSV ya disponibles. Cuentas nominales, sesiones revocables y fotos sin EXIF. Reconocimiento de imágenes y foto de cierre en desarrollo.',
+              )}
             </p>
             <a className="button" href="#/tecnologia">
-              Conoce la tecnología <span aria-hidden="true">→</span>
+              {t('Conoce la tecnología ')}
+              <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>
@@ -282,24 +314,25 @@ function Home({ config }) {
       <section id="equipo" className="section team-band">
         <div className="container">
           <div className="section-heading">
-            <p className="kicker">El equipo</p>
+            <p className="kicker">{t('El equipo')}</p>
             <h2>
-              Cuatro personas.{' '}
-              <span className="heading-muted">Un trabajo compartido.</span>
+              {t('Cuatro personas.')}{' '}
+              <span className="heading-muted">
+                {t('Un trabajo compartido.')}
+              </span>
             </h2>
             <p>
-              Un equipo de estudiantes que desarrolla AlDía desde la app hasta
-              la gestión municipal.
+              {t(
+                'Un equipo de estudiantes que desarrolla AlDía desde la app hasta la gestión municipal.',
+              )}
             </p>
           </div>
           <div className="team-grid">
-            {team.map(([initials, name, role]) => (
+            {team.map(([initials, name, role, slug]) => (
               <article key={name}>
-                <span className="avatar" aria-hidden="true">
-                  {initials}
-                </span>
+                <TeamAvatar initials={initials} name={name} slug={slug} />
                 <h3>{name}</h3>
-                <p>{role}</p>
+                <p>{t(role)}</p>
               </article>
             ))}
           </div>
@@ -315,203 +348,8 @@ function Home({ config }) {
   );
 }
 
-function Pitch({ config }) {
-  const root = useRef(null);
-  const [active, setActive] = useState(0);
-  const total = 8;
-  function navigateTo(index) {
-    const blocks = root.current.querySelectorAll('[data-pitch-block]');
-    const block = blocks[Math.max(0, Math.min(total - 1, index))];
-    const heading = block.querySelector('h1, h2');
-    heading?.setAttribute('tabindex', '-1');
-    heading?.focus({ preventScroll: true });
-    block.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'instant'
-        : 'smooth',
-      block: 'start',
-    });
-    setActive(Math.max(0, Math.min(total - 1, index)));
-  }
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting);
-        if (visible.length)
-          setActive(
-            Number(visible[visible.length - 1].target.dataset.pitchBlock),
-          );
-      },
-      { rootMargin: '-15% 0px -65% 0px', threshold: 0 },
-    );
-    root.current
-      .querySelectorAll('[data-pitch-block]')
-      .forEach((block) => observer.observe(block));
-    return () => observer.disconnect();
-  }, []);
-  function onKeyDown(event) {
-    if (
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.target.closest(
-        'input, textarea, select, button, a, [contenteditable="true"]',
-      )
-    )
-      return;
-    const forward = ['ArrowRight', 'ArrowDown', 'PageDown'].includes(event.key);
-    const back = ['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key);
-    if (!forward && !back) return;
-    event.preventDefault();
-    navigateTo(active + (forward ? 1 : -1));
-  }
-  return (
-    <div className="pitch" ref={root} onKeyDown={onKeyDown}>
-      <div className="pitch-controls">
-        <span>
-          Pitch público · {active + 1} de {total}
-        </span>
-        <progress
-          aria-label="Avance de la presentación"
-          max={total}
-          value={active + 1}
-        />
-        <button
-          className="small-button"
-          disabled={active === 0}
-          onClick={() => navigateTo(active - 1)}
-          aria-label="Bloque anterior"
-        >
-          ←
-        </button>
-        <button
-          className="small-button"
-          disabled={active === total - 1}
-          onClick={() => navigateTo(active + 1)}
-          aria-label="Bloque siguiente"
-        >
-          →
-        </button>
-      </div>
-      <section className="pitch-block container" data-pitch-block="0">
-        <p className="kicker">AlDía · Presentación pública</p>
-        <h1 tabIndex="-1">
-          La calle avisa.
-          <br />
-          La evidencia debe llegar.
-        </h1>
-        <p className="lead">
-          Reportes ciudadanos, comprobaciones automáticas y seguimiento
-          municipal.
-        </p>
-        <p className="keyboard-hint">
-          Usa las flechas o AvPág / RePág para cambiar de bloque. Los controles
-          de la calculadora conservan sus teclas habituales.
-        </p>
-        <Problem />
-      </section>
-      <section className="pitch-block idea-band" data-pitch-block="1">
-        <div className="container">
-          <p className="kicker">La idea en una frase</p>
-          <h2 tabIndex="-1">
-            Menos visitas de verificación y garantías que sí se cobran
-          </h2>
-          <p className="lead">
-            Es la hipótesis que queremos poner a prueba: evidencia útil desde el
-            primer reporte y un historial que permita documentar lo que vuelve a
-            fallar.
-          </p>
-          <p>
-            El ahorro y la recuperación no están medidos. El cobro de garantías
-            depende de las condiciones del contrato, de la evidencia y del
-            procedimiento aplicable.
-          </p>
-        </div>
-      </section>
-      <section className="pitch-block container" data-pitch-block="2">
-        <p className="kicker">La misma cuadra</p>
-        <h2 tabIndex="-1">La vida de un bache</h2>
-        <div className="pitch-story">
-          <div>
-            <h3>Hoy</h3>
-            <p>
-              Bache, visita, parche. Si vuelve a fallar, hace falta reconstruir
-              qué pasó.
-            </p>
-            <div className="pitch-film">
-              {[0, 1, 2, 3].map((frame) => (
-                <Photo frame={frame} key={frame} />
-              ))}
-            </div>
-          </div>
-          <div>
-            <h3>Con AlDía</h3>
-            <p>
-              Foto ciudadana → comprobaciones → portal e historial → cierre con
-              foto y fecha como objetivo en desarrollo.
-            </p>
-            <div className="pitch-film">
-              {[4, 5].map((frame) => (
-                <Photo frame={frame} key={frame} />
-              ))}
-            </div>
-            <p className="muted">
-              Las escenas son ilustrativas. La foto de cierre todavía no se
-              puede cargar como evidencia separada.
-            </p>
-          </div>
-        </div>
-      </section>
-      <section className="pitch-block solution-band" data-pitch-block="3">
-        <div className="container">
-          <Solution />
-        </div>
-      </section>
-      <section className="pitch-block container" data-pitch-block="4">
-        <Municipalities config={config} />
-      </section>
-      <section className="pitch-block calculator-band" data-pitch-block="5">
-        <div className="container">
-          <Calculator />
-        </div>
-      </section>
-      <section className="pitch-block container" data-pitch-block="6">
-        <p className="kicker">Un piloto para aprender</p>
-        <h2 tabIndex="-1">
-          Una o dos zonas.
-          <br />
-          Tres meses de evidencia.
-        </h2>
-        <p className="lead">
-          Una prueba acotada permitiría medir el cambio frente al proceso
-          habitual, revisar los rechazos y ajustar el flujo con el personal
-          municipal.
-        </p>
-        <ul className="pilot-metrics">
-          <li>Visitas de verificación evitadas</li>
-          <li>Tiempos de atención y resolución</li>
-          <li>Rechazos del verificador y sus motivos</li>
-          <li>Reparaciones que vuelven a fallar</li>
-        </ul>
-        <p>
-          El protocolo de medición, la protección de datos y el registro de
-          evidencia de cierre deben definirse antes de iniciar. El seguimiento
-          de garantías puede requerir un horizonte mayor que el piloto.
-        </p>
-      </section>
-      <section className="pitch-block closing" data-pitch-block="7">
-        <Closing config={config} />
-      </section>
-      <div className="container section">
-        <Sources />
-      </div>
-    </div>
-  );
-}
-
-function Footer() {
+function Footer({ config }) {
+  const { t } = useT();
   return (
     <footer className="footer-shell">
       <div className="site-footer container">
@@ -519,24 +357,30 @@ function Footer() {
           <a className="wordmark" href="#/">
             <Wordmark onDark />
           </a>
-          <p>La evidencia sigue. La ciudad avanza.</p>
+          <p>{t('La evidencia sigue. La ciudad avanza.')}</p>
         </div>
-        <nav aria-label="Navegación del pie">
-          <p className="footer-label">El proyecto</p>
-          <a href="#/">Inicio</a>
-          <a href="#/?seccion=historia">Historia</a>
-          <a href="#/tecnologia">Tecnología</a>
-          <a href="#/pitch">Pitch</a>
+        <nav aria-label={t('Navegación del pie')}>
+          <p className="footer-label">{t('El proyecto')}</p>
+          <a href="#/">{t('Inicio')}</a>
+          <a href="#/?seccion=historia">{t('Historia')}</a>
+          <a href="#/tecnologia">{t('Tecnología')}</a>
         </nav>
-        <nav aria-label="Documentos legales">
-          <p className="footer-label">Legal</p>
-          <a href="#/legal/privacidad">Privacidad</a>
-          <a href="#/legal/terminos">Términos de uso</a>
-          <a href="#/legal/aviso">Aviso legal</a>
+        <nav aria-label={t('Documentos legales')}>
+          <p className="footer-label">{t('Legal')}</p>
+          <a href="#/legal/privacidad">{t('Privacidad')}</a>
+          <a href="#/legal/terminos">{t('Términos de uso')}</a>
+          <a href="#/legal/aviso">{t('Aviso legal')}</a>
         </nav>
         <div className="footer-bottom">
-          <span>© 2026 Equipo AlDía</span>
-          <span>Proyecto en desarrollo</span>
+          <span>{t('Equipo AlDía')}</span>
+          <span>{t('Proyecto en desarrollo')}</span>
+          <span>
+            {config.email ? (
+              <a href={`mailto:${config.email}`}>{config.email}</a>
+            ) : (
+              t('Contacto pendiente de publicación')
+            )}
+          </span>
         </div>
       </div>
       <div className="footer-wordmark" aria-hidden="true">
@@ -546,9 +390,20 @@ function Footer() {
   );
 }
 
-export default function App({ config = readConfig() }) {
+function AppContent({ config }) {
+  const { t, language } = useT();
   const [route, setRoute] = useState(() => resolveRoute(window.location.hash));
   const previousPath = useRef(null);
+  useEffect(() => {
+    const title =
+      route.path === '/'
+        ? 'De la calle a la solución'
+        : route.path === '/tecnologia'
+          ? 'Tecnología'
+          : legalTitles[route.path.split('/')[2]] || 'Página no encontrada';
+    document.title = `AlDía — ${t(title)}`;
+  }, [route.path, language]);
+
   useEffect(() => {
     const change = () => setRoute(resolveRoute(window.location.hash));
     const repeatAnchor = (event) => {
@@ -569,15 +424,6 @@ export default function App({ config = readConfig() }) {
     };
   }, []);
   useEffect(() => {
-    const title =
-      route.path === '/'
-        ? 'De la calle a la solución'
-        : route.path === '/pitch'
-          ? 'Pitch público'
-          : route.path === '/tecnologia'
-            ? 'Tecnología'
-            : legalTitles[route.path.split('/')[2]] || 'Página no encontrada';
-    document.title = `AlDía — ${title}`;
     const changedPath = previousPath.current !== route.path;
     previousPath.current = route.path;
     const frame = requestAnimationFrame(() => {
@@ -607,29 +453,56 @@ export default function App({ config = readConfig() }) {
           document.getElementById('contenido').focus();
         }}
       >
-        Saltar al contenido
+        {t('Saltar al contenido')}
       </a>
-      <Header config={config} path={route.path} />
+      <Header config={config} />
       <main id="contenido" tabIndex="-1">
         {route.path === '/' ? (
           <Home config={config} />
-        ) : route.path === '/pitch' ? (
-          <Pitch config={config} />
         ) : route.path === '/tecnologia' ? (
           <Technology />
         ) : route.path.startsWith('/legal/') ? (
           <Legal page={route.path.split('/')[2]} config={config} />
         ) : (
           <section className="container section not-found">
-            <h1 tabIndex="-1">Página no encontrada</h1>
-            <p>El enlace no corresponde a una página de AlDía.</p>
+            <h1 tabIndex="-1">{t('Página no encontrada')}</h1>
+            <p>{t('El enlace no corresponde a una página de AlDía.')}</p>
             <a className="button" href="#/">
-              Volver al inicio
+              {t('Volver al inicio')}
             </a>
           </section>
         )}
       </main>
-      <Footer />
+      <Footer config={config} />
     </>
+  );
+}
+
+export function TeamAvatar({ initials, name, slug, photos = teamPhotos }) {
+  const [failed, setFailed] = useState(false);
+  return photos.includes(slug) && !failed ? (
+    <img
+      className="team-photo"
+      src={`./img/team/${slug}.webp`}
+      alt={name}
+      width="512"
+      height="512"
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  ) : (
+    <span className="avatar" aria-hidden="true">
+      {initials}
+    </span>
+  );
+}
+
+export default function App({ config = readConfig() }) {
+  return (
+    <SiteProvider site={selectSite()}>
+      <LanguageProvider>
+        <AppContent config={config} />
+      </LanguageProvider>
+    </SiteProvider>
   );
 }

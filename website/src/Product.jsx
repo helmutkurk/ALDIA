@@ -1,6 +1,8 @@
+import { useT } from './i18n.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 
-export function ProductPhone({ screen = 'app-home', priority = false }) {
+export function PhoneFrame({ screen = 'app-home', priority = false }) {
+  const { t } = useT();
   const descriptions = {
     'app-home':
       'Inicio de la app AlDía con las opciones de reportar y explorar.',
@@ -13,7 +15,7 @@ export function ProductPhone({ screen = 'app-home', priority = false }) {
       <span className="phone-island" aria-hidden="true" />
       <img
         src={`./img/product/${screen}.webp`}
-        alt={descriptions[screen]}
+        alt={t(descriptions[screen])}
         width="1080"
         height="2400"
         loading={priority ? 'eager' : 'lazy'}
@@ -23,6 +25,7 @@ export function ProductPhone({ screen = 'app-home', priority = false }) {
 }
 
 export function ProductBrowser({ screen = 'portal-map', priority = false }) {
+  const { t } = useT();
   const descriptions = {
     'portal-map':
       'Portal AlDía: lista de reportes y mapa de Ciudad de Guatemala.',
@@ -39,12 +42,12 @@ export function ProductBrowser({ screen = 'portal-map', priority = false }) {
           <i />
           <i />
         </span>
-        <span>portal.aldia</span>
+        <span>{t('portal.aldia')}</span>
         <span>↗</span>
       </div>
       <img
         src={`./img/product/${screen}.webp`}
-        alt={descriptions[screen]}
+        alt={t(descriptions[screen])}
         width="1600"
         height={screen === 'portal-stats' ? '715' : '1000'}
         loading={priority ? 'eager' : 'lazy'}
@@ -54,6 +57,7 @@ export function ProductBrowser({ screen = 'portal-map', priority = false }) {
 }
 
 export function BeforeAfter() {
+  const { t } = useT();
   const id = useId();
   const [position, setPosition] = useState(50);
   const overlay = useRef(null);
@@ -67,7 +71,7 @@ export function BeforeAfter() {
       <div className="comparison-images">
         <img
           src="./img/k6-cierre.webp"
-          alt="Después: reparación terminada en la misma cuadra."
+          alt={t('Después: reparación terminada en la misma cuadra.')}
           loading="lazy"
           width="1600"
           height="900"
@@ -76,29 +80,35 @@ export function BeforeAfter() {
           ref={overlay}
           className="comparison-before"
           src="./img/k1-bache.webp"
-          alt="Antes: bache abierto frente a las casas de la cuadra."
+          alt={t('Antes: bache abierto frente a las casas de la cuadra.')}
           loading="lazy"
           width="1600"
           height="900"
         />
-        <span className="comparison-label comparison-label-before">Antes</span>
-        <span className="comparison-label comparison-label-after">Después</span>
+        <span className="comparison-label comparison-label-before">
+          {t('Antes')}
+        </span>
+        <span className="comparison-label comparison-label-after">
+          {t('Después')}
+        </span>
         <span ref={divider} className="comparison-divider" aria-hidden="true">
           <span>↔</span>
         </span>
       </div>
-      <label htmlFor={id}>Desliza para comparar el antes y el después</label>
+      <label htmlFor={id}>
+        {t('Desliza para comparar el antes y el después')}
+      </label>
       <input
         id={id}
         type="range"
         min="0"
         max="100"
         value={position}
-        aria-valuetext={`${position} % de la imagen anterior`}
+        aria-valuetext={t('{position} % de la imagen anterior', { position })}
         onChange={(event) => setPosition(Number(event.target.value))}
       />
       <figcaption>
-        Imágenes ilustrativas · Foto de cierre en desarrollo.
+        {t('Imágenes ilustrativas · Foto de cierre en desarrollo.')}
       </figcaption>
     </figure>
   );
@@ -139,3 +149,5 @@ export function useReveal(root) {
     };
   }, [root]);
 }
+
+export const ProductPhone = PhoneFrame;
