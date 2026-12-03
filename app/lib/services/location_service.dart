@@ -5,6 +5,11 @@ abstract class LocationService {
   Future<LatLng?> currentPosition();
 }
 
+/// A passive location lookup that never requests permission or a new GPS fix.
+abstract interface class LastKnownLocation {
+  Future<LatLng?> lastKnownPosition();
+}
+
 enum LocationIssue { denied, deniedForever, serviceOff, unavailable }
 
 class LocationFix {
@@ -22,8 +27,20 @@ abstract interface class LocationDiagnostics {
 }
 
 class GeolocatorLocationService
-    implements LocationService, LocationDiagnostics {
+    implements LocationService, LocationDiagnostics, LastKnownLocation {
   const GeolocatorLocationService();
+
+  @override
+  Future<LatLng?> lastKnownPosition() async {
+    try {
+      final position = await Geolocator.getLastKnownPosition();
+      return position == null
+          ? null
+          : LatLng(position.latitude, position.longitude);
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Future<LatLng?> currentPosition() async => (await locate()).position;

@@ -52,6 +52,30 @@ class ApiClient {
     return value is num ? value.toInt() : null;
   }
 
+  /// The filtered list total avoids counting only the newest page of reports.
+  Future<int?> reportsTodayCount({
+    required LatLng southWest,
+    required LatLng northEast,
+    required DateTime now,
+  }) async {
+    // Guatemala is UTC-6 all year, independent of the device's time zone.
+    final day = now.toUtc().subtract(const Duration(hours: 6));
+    final date = day.toIso8601String().substring(0, 10);
+    final uri = Uri.parse('$_baseUrl/reports').replace(
+      queryParameters: {
+        'bbox':
+            '${southWest.longitude},${southWest.latitude},${northEast.longitude},${northEast.latitude}',
+        'created_from': date,
+        'created_to': date,
+        'limit': '1',
+      },
+    );
+    final json =
+        jsonDecode(await _send(() => _client.get(uri))) as Map<String, Object?>;
+    final total = json['total'];
+    return total is int && total >= 0 ? total : null;
+  }
+
   Future<List<ReportCategory>> categories() async {
     final decoded = jsonDecode(
       await _send(() => _client.get(Uri.parse('$_baseUrl/categories'))),
