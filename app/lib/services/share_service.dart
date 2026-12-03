@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../core/strings.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -11,11 +13,14 @@ class ShareService {
   );
 
   /// Opens sharing when available, otherwise copies the public report link.
-  static Future<bool> shareReport(String id) async {
+  static Future<bool> shareReport(
+    String id, {
+    LocalizedStrings strings = const LocalizedStrings('es'),
+  }) async {
     final url = Uri.parse(_portalUrl)
         .replace(fragment: '/reports/$id')
         .toString();
-    final text = 'Mira este reporte en AlDía: $url';
+    final text = strings.shareMessage(url);
     try {
       if (!kIsWeb &&
           (defaultTargetPlatform == TargetPlatform.android ||

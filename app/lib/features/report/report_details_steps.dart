@@ -25,7 +25,7 @@ class NoteStep extends StatelessWidget {
               controller.photo!.bytes,
               height: 120,
               fit: BoxFit.contain,
-              semanticLabel: S.photoAlternative,
+              semanticLabel: S.of(context).photoAlternative,
               errorBuilder: (_, _, _) => const Icon(Icons.photo),
             ),
           ),
@@ -39,9 +39,9 @@ class NoteStep extends StatelessWidget {
         minLines: 3,
         maxLines: 8,
         onChanged: controller.setNote,
-        decoration: const InputDecoration(
-          labelText: S.noteLabel,
-          hintText: S.noteHint,
+        decoration: InputDecoration(
+          labelText: S.of(context).noteLabel,
+          hintText: S.of(context).noteHint,
         ),
       ),
     ],
@@ -68,7 +68,7 @@ class ReviewStep extends StatelessWidget {
                 c.photo!.bytes,
                 height: 200,
                 fit: BoxFit.contain,
-                semanticLabel: S.photoAlternative,
+                semanticLabel: S.of(context).photoAlternative,
                 errorBuilder: (_, _, _) => const Icon(Icons.photo),
               ),
             ),
@@ -76,7 +76,7 @@ class ReviewStep extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => c.edit(FlowStep.photo),
-            child: const Text('${S.edit}: ${S.stepPhoto}'),
+            child: Text('${S.of(context).edit}: ${S.of(context).stepPhoto}'),
           ),
         ],
         const SizedBox(height: 24),
@@ -93,13 +93,14 @@ class ReviewStep extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _ReviewGroup(
-                label: 'Ubicación',
+                label: S.of(context).text('Ubicación'),
                 value: PlaceText(
                   position: c.position,
                   label: c.placeLabel,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
-                editLabel: '${S.edit}: ${S.stepLocation}',
+                editLabel:
+                    '${S.of(context).edit}: ${S.of(context).stepLocation}',
                 onEdit: () => c.edit(FlowStep.location),
               ),
               const Padding(
@@ -107,12 +108,13 @@ class ReviewStep extends StatelessWidget {
                 child: Divider(height: 1),
               ),
               _ReviewGroup(
-                label: 'Categoría',
+                label: S.of(context).text('Categoría'),
                 value: Text(
-                  categoryById(c.categoryId!).label,
+                  categoryById(c.categoryId!).labelFor(context),
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
-                editLabel: '${S.edit}: ${S.stepCategory}',
+                editLabel:
+                    '${S.of(context).edit}: ${S.of(context).stepCategory}',
                 onEdit: () => c.edit(FlowStep.category),
               ),
               const Padding(
@@ -120,12 +122,14 @@ class ReviewStep extends StatelessWidget {
                 child: Divider(height: 1),
               ),
               _ReviewGroup(
-                label: 'Descripción (opcional)',
+                label: S.of(context).text('Descripción (opcional)'),
                 value: Text(
-                  c.note.isEmpty ? 'Sin descripción' : c.note,
+                  c.note.isEmpty
+                      ? S.of(context).text('Sin descripción')
+                      : c.note,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
-                editLabel: '${S.edit}: ${S.stepNote}',
+                editLabel: '${S.of(context).edit}: ${S.of(context).stepNote}',
                 onEdit: () => c.edit(FlowStep.note),
               ),
             ],
@@ -133,12 +137,16 @@ class ReviewStep extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          S.uploadSize((c.photo?.bytes.length ?? 0) + 1024 + c.note.length * 4),
+          S
+              .of(context)
+              .uploadSize(
+                (c.photo?.bytes.length ?? 0) + 1024 + c.note.length * 4,
+              ),
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 8),
-        const FlowNotice(S.publicPhotoNotice),
+        FlowNotice(S.of(context).publicPhotoNotice),
       ],
     );
   }

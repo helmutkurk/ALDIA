@@ -1,3 +1,5 @@
+import '../../core/strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/text_x.dart';
@@ -16,7 +18,7 @@ class SummaryRow extends StatelessWidget {
     final style = Theme.of(context).textTheme.bodyMedium;
     final Widget place = c.placeLabel.isUsable || c.locationConfirmed
         ? PlaceText(position: c.position, label: c.placeLabel, style: style)
-        : Text('Elige el lugar del problema', style: style);
+        : Text(S.of(context).text('Elige el lugar del problema'), style: style);
     final category = c.categories
         .where((item) => item.id == c.categoryId)
         .firstOrNull;
@@ -47,7 +49,7 @@ class SummaryRow extends StatelessWidget {
                   if (category != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      category.label,
+                      category.labelFor(context),
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),

@@ -1,3 +1,5 @@
+import '../core/strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -63,7 +65,9 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
         type: MaterialType.transparency,
         child: Semantics(
           container: true,
-          label: 'Algo salió mal. Reiniciar la app debería solucionarlo.',
+          label: S
+              .of(context)
+              .text('Algo salió mal. Reiniciar la app debería solucionarlo.'),
           child: ExcludeSemantics(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -119,7 +123,7 @@ class _FullView extends StatelessWidget {
         _Badge(size: 104, copied: copied),
         const SizedBox(height: 24),
         Text(
-          'Algo salió mal',
+          S.of(context).text('Algo salió mal'),
           textAlign: TextAlign.center,
           style: tt.titleLarge?.copyWith(
             color: cs.onPrimaryContainer,
@@ -128,7 +132,7 @@ class _FullView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Reiniciar la app debería solucionarlo.',
+          S.of(context).text('Reiniciar la app debería solucionarlo.'),
           textAlign: TextAlign.center,
           style: tt.bodyMedium?.copyWith(
             color: cs.onPrimaryContainer.withValues(alpha: 0.75),

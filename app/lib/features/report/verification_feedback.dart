@@ -8,16 +8,20 @@ class VerificationFeedback {
   final String fix;
 }
 
-VerificationFeedback feedbackFor(VerificationCheck check, String category) {
-  final title = S.checkTitles[check.name] ?? S.checks;
-  if (check.passed) return VerificationFeedback(title, S.checkPassed, '');
+VerificationFeedback feedbackFor(
+  VerificationCheck check,
+  String category, {
+  LocalizedStrings strings = const LocalizedStrings('es'),
+}) {
+  final title = strings.checkTitles[check.name] ?? strings.checks;
+  if (check.passed) return VerificationFeedback(title, strings.checkPassed, '');
   final (reason, fix) = switch (check.name) {
-    'category' => (S.categoryReason(category), S.categoryFix),
-    'place' => (S.placeReason, S.placeFix),
-    'duplicate' => (S.duplicateReason, S.duplicateFix),
-    'freshness' => (S.freshnessReason, S.freshnessFix),
-    'image' => (S.imageReason, S.imageFix),
-    _ => (S.checkUnknown, S.checkUnknownFix),
+    'category' => (strings.categoryReason(category), strings.categoryFix),
+    'place' => (strings.placeReason, strings.placeFix),
+    'duplicate' => (strings.duplicateReason, strings.duplicateFix),
+    'freshness' => (strings.freshnessReason, strings.freshnessFix),
+    'image' => (strings.imageReason, strings.imageFix),
+    _ => (strings.checkUnknown, strings.checkUnknownFix),
   };
   return VerificationFeedback(title, reason, fix);
 }

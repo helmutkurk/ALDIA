@@ -1,3 +1,5 @@
+import '../../core/strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pub_semver/pub_semver.dart';
@@ -104,7 +106,7 @@ Future<void> showChangelogIfNeeded(
   await showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Novedades de Aldia'),
+      title: Text(S.of(context).text('Novedades de Aldia')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -113,7 +115,7 @@ Future<void> showChangelogIfNeeded(
             for (final change in changes)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text('• $change'),
+                child: Text('• ${S.of(context).text(change)}'),
               ),
           ],
         ),
@@ -121,7 +123,7 @@ Future<void> showChangelogIfNeeded(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Entendido'),
+          child: Text(S.of(context).text('Entendido')),
         ),
       ],
     ),

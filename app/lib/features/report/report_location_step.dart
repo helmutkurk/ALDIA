@@ -54,10 +54,10 @@ class _LocationStepState extends State<LocationStep> {
   Widget build(BuildContext context) {
     final c = widget.controller;
     final issue = switch (c.locationIssue) {
-      LocationIssue.denied => S.locationDenied,
-      LocationIssue.deniedForever => S.locationDeniedForever,
-      LocationIssue.serviceOff => S.locationServiceOff,
-      LocationIssue.unavailable => S.locationUnavailable,
+      LocationIssue.denied => S.of(context).locationDenied,
+      LocationIssue.deniedForever => S.of(context).locationDeniedForever,
+      LocationIssue.serviceOff => S.of(context).locationServiceOff,
+      LocationIssue.unavailable => S.of(context).locationUnavailable,
       null => null,
     };
     return Column(
@@ -69,7 +69,7 @@ class _LocationStepState extends State<LocationStep> {
         ),
         const SizedBox(height: 12),
         Text(
-          S.locationHint,
+          S.of(context).locationHint,
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
@@ -90,7 +90,7 @@ class _LocationStepState extends State<LocationStep> {
           child: SizedBox(
             height: 260,
             child: Semantics(
-              label: S.pinAlternative,
+              label: S.of(context).pinAlternative,
               child: FlutterMap(
                 mapController: _map,
                 options: MapOptions(
@@ -146,13 +146,13 @@ class _LocationStepState extends State<LocationStep> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           MapLayersButton(
-                            overlay: 'Precisión del GPS',
+                            overlay: S.of(context).text('Precisión del GPS'),
                             visible: _showAccuracy,
                             onChanged: (value) =>
                                 setState(() => _showAccuracy = value),
                           ),
                           IconButton(
-                            tooltip: 'Acercar mapa',
+                            tooltip: S.of(context).text('Acercar mapa'),
                             onPressed: !_mapReady
                                 ? null
                                 : () => _map.move(
@@ -162,7 +162,7 @@ class _LocationStepState extends State<LocationStep> {
                             icon: const Icon(Icons.add),
                           ),
                           IconButton(
-                            tooltip: 'Alejar mapa',
+                            tooltip: S.of(context).text('Alejar mapa'),
                             onPressed: !_mapReady
                                 ? null
                                 : () => _map.move(
@@ -172,7 +172,7 @@ class _LocationStepState extends State<LocationStep> {
                             icon: const Icon(Icons.remove),
                           ),
                           IconButton(
-                            tooltip: S.useMyLocation,
+                            tooltip: S.of(context).useMyLocation,
                             onPressed: c.locating ? null : c.useMyLocation,
                             icon: const Icon(Icons.my_location),
                           ),
@@ -187,24 +187,24 @@ class _LocationStepState extends State<LocationStep> {
         ),
         const SizedBox(height: 8),
         Text(
-          '© OpenStreetMap contributors · búsqueda y mapa',
+          S.of(context).text('© OpenStreetMap contributors · búsqueda y mapa'),
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
-        if (c.locating) const FlowNotice(S.locating),
+        if (c.locating) FlowNotice(S.of(context).locating),
         if (issue != null) FlowNotice(issue, kind: BannerKind.warning),
         if (c.locationIssue == LocationIssue.deniedForever)
           OutlinedButton(
             onPressed: c.openLocationSettings,
-            child: const Text(S.openSettings),
+            child: Text(S.of(context).openSettings),
           ),
-        if (c.accuracy != null) Text(S.accuracy(c.accuracy!)),
+        if (c.accuracy != null) Text(S.of(context).accuracy(c.accuracy!)),
         if ((c.accuracy ?? 0) > 50)
-          const FlowNotice(S.poorAccuracy, kind: BannerKind.warning),
+          FlowNotice(S.of(context).poorAccuracy, kind: BannerKind.warning),
         TextButton.icon(
           onPressed: c.locating ? null : c.useMyLocation,
           icon: const Icon(Icons.my_location),
-          label: const Text(S.useMyLocation),
+          label: Text(S.of(context).useMyLocation),
         ),
       ],
     );
@@ -226,14 +226,14 @@ class _OfflineMapNotice extends StatelessWidget {
     final service = connectivity;
     if (service == null) {
       return tilesFailed
-          ? const FlowNotice(S.mapOffline, kind: BannerKind.warning)
+          ? FlowNotice(S.of(context).mapOffline, kind: BannerKind.warning)
           : const SizedBox.shrink();
     }
     return StreamBuilder<bool>(
       stream: service.changes,
       initialData: service.isOnline,
       builder: (context, snapshot) => snapshot.data == false || tilesFailed
-          ? const FlowNotice(S.mapOffline, kind: BannerKind.warning)
+          ? FlowNotice(S.of(context).mapOffline, kind: BannerKind.warning)
           : const SizedBox.shrink(),
     );
   }

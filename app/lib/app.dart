@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:provider/provider.dart';
 
 import 'core/strings.dart';
+import 'core/app_preferences.dart';
 import 'core/theme.dart';
 import 'features/changelog/changelog.dart';
 import 'data/clusters_api.dart';
@@ -38,6 +39,7 @@ class AldiaApp extends StatefulWidget {
     this.showOnboarding = false,
     this.onOnboardingDone,
     this.changelog,
+    this.preferences,
   });
 
   final ReportRepository repository;
@@ -60,12 +62,14 @@ class AldiaApp extends StatefulWidget {
 
   /// Shows "Novedades" on the first open after an update.
   final ChangelogController? changelog;
+  final AppPreferences? preferences;
 
   @override
   State<AldiaApp> createState() => _AldiaAppState();
 }
 
 class _AldiaAppState extends State<AldiaApp> with WidgetsBindingObserver {
+  late final _preferences = widget.preferences ?? AppPreferences();
   late bool _onboarding = widget.showOnboarding;
 
   @override
@@ -79,6 +83,7 @@ class _AldiaAppState extends State<AldiaApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (widget.preferences == null) _preferences.dispose();
     super.dispose();
   }
 
@@ -106,6 +111,7 @@ class _AldiaAppState extends State<AldiaApp> with WidgetsBindingObserver {
     ) = widget;
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider<AppPreferences>.value(value: _preferences),
         Provider<ReportRepository>.value(value: repository),
         Provider<LocationService>.value(value: location),
         Provider<GeocoderService?>.value(value: widget.geocoder),
@@ -119,37 +125,41 @@ class _AldiaAppState extends State<AldiaApp> with WidgetsBindingObserver {
           value: tileProvider ?? NetworkTileProvider(),
         ),
       ],
-      child: MaterialApp(
-        title: S.appName,
-        // Light only, as in the Figma designs. buildDarkTheme() stays for
-        // a later opt-in.
-        theme: buildTheme(),
-        themeMode: ThemeMode.light,
-        scrollBehavior: const AlwaysScrollbarBehavior(),
-        debugShowCheckedModeBanner: false,
-        locale: const Locale('es', 'GT'),
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('es', 'GT'), Locale('es')],
-        home: _onboarding
-            ? OnboardingScreen(onDone: _finishOnboarding)
-            : ListenableBuilder(
-                // Logging out returns to the login screen.
-                listenable: Listenable.merge([
-                  repository.auth,
-                  repository.testAccount,
-                ]),
-                builder: (context, _) =>
-                    repository.requireCitizenLogin && !repository.hasAccount
-                    ? CitizenLoginScreen(
-                        auth: repository.auth,
-                        onTestAccount: repository.testAccount?.start,
-                      )
-                    : HomeScreen(changelog: widget.changelog),
-              ),
+      child: ListenableBuilder(
+        listenable: _preferences,
+        builder: (context, _) => MaterialApp(
+          title: S.appName,
+          theme: buildTheme(),
+          darkTheme: buildDarkTheme(),
+          themeMode: _preferences.themeMode,
+          themeAnimationDuration: Duration.zero,
+          scrollBehavior: const AlwaysScrollbarBehavior(),
+          debugShowCheckedModeBanner: false,
+          locale: _preferences.locale,
+          localizationsDelegates: const [
+            S.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('es', 'GT'), Locale('en')],
+          home: _onboarding
+              ? OnboardingScreen(onDone: _finishOnboarding)
+              : ListenableBuilder(
+                  // Logging out returns to the login screen.
+                  listenable: Listenable.merge([
+                    repository.auth,
+                    repository.testAccount,
+                  ]),
+                  builder: (context, _) =>
+                      repository.requireCitizenLogin && !repository.hasAccount
+                      ? CitizenLoginScreen(
+                          auth: repository.auth,
+                          onTestAccount: repository.testAccount?.start,
+                        )
+                      : HomeScreen(changelog: widget.changelog),
+                ),
+        ),
       ),
     );
   }

@@ -56,8 +56,9 @@ class _MapViewState extends State<MapView> {
       _controller.move(point, 16);
     } else {
       unawaited(HapticsHelper.error());
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(S.locationUnavailable)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(S.of(context).locationUnavailable)),
+      );
     }
   }
 
@@ -75,7 +76,7 @@ class _MapViewState extends State<MapView> {
     FocusManager.instance.primaryFocus?.unfocus();
     return showModalBottomSheet<void>(
       context: context,
-      barrierLabel: S.close,
+      barrierLabel: S.of(context).close,
       sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
           ? AnimationStyle.noAnimation
           : null,
@@ -101,7 +102,7 @@ class _MapViewState extends State<MapView> {
         if (mounted) {
           unawaited(HapticsHelper.error());
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text(S.loadError)));
+              .showSnackBar(SnackBar(content: Text(S.of(context).loadError)));
         }
       }
       return;
@@ -109,7 +110,7 @@ class _MapViewState extends State<MapView> {
     FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet<void>(
       context: context,
-      barrierLabel: S.close,
+      barrierLabel: S.of(context).close,
       isScrollControlled: true,
       showDragHandle: true,
       sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
@@ -135,7 +136,7 @@ class _MapViewState extends State<MapView> {
     return Stack(
       children: [
         Semantics(
-          label: S.mapAlternative,
+          label: S.of(context).mapAlternative,
           child: FlutterMap(
             mapController: _controller,
             options: MapOptions(
@@ -179,7 +180,7 @@ class _MapViewState extends State<MapView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (state.loading && _ready)
-                const _Floating(child: AldiaBanner(S.mapLoading))
+                _Floating(child: AldiaBanner(S.of(context).mapLoading))
               else if (state.failed && !state.showsClusters)
                 _Floating(
                   child: Semantics(
@@ -187,24 +188,29 @@ class _MapViewState extends State<MapView> {
                     onTap: widget.query.retry,
                     child: GestureDetector(
                       onTap: widget.query.retry,
-                      child: const AldiaBanner(
-                        S.mapError,
+                      child: AldiaBanner(
+                        S.of(context).mapError,
                         kind: BannerKind.error,
                       ),
                     ),
                   ),
                 )
               else if (_ready && state.pins.isEmpty && state.clusters.isEmpty)
-                const _Floating(
-                  child: AldiaBanner(S.mapEmpty, kind: BannerKind.warning),
+                _Floating(
+                  child: AldiaBanner(
+                    S.of(context).mapEmpty,
+                    kind: BannerKind.warning,
+                  ),
                 ),
               if (state.clustersUnavailable)
-                const _Floating(child: AldiaBanner(S.mapFallback)),
+                _Floating(child: AldiaBanner(S.of(context).mapFallback)),
               if (!state.showsClusters &&
                   state.hasMore &&
                   !state.loading &&
                   !state.failed)
-                _Floating(child: AldiaBanner(S.mapCapped(state.loaded))),
+                _Floating(
+                  child: AldiaBanner(S.of(context).mapCapped(state.loaded)),
+                ),
             ],
           ),
         ),
@@ -224,7 +230,7 @@ class _MapViewState extends State<MapView> {
               _Floating(
                 radius: 26,
                 child: IconButton(
-                  tooltip: S.useMyLocation,
+                  tooltip: S.of(context).useMyLocation,
                   onPressed: _locate,
                   icon: const Icon(Icons.my_location),
                 ),
@@ -233,7 +239,7 @@ class _MapViewState extends State<MapView> {
               _Floating(
                 radius: 26,
                 child: MapLayersButton(
-                  overlay: 'Reportes de la comunidad',
+                  overlay: S.of(context).text('Reportes de la comunidad'),
                   visible: _showReports,
                   onChanged: (value) => setState(() => _showReports = value),
                 ),
@@ -289,7 +295,10 @@ class _Legend extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: Text(S.legendTitle, style: theme.textTheme.labelLarge),
+              child: Text(
+                S.of(context).legendTitle,
+                style: theme.textTheme.labelLarge,
+              ),
             ),
             for (final group in const ['open', 'in_work', 'resolved', 'closed'])
               Padding(
@@ -300,7 +309,7 @@ class _Legend extends StatelessWidget {
                     StatusDot(state: stateGroups[group]!.$2),
                     const SizedBox(width: AldiaSpace.s),
                     Text(
-                      stateGroups[group]!.$1,
+                      S.of(context).text(stateGroups[group]!.$1),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -372,7 +381,7 @@ class _ReportPinsMapState extends State<ReportPinsMap> {
   Widget build(BuildContext context) => Stack(
     children: [
       Semantics(
-        label: S.mapAlternative,
+        label: S.of(context).mapAlternative,
         child: FlutterMap(
           mapController: _controller,
           options: MapOptions(
@@ -417,7 +426,7 @@ class _ZoomControls extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          tooltip: S.zoomIn,
+          tooltip: S.of(context).zoomIn,
           onPressed: () => controller.move(
             controller.camera.center,
             (controller.camera.zoom + 1).clamp(3, 19),
@@ -426,7 +435,7 @@ class _ZoomControls extends StatelessWidget {
         ),
         const SizedBox(width: 32, child: Divider(height: 1)),
         IconButton(
-          tooltip: S.zoomOut,
+          tooltip: S.of(context).zoomOut,
           onPressed: () => controller.move(
             controller.camera.center,
             (controller.camera.zoom - 1).clamp(3, 19),

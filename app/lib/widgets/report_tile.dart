@@ -33,7 +33,7 @@ class ReportTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final category = categoryById(report.category);
-    final state = citizenStateFor(report.citizenState);
+    final state = citizenStateFor(report.citizenState, strings: S.of(context));
     final repository = context.read<ReportRepository>();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -49,7 +49,8 @@ class ReportTile extends StatelessWidget {
             children: [
               Semantics(
                 button: true,
-                label: '${category.label}. ${state.label}. Ver detalle',
+                label:
+                    '${category.labelFor(context)}. ${state.label}. ${S.of(context).viewDetail}',
                 child: InkWell(
                   onTap: onTap,
                   child: Column(
@@ -61,10 +62,12 @@ class ReportTile extends StatelessWidget {
                           child: ReportPhoto(
                             url: repository.thumbnailUrl(report),
                             fit: BoxFit.cover,
-                            semanticLabel: S.photoLabel(
-                              category.label,
-                              state.label,
-                            ),
+                            semanticLabel: S
+                                .of(context)
+                                .photoLabel(
+                                  category.labelFor(context),
+                                  state.label,
+                                ),
                           ),
                         ),
                       ),
@@ -98,13 +101,13 @@ class ReportTile extends StatelessWidget {
                             const SizedBox(height: AldiaSpace.s),
                             if (updated)
                               Text(
-                                S.mineUpdated,
+                                S.of(context).mineUpdated,
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
                               ),
                             Text(
-                              category.label,
+                              category.labelFor(context),
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -129,7 +132,9 @@ class ReportTile extends StatelessWidget {
                               ),
                             const SizedBox(height: AldiaSpace.s),
                             Text(
-                              S.sentAgo(report.createdAt, DateTime.now()),
+                              S
+                                  .of(context)
+                                  .sentAgo(report.createdAt, DateTime.now()),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -149,19 +154,24 @@ class ReportTile extends StatelessWidget {
                   children: [
                     _FollowButton(report: report),
                     IconButton(
-                      tooltip: 'Compartir reporte',
+                      tooltip: S.of(context).text('Compartir reporte'),
                       icon: const Icon(Icons.share_outlined),
                       onPressed: () async {
                         try {
                           final shared = await ShareService.shareReport(
                             report.id,
+                            strings: S.of(context),
                           );
                           if (!shared && context.mounted) {
                             unawaited(HapticsHelper.success());
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
-                                  'Enlace copiado. Pégalo en WhatsApp o donde quieras compartirlo.',
+                                  S
+                                      .of(context)
+                                      .text(
+                                        'Enlace copiado. Pégalo en WhatsApp o donde quieras compartirlo.',
+                                      ),
                                 ),
                               ),
                             );
@@ -169,9 +179,13 @@ class ReportTile extends StatelessWidget {
                         } catch (_) {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
-                                  'No se pudo compartir el reporte. Inténtalo de nuevo.',
+                                  S
+                                      .of(context)
+                                      .text(
+                                        'No se pudo compartir el reporte. Inténtalo de nuevo.',
+                                      ),
                                 ),
                               ),
                             );
@@ -202,7 +216,9 @@ class _FollowButton extends StatelessWidget {
       builder: (context, _) {
         final followed = repository.local.follows(report.id);
         return IconButton(
-          tooltip: followed ? 'Dejar de seguir reporte' : S.followReport,
+          tooltip: followed
+              ? S.of(context).text('Dejar de seguir reporte')
+              : S.of(context).followReport,
           isSelected: followed,
           selectedIcon: const Icon(Icons.favorite),
           icon: const Icon(Icons.favorite_border),
@@ -217,9 +233,9 @@ class _FollowButton extends StatelessWidget {
             } catch (_) {
               if (context.mounted) {
                 unawaited(HapticsHelper.error());
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(const SnackBar(content: Text(S.storageError)));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(S.of(context).storageError)),
+                );
               }
             }
           },

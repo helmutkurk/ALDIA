@@ -61,16 +61,16 @@ class ResultView extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         if (c.submitState == SubmitState.queued)
-          const FlowNotice(S.waitingNetworkHelp),
+          FlowNotice(S.of(context).waitingNetworkHelp),
         if (c.submitState == SubmitState.manualSaved)
-          const FlowNotice(S.manualSaved),
+          FlowNotice(S.of(context).manualSaved),
         if (c.following || c.followError)
           Semantics(
             liveRegion: true,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: c.following
-                  ? const Row(
+                  ? Row(
                       children: [
                         SizedBox(
                           width: 20,
@@ -78,17 +78,25 @@ class ResultView extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         SizedBox(width: 8),
-                        Flexible(child: Text('Guardando seguimiento…')),
+                        Flexible(
+                          child: Text(
+                            S.of(context).text('Guardando seguimiento…'),
+                          ),
+                        ),
                       ],
                     )
-                  : const Text(
-                      'No se pudo guardar el seguimiento. Inténtalo de nuevo.',
+                  : Text(
+                      S
+                          .of(context)
+                          .text(
+                            'No se pudo guardar el seguimiento. Inténtalo de nuevo.',
+                          ),
                     ),
             ),
           ),
         if (report != null) ...[
           Text(
-            S.reference(report.id),
+            S.of(context).reference(report.id),
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: scheme.onSurfaceVariant),
           ),
@@ -96,7 +104,7 @@ class ResultView extends StatelessWidget {
           StatusChips(report: report),
           if (report.status == 'pending') ...[
             const SizedBox(height: 16),
-            const FlowNotice(S.pendingHelp),
+            FlowNotice(S.of(context).pendingHelp),
           ],
           if (report.status == 'rejected') ...[
             const SizedBox(height: 16),
@@ -111,7 +119,7 @@ class ResultView extends StatelessWidget {
                     c.photo!.bytes,
                     height: 140,
                     fit: BoxFit.contain,
-                    semanticLabel: S.photoAlternative,
+                    semanticLabel: S.of(context).photoAlternative,
                     errorBuilder: (_, _, _) => const Icon(Icons.photo),
                   ),
                 ),
@@ -120,7 +128,7 @@ class ResultView extends StatelessWidget {
             if (report.verification != null)
               ChecksList(
                 verification: report.verification!,
-                category: categoryById(report.category).label,
+                category: categoryById(report.category).labelFor(context),
               ),
             if (report.verification?.checks.any(
                   (v) => v.name == 'duplicate' && !v.passed,
@@ -129,23 +137,23 @@ class ResultView extends StatelessWidget {
               _DuplicateResult(controller: c),
             OutlinedButton(
               onPressed: c.retakePhoto,
-              child: const Text(S.retakePhoto),
+              child: Text(S.of(context).retakePhoto),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: () => c.edit(FlowStep.category),
-              child: const Text(S.changeCategory),
+              child: Text(S.of(context).changeCategory),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: () => c.edit(FlowStep.location),
-              child: const Text(S.adjustLocation),
+              child: Text(S.of(context).adjustLocation),
             ),
             if (c.canManualReview) ...[
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: c.saveForManualReview,
-                child: const Text(S.manualReview),
+                child: Text(S.of(context).manualReview),
               ),
             ],
           ],
@@ -153,7 +161,7 @@ class ResultView extends StatelessWidget {
         const SizedBox(height: 24),
         FilledButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text(S.close),
+          child: Text(S.of(context).close),
         ),
       ],
     );
@@ -258,22 +266,28 @@ class _DuplicateResultState extends State<_DuplicateResult> {
           Column(
             children: [
               const SizedBox(height: 16),
-              const Text('No se pudieron cargar los reportes relacionados.'),
+              Text(
+                S
+                    .of(context)
+                    .text('No se pudieron cargar los reportes relacionados.'),
+              ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => setState(() {
                   _future = _load();
                 }),
-                child: const Text('Reintentar'),
+                child: Text(S.of(context).text('Reintentar')),
               ),
             ],
           ),
         if (snapshot.connectionState == ConnectionState.done &&
             !snapshot.hasError &&
             (snapshot.data?.isEmpty ?? true))
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 16),
-            child: Text('No hay reportes relacionados disponibles.'),
+            child: Text(
+              S.of(context).text('No hay reportes relacionados disponibles.'),
+            ),
           ),
         for (final report in snapshot.data ?? [])
           Column(
@@ -291,12 +305,12 @@ class _DuplicateResultState extends State<_DuplicateResult> {
                 onPressed: widget.controller.following
                     ? null
                     : () => widget.controller.follow(report),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.favorite_border),
                     SizedBox(width: 8),
-                    Flexible(child: Text(S.followReport)),
+                    Flexible(child: Text(S.of(context).followReport)),
                   ],
                 ),
               ),

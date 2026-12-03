@@ -1,3 +1,5 @@
+import '../../core/strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -29,7 +31,9 @@ class _AddressSearchState extends State<AddressSearch> {
     final query = _search.text.trim();
     if (query.length < 3) {
       setState(
-        () => _searchMessage = 'Escribe al menos tres letras de la dirección.',
+        () => _searchMessage = S
+            .of(context)
+            .text('Escribe al menos tres letras de la dirección.'),
       );
       return;
     }
@@ -47,14 +51,22 @@ class _AddressSearchState extends State<AddressSearch> {
           _addresses = results;
           _searching = false;
           _searchMessage = results.isEmpty
-              ? 'No encontramos esa dirección. Prueba con calle y municipio o elige el punto en el mapa.'
+              ? S
+                    .of(context)
+                    .text(
+                      'No encontramos esa dirección. Prueba con calle y municipio o elige el punto en el mapa.',
+                    )
               : null;
         });
       } catch (_) {
         if (!mounted || generation != _generation) return;
         setState(() {
           _searching = false;
-          _searchMessage = 'No se pudo buscar la dirección. Puedes elegir el punto en el mapa.';
+          _searchMessage = S
+              .of(context)
+              .text(
+                'No se pudo buscar la dirección. Puedes elegir el punto en el mapa.',
+              );
         });
       }
     });
@@ -74,9 +86,9 @@ class _AddressSearchState extends State<AddressSearch> {
       TextField(
         controller: _search,
         style: Theme.of(context).textTheme.bodyLarge,
-        decoration: const InputDecoration(
-          labelText: 'Buscar dirección',
-          hintText: 'Calle y municipio',
+        decoration: InputDecoration(
+          labelText: S.of(context).text('Buscar dirección'),
+          hintText: S.of(context).text('Calle y municipio'),
           prefixIcon: Icon(Icons.search),
         ),
         textInputAction: TextInputAction.search,
@@ -95,7 +107,7 @@ class _AddressSearchState extends State<AddressSearch> {
       TextButton.icon(
         onPressed: _searchAddress,
         icon: const Icon(Icons.search),
-        label: const Text('Buscar dirección en el mapa'),
+        label: Text(S.of(context).text('Buscar dirección en el mapa')),
       ),
       if (_addresses.isNotEmpty) const SizedBox(height: 12),
       if (_searching) const LinearProgressIndicator(),

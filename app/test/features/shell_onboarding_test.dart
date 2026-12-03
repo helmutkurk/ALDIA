@@ -182,7 +182,7 @@ void main() {
     }
   });
 
-  testWidgets('the app stays light when the system is dark', (tester) async {
+  testWidgets('the app follows a dark system theme by default', (tester) async {
     expect(buildTheme().colorScheme.brightness, Brightness.light);
     final dark = buildDarkTheme();
     expect(dark.colorScheme.brightness, Brightness.dark);
@@ -193,7 +193,7 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(HomeScreen));
-    expect(Theme.of(context).brightness, Brightness.light);
+    expect(Theme.of(context).brightness, Brightness.dark);
   });
 
   testWidgets('with reduced motion the navigation bar does not animate', (

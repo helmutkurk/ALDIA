@@ -129,7 +129,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text(S.storageError)));
+            .showSnackBar(SnackBar(content: Text(S.of(context).storageError)));
       }
     }
   }
@@ -192,7 +192,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text(S.cancel),
+                child: Text(S.of(context).cancel),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
@@ -201,7 +201,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                   foregroundColor: scheme.onError,
                 ),
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text(S.delete),
+                child: Text(S.of(context).delete),
               ),
             ],
           ),
@@ -215,7 +215,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _pendingOperations.add(draft.id));
     try {
-      final confirmed = await _confirmDelete(S.deleteDraftQuestion);
+      final confirmed = await _confirmDelete(S.of(context).deleteDraftQuestion);
       if (!mounted || !confirmed) return;
       await store?.delete(draft.id);
       if (!mounted) return;
@@ -225,7 +225,9 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
       await _loadDrafts();
     } catch (_) {
       if (mounted) {
-        messenger.showSnackBar(const SnackBar(content: Text(S.storageError)));
+        messenger.showSnackBar(
+          SnackBar(content: Text(S.of(context).storageError)),
+        );
       }
     } finally {
       if (mounted) setState(() => _pendingOperations.remove(draft.id));
@@ -238,12 +240,16 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _pendingOperations.add(id));
     try {
-      final confirmed = await _confirmDelete(S.deleteOutboxQuestion);
+      final confirmed = await _confirmDelete(
+        S.of(context).deleteOutboxQuestion,
+      );
       if (!mounted || !confirmed) return;
       await outbox.remove(id);
     } catch (_) {
       if (mounted) {
-        messenger.showSnackBar(const SnackBar(content: Text(S.storageError)));
+        messenger.showSnackBar(
+          SnackBar(content: Text(S.of(context).storageError)),
+        );
       }
     } finally {
       if (mounted) setState(() => _pendingOperations.remove(id));
@@ -258,7 +264,9 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
       await outbox.retry();
     } catch (_) {
       if (mounted) {
-        messenger.showSnackBar(const SnackBar(content: Text(S.storageError)));
+        messenger.showSnackBar(
+          SnackBar(content: Text(S.of(context).storageError)),
+        );
       }
     } finally {
       if (mounted) setState(() => _queueRetrying = false);
@@ -270,7 +278,9 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     final outbox = context.read<OutboxService?>();
     final local = context.read<ReportRepository>().local;
     return Scaffold(
-      appBar: widget.embedded ? null : AppBar(title: const Text(S.myReports)),
+      appBar: widget.embedded
+          ? null
+          : AppBar(title: Text(S.of(context).myReports)),
       body: ListenableBuilder(
         listenable: Listenable.merge([?outbox, local]),
         builder: (context, _) {
@@ -302,28 +312,28 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                 children: [
                   if (queued.isNotEmpty || drafts.isNotEmpty)
                     _SectionHeader(
-                      S.unsent,
+                      S.of(context).unsent,
                       count: queued.length + drafts.length,
                     ),
                   for (final entry in queued)
                     _LocalCard(
                       kind: _LocalKind.queued,
                       categoryId: entry.draft.categoryId,
-                      status: S.waitingNetwork,
+                      status: S.of(context).waitingNetwork,
                       statusIcon: Icons.wifi_off,
                       help: entry.missingPhoto
-                          ? S.missingPhoto
-                          : S.outboxWillRetry,
+                          ? S.of(context).missingPhoto
+                          : S.of(context).outboxWillRetry,
                       actions: [
                         if (!entry.missingPhoto)
                           _CardAction(
-                            label: S.retryNow,
+                            label: S.of(context).retryNow,
                             onPressed: _queueRetrying
                                 ? null
                                 : () => _retryQueue(outbox!),
                           ),
                         _CardAction(
-                          label: S.delete,
+                          label: S.of(context).delete,
                           destructive: true,
                           onPressed: _pendingOperations.contains(entry.draft.id)
                               ? null
@@ -336,17 +346,17 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                       kind: _LocalKind.draft,
                       categoryId: draft.categoryId,
                       status: draft.photoPath == null
-                          ? S.draftMissingPhoto
-                          : S.draft,
+                          ? S.of(context).draftMissingPhoto
+                          : S.of(context).draft,
                       statusIcon: Icons.photo_camera_outlined,
-                      help: S.age(draft.createdAt, DateTime.now()),
+                      help: S.of(context).age(draft.createdAt, DateTime.now()),
                       actions: [
                         _CardAction(
-                          label: S.continueShort,
+                          label: S.of(context).continueShort,
                           onPressed: () => _openFlow(draft),
                         ),
                         _CardAction(
-                          label: S.delete,
+                          label: S.of(context).delete,
                           destructive: true,
                           onPressed: _pendingOperations.contains(draft.id)
                               ? null
@@ -356,7 +366,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                     ),
                   if (outbox?.persistenceError != null)
                     _RetryNotice(
-                      text: S.storageError,
+                      text: S.of(context).storageError,
                       onRetry: _queueRetrying
                           ? null
                           : () => _retryQueue(outbox!),
@@ -368,10 +378,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                     ),
                   if (_draftsFailed)
                     _RetryNotice(
-                      text: S.draftsLoadError,
+                      text: S.of(context).draftsLoadError,
                       onRetry: () => unawaited(_loadDrafts()),
                     ),
-                  const _SectionHeader(S.sentReports),
+                  _SectionHeader(S.of(context).sentReports),
                   Wrap(
                     spacing: AldiaSpace.m,
                     runSpacing: AldiaSpace.s,
@@ -381,15 +391,15 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                         style: SegmentedButton.styleFrom(
                           minimumSize: const Size(48, 48),
                         ),
-                        segments: const [
+                        segments: [
                           ButtonSegment(
                             value: false,
-                            label: Text(S.navList),
+                            label: Text(S.of(context).navList),
                             icon: Icon(Icons.list),
                           ),
                           ButtonSegment(
                             value: true,
-                            label: Text(S.navMap),
+                            label: Text(S.of(context).navMap),
                             icon: Icon(Icons.map_outlined),
                           ),
                         ],
@@ -398,7 +408,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                             unawaited(_setMap(value.single)),
                       ),
                       FilterChip(
-                        label: const Text(S.mineFavorites),
+                        label: Text(S.of(context).mineFavorites),
                         avatar: const Icon(Icons.favorite_border),
                         selected: _favorites,
                         materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -419,10 +429,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                     Center(
                       child: Column(
                         children: [
-                          const Text(S.loadError),
+                          Text(S.of(context).loadError),
                           TextButton(
                             onPressed: _reloadSent,
-                            child: const Text(S.retry),
+                            child: Text(S.of(context).retry),
                           ),
                         ],
                       ),
@@ -435,16 +445,16 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                               !_draftsFailed &&
                               outbox?.persistenceError == null)))
                     _favorites
-                        ? const EmptyState(
+                        ? EmptyState(
                             icon: Icons.favorite_border,
-                            title: S.mineNoFavorites,
-                            help: S.mineNoFavoritesHelp,
+                            title: S.of(context).mineNoFavorites,
+                            help: S.of(context).mineNoFavoritesHelp,
                           )
                         : local.mineMapView
                         ? EmptyState(
                             icon: Icons.map_outlined,
-                            title: S.mineNoMapReports,
-                            actionLabel: S.firstReport,
+                            title: S.of(context).mineNoMapReports,
+                            actionLabel: S.of(context).firstReport,
                             onAction: _openFlow,
                           )
                         : _EmptyState(onStart: _openFlow),
@@ -553,9 +563,12 @@ class _LocalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
     final queued = kind == _LocalKind.queued;
     final category = categoryId == null ? null : categoryById(categoryId!);
-    final statusColor = queued
+    final statusColor = dark
+        ? scheme.onSurface
+        : queued
         ? AldiaColors.primaryDark
         : AldiaColors.draftText;
     final content = Padding(
@@ -579,7 +592,9 @@ class _LocalCard extends StatelessWidget {
                     height: 56,
                     decoration: BoxDecoration(
                       color: queued
-                          ? AldiaColors.primaryContainer
+                          ? scheme.primaryContainer
+                          : dark
+                          ? scheme.surfaceContainer
                           : AldiaColors.neutralTile,
                       borderRadius: BorderRadius.circular(AldiaRadius.input),
                     ),
@@ -587,8 +602,10 @@ class _LocalCard extends StatelessWidget {
                       queued ? Icons.refresh : Icons.edit_outlined,
                       size: 30,
                       color: queued
-                          ? AldiaColors.primaryDark
-                          : AldiaColors.textMuted,
+                          ? dark
+                                ? scheme.onPrimaryContainer
+                                : AldiaColors.primaryDark
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -613,7 +630,7 @@ class _LocalCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        category?.label ?? S.draft,
+                        category?.labelFor(context) ?? S.of(context).draft,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -637,7 +654,9 @@ class _LocalCard extends StatelessWidget {
                   TextButton(
                     style: TextButton.styleFrom(
                       foregroundColor: action.destructive
-                          ? AldiaColors.danger
+                          ? scheme.error
+                          : dark
+                          ? scheme.primary
                           : AldiaColors.primaryDark,
                       padding: const EdgeInsets.symmetric(
                         horizontal: AldiaSpace.s,
@@ -660,14 +679,14 @@ class _LocalCard extends StatelessWidget {
       child: queued
           ? DecoratedBox(
               decoration: BoxDecoration(
-                color: AldiaColors.card,
+                color: scheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(AldiaRadius.card),
               ),
               child: content,
             )
           : CustomPaint(
-              foregroundPainter: const _DashedBorderPainter(
-                color: AldiaColors.dashed,
+              foregroundPainter: _DashedBorderPainter(
+                color: dark ? scheme.outline : AldiaColors.dashed,
                 radius: AldiaRadius.card,
               ),
               child: content,
@@ -724,7 +743,7 @@ class _RetryNotice extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(text),
-          TextButton(onPressed: onRetry, child: const Text(S.retry)),
+          TextButton(onPressed: onRetry, child: Text(S.of(context).retry)),
         ],
       ),
     ),
@@ -738,8 +757,8 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EmptyState(
     icon: Icons.add_a_photo_outlined,
-    title: S.emptyMine,
-    actionLabel: S.firstReport,
+    title: S.of(context).emptyMine,
+    actionLabel: S.of(context).firstReport,
     onAction: onStart,
   );
 }

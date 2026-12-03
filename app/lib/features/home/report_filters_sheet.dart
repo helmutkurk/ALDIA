@@ -86,47 +86,55 @@ class _FiltersSheetState extends State<FiltersSheet> {
           children: [
             Semantics(
               header: true,
-              child: Text(S.filtersTitle, style: theme.textTheme.headlineSmall),
+              child: Text(
+                S.of(context).filtersTitle,
+                style: theme.textTheme.headlineSmall,
+              ),
             ),
             const SizedBox(height: AldiaSpace.xs),
             Text(
-              S.filtersHelp,
+              S.of(context).filtersHelp,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            _section(S.filterSearch),
+            _section(S.of(context).filterSearch),
             TextField(
               controller: _query,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _apply(),
-              decoration: const InputDecoration(
-                hintText: S.filterSearchHint,
+              decoration: InputDecoration(
+                hintText: S.of(context).filterSearchHint,
                 prefixIcon: Icon(Icons.search),
               ),
             ),
-            _section(S.filterCategory),
+            _section(S.of(context).filterCategory),
             _chips<String>(
               selected: _category,
-              allLabel: S.allCategoriesShort,
-              options: {for (final c in reportCategories) c.id: c.label},
+              allLabel: S.of(context).allCategoriesShort,
+              options: {
+                for (final c in reportCategories) c.id: c.labelFor(context),
+              },
               onSelected: (value) => setState(() => _category = value),
             ),
-            _section(S.filterState),
+            _section(S.of(context).filterState),
             _chips<String>(
               selected: _group,
-              allLabel: S.allStatesShort,
+              allLabel: S.of(context).allStatesShort,
               options: {
                 for (final MapEntry(:key, :value) in stateGroups.entries)
-                  key: value.$1,
+                  key: S.of(context).text(value.$1),
               },
               onSelected: (value) => setState(() => _group = value),
             ),
             const SizedBox(height: AldiaSpace.xl),
-            FilledButton(onPressed: _apply, child: const Text(S.applyFilters)),
+            FilledButton(
+              onPressed: _apply,
+              child: Text(S.of(context).applyFilters),
+            ),
             TextButton(
               onPressed: () => _close((group: null, category: null, query: '')),
-              child: const Text(S.clearFilters),
+              child: Text(S.of(context).clearFilters),
             ),
           ],
         ),

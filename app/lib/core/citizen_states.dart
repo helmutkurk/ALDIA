@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'strings.dart';
+
 /// What a citizen reads for one contract `state` (documentation/api-contract.md).
 class CitizenState {
   const CitizenState(this.label, this.explanation, this.icon);
@@ -80,8 +82,18 @@ const CitizenState _fallback = CitizenState(
 );
 
 /// Wording for [state]; unknown or missing values (v0.1 servers) read as received.
-CitizenState citizenStateFor(String? state) =>
-    citizenStates[state] ?? _fallback;
+CitizenState citizenStateFor(
+  String? state, {
+  LocalizedStrings strings = const LocalizedStrings('es'),
+}) {
+  final source = citizenStates[state] ?? _fallback;
+  if (!strings.isEnglish) return source;
+  return CitizenState(
+    strings.text(source.label),
+    strings.text(source.explanation),
+    source.icon,
+  );
+}
 
 /// Public state groups (contract `state_group`), in lifecycle order, with
 /// the word used in the map legend and the filters, and one member state
