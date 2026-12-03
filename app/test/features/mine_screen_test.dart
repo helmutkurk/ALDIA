@@ -55,9 +55,7 @@ class _FailingOutbox extends FakeOutbox {
 
 /// Sends every queued report at once, as the real outbox does on reconnect.
 class _DeliveringOutbox extends FakeOutbox {
-  _DeliveringOutbox(List<OutboxEntry> entries)
-    : _pending = entries,
-      super(entries);
+  _DeliveringOutbox(super.entries) : _pending = entries;
 
   List<OutboxEntry> _pending;
 
