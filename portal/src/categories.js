@@ -2,11 +2,11 @@
 export const CATEGORIES = Object.freeze(
   [
     { id: 'accessibility', label: 'Accesibilidad (rampas, bordillos)' },
-    { id: 'sidewalk', label: 'Acera en mal estado' },
+    { id: 'sidewalk', label: 'Banqueta en mal estado' },
     { id: 'pothole', label: 'Bache' },
     { id: 'graffiti', label: 'Grafiti' },
-    { id: 'open_drain', label: 'Alcantarilla abierta' },
-    { id: 'street_light', label: 'Luminaria dañada' },
+    { id: 'open_drain', label: 'Tragante abierto' },
+    { id: 'street_light', label: 'Lámpara (poste de luz) dañada' },
   ].map(Object.freeze),
 );
 

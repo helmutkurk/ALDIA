@@ -43,7 +43,7 @@ CITIZEN_STATE_LABELS: dict[str, str] = {
     "resuelto": "Resuelto",
     "no_procede": "Cerrado",
     "fuera_de_competencia": "Corresponde a otra entidad",
-    "duplicado": "Ya estaba reportado",
+    "duplicado": "Ya está reportado",
     "oculto": "No disponible",
 }
 OPEN_STATES = ("nuevo", "en_revision", "programado", "en_proceso")

@@ -98,7 +98,7 @@ class ReportTile extends StatelessWidget {
                             const SizedBox(height: AldiaSpace.s),
                             if (updated)
                               Text(
-                                'Actualizado',
+                                S.mineUpdated,
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
