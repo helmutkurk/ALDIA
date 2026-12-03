@@ -17,6 +17,7 @@ from app.checks.embedding_classifier import EmbeddingClassifier
 from app.config import Settings
 from app.embeddings import EmbeddingUnavailable, build_embedder
 from app.middleware import UploadLimitMiddleware
+from app.redaction import Detector, RedactionUnavailable, build_detector
 
 logger = logging.getLogger(__name__)
 # Internal requests still have a fixed safety cap; the API's public default is 8 MiB.
@@ -33,15 +34,19 @@ def create_app(
     settings: Settings | None = None,
     *,
     embedding_transport: httpx.BaseTransport | None = None,
+    detector: Detector | None = None,
 ) -> FastAPI:
     config = settings or Settings()
     mode = "model" if config.verifier_mode == "model" else "heuristic"
     classifier: Classifier = StubClassifier()
     embedder = None
     if mode == "model":
+        # Without face and plate models, startup fails: nothing unredacted is sent.
+        redactor = detector or build_detector(config)
         embedder = build_embedder(config, embedding_transport)
         classifier = EmbeddingClassifier(
             embedder,
+            detector=redactor,
             top_k=config.embedding_top_k,
             min_similarity=config.embedding_min_similarity,
         )
@@ -72,6 +77,14 @@ def create_app(
         if exc.headers:
             response.headers.update(exc.headers)
         return response
+
+    @app.exception_handler(RedactionUnavailable)
+    async def redaction_unavailable(
+        _request: Request, _exc: RedactionUnavailable
+    ) -> JSONResponse:
+        # Nothing was sent to the provider; the API keeps the report pending.
+        logger.warning("Face and plate redaction failed; category not verified")
+        return error(503, "classifier_unavailable", "Verificación no disponible.")
 
     @app.exception_handler(EmbeddingUnavailable)
     async def classifier_unavailable(

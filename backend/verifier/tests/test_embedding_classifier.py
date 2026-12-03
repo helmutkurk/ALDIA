@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 
 import pytest
+from conftest import NO_BOXES
 from PIL import Image
 from test_embeddings import axis, text_vector
 
@@ -54,7 +55,10 @@ class CountingEmbedder:
 
 def classifier(top_k: int = 1, min_similarity: float = 0.0) -> EmbeddingClassifier:
     return EmbeddingClassifier(
-        CountingEmbedder(), top_k=top_k, min_similarity=min_similarity
+        CountingEmbedder(),
+        detector=NO_BOXES,
+        top_k=top_k,
+        min_similarity=min_similarity,
     )
 
 
@@ -166,7 +170,9 @@ def test_scores_take_the_best_prompt_per_label() -> None:
         def embed_image(self, jpeg: bytes) -> Vector:
             return normalized([1.0, 0.0])
 
-    scores = EmbeddingClassifier(SplitEmbedder()).scores(sample_image())
+    scores = EmbeddingClassifier(SplitEmbedder(), detector=NO_BOXES).scores(
+        sample_image()
+    )
     assert set(scores) == set(PROMPTS)
     assert scores["pothole"] == pytest.approx(1.0)
     assert all(
@@ -176,7 +182,7 @@ def test_scores_take_the_best_prompt_per_label() -> None:
 
 def test_prompts_are_embedded_once_across_many_classifications() -> None:
     embedder = CountingEmbedder()
-    model = EmbeddingClassifier(embedder)
+    model = EmbeddingClassifier(embedder, detector=NO_BOXES)
     model.warm_up()
     model.warm_up()
     for _ in range(25):
@@ -187,7 +193,7 @@ def test_prompts_are_embedded_once_across_many_classifications() -> None:
 
 def test_concurrent_first_calls_embed_the_prompts_once() -> None:
     embedder = CountingEmbedder(delay=0.001)
-    model = EmbeddingClassifier(embedder)
+    model = EmbeddingClassifier(embedder, detector=NO_BOXES)
     start = threading.Barrier(16)
 
     def run(_index: int) -> str:
@@ -203,7 +209,7 @@ def test_concurrent_first_calls_embed_the_prompts_once() -> None:
 
 def test_failed_warm_up_caches_nothing_and_is_retried() -> None:
     embedder = CountingEmbedder(fail_on_text_call=3)
-    model = EmbeddingClassifier(embedder)
+    model = EmbeddingClassifier(embedder, detector=NO_BOXES)
     with pytest.raises(EmbeddingUnavailable):
         model.warm_up()
     assert embedder.text_calls == 3
@@ -213,10 +219,12 @@ def test_failed_warm_up_caches_nothing_and_is_retried() -> None:
 
 
 def test_classifier_stores_its_thresholds() -> None:
-    model = EmbeddingClassifier(CountingEmbedder(), top_k=7, min_similarity=-1)
+    model = EmbeddingClassifier(
+        CountingEmbedder(), detector=NO_BOXES, top_k=7, min_similarity=-1
+    )
     assert (model.top_k, model.min_similarity) == (7, -1)
     with pytest.raises(ValueError, match="top_k"):
-        EmbeddingClassifier(CountingEmbedder(), top_k=-3)
+        EmbeddingClassifier(CountingEmbedder(), detector=NO_BOXES, top_k=-3)
 
 
 def decode(jpeg: bytes) -> Image.Image:

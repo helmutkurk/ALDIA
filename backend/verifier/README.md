@@ -34,6 +34,7 @@ allows the API to send an image re-encoded from an upload of up to 8 MiB.
 | `EXPOSURE_MAX_MEAN` | `243` | Maximum mean grayscale luminance. |
 | `EXPOSURE_MAX_CLIPPED_RATIO` | `0.95` | Maximum fraction of pixels <= 5 or >= 250. |
 | `SCREEN_MIN_CORRELATION` | `0.85` | Minimum local periodic correlation peak for a soft screen-photo hint. |
+| `REDACTION_MODEL_DIR` | `/models/redaction` | Folder with the face and licence-plate models; required in model mode only (see "Model mode"). |
 
 Settings come from the process environment. No environment files are loaded.
 `.env.example` lists names only; do not load its empty values as configuration.
@@ -95,8 +96,8 @@ Providers (`app/embeddings/`, plain `httpx`, no SDK):
 | `google` | `gemini-embedding-2` via the Gemini API (`x-goog-api-key`) | `GEMINI_API_KEY` | Paid tier only (Cloud Billing on the key's project). Never run model mode on a free-tier key: Google may use free-tier inputs to improve its products. |
 | `amazon` | `amazon.nova-2-multimodal-embeddings-v1:0` via Bedrock InvokeModel (Bearer API key) | `AWS_BEARER_TOKEN_BEDROCK` | Paid AWS account with Bedrock access; per AWS, Bedrock does not use inputs to train models. |
 
-Startup fails without provider or key, and when the category texts cannot be
-embedded. During `/verify`, a provider failure answers `503 classifier_unavailable`;
+Startup fails without provider or key, without the redaction models (below),
+and when the category texts cannot be embedded. During `/verify`, a provider failure answers `503 classifier_unavailable`;
 the API then keeps the report pending. The provider receives a re-encoded JPEG
 of at most 512 px without metadata, never coordinates or notes. Keys are
 `SecretStr` and never logged. Check keys with `bash training/check_keys.sh`
@@ -113,8 +114,54 @@ Amazon (US regions). That needs the team's data-protection decision, a consent
 line in the app before the first report and a note in the privacy text before
 real use. Model mode must never run on a Gemini free-tier key (see the table).
 What is sent: the API strips EXIF/GPS and re-encodes the photo; the verifier
-re-encodes it again at most 512 px. **Faces, licence plates and other visible
-personal details are not blurred or removed** before the embedding call.
+hides faces and licence plates (below) and re-encodes it again at most 512 px.
+
+### Face and licence-plate redaction
+
+Before every embedding call, `app/redaction.py` (models in
+`app/redaction_models.py`, imported only in model mode) detects faces and licence
+plates on the full photo (on a copy of at most 1280 px, never smaller than what
+is sent), grows each box by 15 % per side and fills it with its mean colour, so
+no detail survives; the rest of the photo is unchanged. Category texts are not
+photos and are sent without detection. If detection fails, the request answers
+`503 classifier_unavailable` and nothing is sent.
+
+| Detects | Model | Licence | Source |
+| --- | --- | --- | --- |
+| Faces | YuNet `face_detection_yunet_2023mar.onnx` (`cv2.FaceDetectorYN`) | MIT | [opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) |
+| Licence plates | `yolo-v9-t-640-license-plates-end2end.onnx` (`cv2.dnn`, whole frame plus 2 x 2 tiles) | MIT | [open-image-models](https://github.com/ankandrew/open-image-models) |
+
+Licence check before production: the plate weights are released under MIT but
+were trained with the GPL-3.0 YOLOv9 code; whether that reaches the weights is
+not settled. The verifier image grows to about 440 MB with OpenCV.
+
+Both run on the CPU with `opencv-python-headless`; a 4000 x 3000 photo takes
+about 0.4 s. One lock guards both models, so detection runs one request at a
+time (about 0.4-0.6 s each): enough for the pilot, but under load requests
+queue and model-mode answers get slower; more throughput needs one detector per
+worker process. The 2 x 2 plate tiles are cut from the 1280 px copy; each tile
+(768 px) is still larger than the model's 640 px input, so cutting them from
+the full photo would not show the model more detail. Plates that are smaller
+than that need more tiles, at more CPU time per photo. The weights are not in this public repository. Download them and
+check their pinned SHA-256 sums, then mount the folder read-only:
+
+```sh
+bash training/download_redaction_models.sh /srv/aldia/redaction
+docker run --rm --network aldia --name verifier \
+  -v /srv/aldia/redaction:/models/redaction:ro \
+  -e VERIFIER_MODE=model -e EMBEDDING_PROVIDER=google -e GEMINI_API_KEY \
+  aldia-verifier
+```
+
+The service refuses files with other checksums. Limits: detection is not
+perfect. Very small, blurred, turned-away or covered faces and unusual or
+partly hidden plates can be missed; thresholds favour recall, so some extra
+patches (signs, posters, car parts) are hidden too. Other personal details
+such as names on signs, house numbers, tattoos or distinctive clothing are not
+looked for. Redaction lowers the risk; it does not replace the consent line and
+the privacy note. To check the real models locally, point `REDACTION_MODEL_DIR`
+at the download and `REDACTION_SAMPLES` at a folder outside the repo with
+`faces/`, `plates/` and `none/` JPEGs, then run `uv run pytest`.
 
 Training notebooks, data preparation and training scripts belong in
 [`training/`](training/README.md). Runtime prediction code belongs in `app/`.

@@ -56,9 +56,15 @@ Amazon: not measured yet; the new AWS account was still in verification (HTTP 40
    - **Gemini: paid tier only.** Only the paid tier keeps inputs out of Google's product improvement; model mode
      must never run on a free-tier key. Amazon Bedrock does not use inputs for training.
    - **What is sent:** a JPEG without EXIF/GPS (the API re-encodes it), re-encoded again by the verifier at
-     most 512 px; never coordinates or notes. **Faces and licence plates are not blurred**; the photo content
-     goes to the provider as taken. Blurring before the call would need a detector (new dependency, team
-     decision); alternative: accept it and say so in the consent text.
+     most 512 px; never coordinates or notes. **Faces and licence plates are hidden first** (2026-12-03):
+     YuNet (faces) and a YOLOv9 plate detector (both MIT, ONNX on the CPU through `opencv-python-headless`)
+     run on the full photo; each box plus 15 % per side is filled with its mean colour. Without the models
+     (`REDACTION_MODEL_DIR`, not in the repo) model mode does not start; a failing detector answers 503 and
+     sends nothing. On 10 face, 10 plate and 12 street-problem photos from Wikimedia Commons every face and
+     plate photo had detections and the problem photos stayed at most 1.8 % changed; about 0.4 s for a
+     4000 x 3000 photo. Limits: small, blurred, turned-away or covered faces and unusual plates can be
+     missed, and other personal details (names on signs, house numbers, clothing) are not looked for, so the
+     consent text must still say that photos go to the provider.
 2. **Costs.** Google: about 258 tokens per image at 0.45 USD per million tokens (preview price), roughly
    0.0001 USD per photo. Amazon: around 0.14 USD per million tokens, image price not published.
 3. **Test set.** 30–50 photos per category from Guatemala, taken by the team with consent, then fix

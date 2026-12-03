@@ -5,6 +5,9 @@ Each label scores the best cosine similarity between the photo and its texts
 the top `top_k` labels (the "no problem" label counts as a competitor) and its
 score reaches `min_similarity`. Both values need calibration per provider with
 the comparison script in `training/`; the defaults are not calibrated.
+
+Before the photo is embedded, faces and licence plates are hidden
+(`app/redaction.py`); without a working detector nothing is sent.
 """
 
 import io
@@ -14,6 +17,7 @@ from PIL import Image
 
 from app.checks.category_prompts import LABELS, NO_PROBLEM, PROMPTS
 from app.embeddings.base import Embedder, Vector, cosine
+from app.redaction import Detector, redact
 from app.schemas import Check
 
 # Both providers downscale internally; 512 px keeps uploads small and private.
@@ -34,11 +38,17 @@ def provider_jpeg(image: Image.Image) -> bytes:
 
 class EmbeddingClassifier:
     def __init__(
-        self, embedder: Embedder, *, top_k: int = 1, min_similarity: float = 0.0
+        self,
+        embedder: Embedder,
+        *,
+        detector: Detector,
+        top_k: int = 1,
+        min_similarity: float = 0.0,
     ) -> None:
         if top_k < 1:
             raise ValueError("top_k must be at least 1")
         self.embedder = embedder
+        self.detector = detector
         self.top_k = top_k
         self.min_similarity = min_similarity
         self._prompts: dict[str, list[Vector]] | None = None
@@ -56,7 +66,9 @@ class EmbeddingClassifier:
     def scores(self, image: Image.Image) -> dict[str, float]:
         self.warm_up()
         assert self._prompts is not None
-        photo = self.embedder.embed_image(provider_jpeg(image))
+        # Detect on the full photo, never on a copy smaller than what is sent.
+        redacted = redact(image, self.detector)
+        photo = self.embedder.embed_image(provider_jpeg(redacted))
         return {
             label: max(cosine(photo, vector) for vector in vectors)
             for label, vectors in self._prompts.items()

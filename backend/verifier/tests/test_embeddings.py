@@ -7,6 +7,7 @@ from io import BytesIO
 
 import httpx
 import pytest
+from conftest import NO_BOXES
 from fastapi.testclient import TestClient
 from PIL import Image
 from pydantic import SecretStr
@@ -298,4 +299,4 @@ def test_provider_jpeg_is_small_and_clean() -> None:
 def test_classifier_rejects_bad_top_k() -> None:
     embedder = GoogleGeminiEmbedder(SecretStr(KEY))
     with pytest.raises(ValueError, match="top_k"):
-        EmbeddingClassifier(embedder, top_k=0)
+        EmbeddingClassifier(embedder, detector=NO_BOXES, top_k=0)
