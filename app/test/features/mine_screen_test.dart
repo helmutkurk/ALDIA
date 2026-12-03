@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(drafts.records, isEmpty);
   });
-  testWidgets('sent cards show no coordinates and mark verified photos', (
+  testWidgets('sent cards show the report state without verification details', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -152,6 +152,9 @@ void main() {
     expect(find.textContaining('Punto:'), findsNothing);
     expect(find.textContaining('14.'), findsNothing);
     expect(find.textContaining('Enviado hace'), findsOneWidget);
+    expect(find.text('En proceso'), findsWidgets);
+    expect(find.text(S.verifiedPhoto), findsNothing);
+    expect(find.text(S.checks), findsNothing);
     expect(find.byTooltip(S.followReport), findsOneWidget);
   });
 

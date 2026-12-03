@@ -148,24 +148,11 @@ class _MapViewState extends State<MapView> {
               },
             ),
             children: [
-              TileLayer(
-                urlTemplate: AppConfig.tileUrl,
-                tileProvider: context.read<TileProvider>(),
-                userAgentPackageName: AppConfig.userAgentPackage,
-              ),
+              _reportTiles(context),
               if (_showReports)
                 MarkerLayer(
                   markers: [
-                    for (final report in state.pins)
-                      Marker(
-                        point: report.position,
-                        width: 104,
-                        height: 72,
-                        child: StatePin(
-                          report: report,
-                          onTap: () => _showSummary(report),
-                        ),
-                      ),
+                    ...reportMarkers(state.pins, _showSummary),
                     for (final cluster in state.clusters)
                       Marker(
                         point: cluster.position,
@@ -230,31 +217,7 @@ class _MapViewState extends State<MapView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _Floating(
-                radius: AldiaRadius.tile,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: S.zoomIn,
-                      onPressed: () => _controller.move(
-                        _controller.camera.center,
-                        (_controller.camera.zoom + 1).clamp(3, 19),
-                      ),
-                      icon: const Icon(Icons.add),
-                    ),
-                    const SizedBox(width: 32, child: Divider(height: 1)),
-                    IconButton(
-                      tooltip: S.zoomOut,
-                      onPressed: () => _controller.move(
-                        _controller.camera.center,
-                        (_controller.camera.zoom - 1).clamp(3, 19),
-                      ),
-                      icon: const Icon(Icons.remove),
-                    ),
-                  ],
-                ),
-              ),
+              _ZoomControls(controller: _controller),
               const SizedBox(height: AldiaSpace.m),
               _Floating(
                 radius: 26,
@@ -276,23 +239,7 @@ class _MapViewState extends State<MapView> {
             ],
           ),
         ),
-        Positioned(
-          right: AldiaSpace.s,
-          bottom: AldiaSpace.xs,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text(
-                '© OpenStreetMap contributors',
-                style: TextStyle(color: AldiaColors.text, fontSize: 11),
-              ),
-            ),
-          ),
-        ),
+        const _MapAttribution(),
       ],
     );
   }
@@ -362,4 +309,129 @@ class _Legend extends StatelessWidget {
       ),
     );
   }
+}
+
+TileLayer _reportTiles(BuildContext context) => TileLayer(
+  urlTemplate: AppConfig.tileUrl,
+  tileProvider: context.read<TileProvider>(),
+  userAgentPackageName: AppConfig.userAgentPackage,
+);
+
+class _MapAttribution extends StatelessWidget {
+  const _MapAttribution();
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    right: AldiaSpace.s,
+    bottom: AldiaSpace.xs,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(
+          '© OpenStreetMap contributors',
+          style: TextStyle(fontSize: 11),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A fixed collection of reports, using the same tiles and state pins as Explore.
+/// Unlike Explore, moving this map does not replace the citizen's collection.
+class ReportPinsMap extends StatefulWidget {
+  const ReportPinsMap({
+    super.key,
+    required this.reports,
+    required this.onOpen,
+    this.updatedIds = const {},
+  });
+  final List<Report> reports;
+  final ValueChanged<Report> onOpen;
+  final Set<String> updatedIds;
+
+  @override
+  State<ReportPinsMap> createState() => _ReportPinsMapState();
+}
+
+class _ReportPinsMapState extends State<ReportPinsMap> {
+  final _controller = MapController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Semantics(
+        label: S.mapAlternative,
+        child: FlutterMap(
+          mapController: _controller,
+          options: MapOptions(
+            initialCameraFit: CameraFit.bounds(
+              bounds: LatLngBounds.fromPoints(
+                widget.reports.map((r) => r.position).toList(),
+              ),
+              padding: const EdgeInsets.all(64),
+              maxZoom: 16,
+            ),
+          ),
+          children: [
+            _reportTiles(context),
+            MarkerLayer(
+              markers: reportMarkers(
+                widget.reports,
+                widget.onOpen,
+                updatedIds: widget.updatedIds,
+              ),
+            ),
+          ],
+        ),
+      ),
+      Positioned(
+        right: AldiaSpace.s,
+        top: AldiaSpace.s,
+        child: _ZoomControls(controller: _controller),
+      ),
+      const _MapAttribution(),
+    ],
+  );
+}
+
+class _ZoomControls extends StatelessWidget {
+  const _ZoomControls({required this.controller});
+  final MapController controller;
+
+  @override
+  Widget build(BuildContext context) => _Floating(
+    radius: AldiaRadius.tile,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: S.zoomIn,
+          onPressed: () => controller.move(
+            controller.camera.center,
+            (controller.camera.zoom + 1).clamp(3, 19),
+          ),
+          icon: const Icon(Icons.add),
+        ),
+        const SizedBox(width: 32, child: Divider(height: 1)),
+        IconButton(
+          tooltip: S.zoomOut,
+          onPressed: () => controller.move(
+            controller.camera.center,
+            (controller.camera.zoom - 1).clamp(3, 19),
+          ),
+          icon: const Icon(Icons.remove),
+        ),
+      ],
+    ),
+  );
 }

@@ -79,28 +79,79 @@ void main() {
     expect(find.text(S.emptyNearbyHelp), findsOneWidget);
   });
 
-  testWidgets('onboarding: three slides, then Home, and it reports done once', (
-    tester,
-  ) async {
-    var done = 0;
-    await tester.pumpWidget(_app(onboarding: true, onDone: () => done++));
-    await tester.pumpAndSettle();
-    expect(find.byType(OnboardingScreen), findsOneWidget);
-    expect(find.text(S.onboardingTitles[0]), findsOneWidget);
+  testWidgets(
+    'onboarding explains every section, then Home, and reports done once',
+    (tester) async {
+      var done = 0;
+      await tester.pumpWidget(_app(onboarding: true, onDone: () => done++));
+      await tester.pumpAndSettle();
+      expect(find.byType(OnboardingScreen), findsOneWidget);
+      expect(find.text(S.onboardingTitles[0]), findsOneWidget);
 
-    await tester.tap(find.text(S.next));
-    await tester.pumpAndSettle();
-    expect(find.text(S.onboardingTitles[1]), findsOneWidget);
-    await tester.tap(find.text(S.next));
-    await tester.pumpAndSettle();
-    expect(find.text(S.onboardingTitles[2]), findsOneWidget);
-    expect(find.text(S.next), findsNothing);
+      for (var i = 1; i < S.onboardingTitles.length; i++) {
+        await tester.tap(find.text(S.next));
+        await tester.pumpAndSettle();
+        expect(find.text(S.onboardingTitles[i]), findsOneWidget);
+        expect(find.text(S.onboardingBodies[i]), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+      expect(find.text(S.next), findsNothing);
 
-    await tester.tap(find.text(S.onboardingStart));
-    await tester.pumpAndSettle();
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(done, 1);
-  });
+      await tester.tap(find.text(S.onboardingStart));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(done, 1);
+    },
+  );
+
+  for (final fromProfile in [false, true]) {
+    testWidgets('guide replays from ${fromProfile ? 'Perfil' : 'Inicio'}', (
+      tester,
+    ) async {
+      var done = 0;
+      await tester.pumpWidget(_app(onboarding: true, onDone: () => done++));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.onboardingSkip));
+      await tester.pumpAndSettle();
+      if (fromProfile) {
+        await tester.tap(find.text('Perfil'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.text(S.onboardingReplay), 200);
+        await tester.tap(find.text(S.onboardingReplay));
+      } else {
+        await tester.tap(find.byTooltip(S.onboardingInfo));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(OnboardingScreen), findsOneWidget);
+      expect(find.text(S.onboardingTitles.first), findsOneWidget);
+      if (fromProfile) {
+        for (var i = 1; i < S.onboardingTitles.length; i++) {
+          await tester.tap(find.text(S.next));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.text(S.onboardingStart));
+      } else {
+        // System back also returns to the screen that opened the guide.
+        await tester.binding.handlePopRoute();
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(OnboardingScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(done, 1);
+      if (fromProfile) {
+        expect(find.text(S.onboardingReplay), findsOneWidget);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
+              .selectedIndex,
+          4,
+        );
+      } else {
+        expect(find.text('Tu ciudad, AlDía'), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('onboarding can be skipped and works at text scale 2.0', (
     tester,
