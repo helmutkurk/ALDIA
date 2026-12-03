@@ -68,7 +68,7 @@ class Landing extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'Su ciudad, AlDía',
+                  'Tu ciudad, AlDía',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineMedium?.copyWith(color: text),
                 ),
