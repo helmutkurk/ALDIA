@@ -118,7 +118,8 @@ hides faces and licence plates (below) and re-encodes it again at most 512 px.
 
 ### Face and licence-plate redaction
 
-Before every embedding call, `app/redaction.py` detects faces and licence
+Before every embedding call, `app/redaction.py` (models in
+`app/redaction_models.py`, imported only in model mode) detects faces and licence
 plates on the full photo (on a copy of at most 1280 px, never smaller than what
 is sent), grows each box by 15 % per side and fills it with its mean colour, so
 no detail survives; the rest of the photo is unchanged. Category texts are not
@@ -135,7 +136,13 @@ were trained with the GPL-3.0 YOLOv9 code; whether that reaches the weights is
 not settled. The verifier image grows to about 440 MB with OpenCV.
 
 Both run on the CPU with `opencv-python-headless`; a 4000 x 3000 photo takes
-about 0.4 s. The weights are not in this public repository. Download them and
+about 0.4 s. One lock guards both models, so detection runs one request at a
+time (about 0.4-0.6 s each): enough for the pilot, but under load requests
+queue and model-mode answers get slower; more throughput needs one detector per
+worker process. The 2 x 2 plate tiles are cut from the 1280 px copy; each tile
+(768 px) is still larger than the model's 640 px input, so cutting them from
+the full photo would not show the model more detail. Plates that are smaller
+than that need more tiles, at more CPU time per photo. The weights are not in this public repository. Download them and
 check their pinned SHA-256 sums, then mount the folder read-only:
 
 ```sh
