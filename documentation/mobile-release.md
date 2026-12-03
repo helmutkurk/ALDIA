@@ -253,7 +253,7 @@ backend/providers at submission time, especially if the parallel phone-login job
 | Written report | Category, note and capture time go to the API. Google: **Other user-generated content**; Apple: **Other User Content**, app functionality. The note is optional. Do not write private personal details. |
 | Phone number | Phone login (contract v0.5) is in the app: the number entered goes to the API, which stores only a keyed hash plus the last two digits. It is collected as soon as a citizen requests a code, even while no SMS provider is configured. Google **Phone number**, **Account management** and **App functionality**, optional; Apple **Phone Number**, **App Functionality**, linked to the user. Name the SMS/WhatsApp provider once one is chosen. Never mark a collected number as anonymous. |
 | Alias | Optional display name (1–60 characters), private unless the citizen turns on `alias_public`, then shown on their reports. Google **Name** (optional, app functionality); Apple **Name**, linked. **Helmut:** confirm the category; declaring it is the conservative choice. |
-| Installation ID | The app creates a random UUID (`X-Device-ID`) and sends it with every signed-in request; the server binds sessions to it. Google **Device or other IDs**; Apple **Device ID**, linked, app functionality. Push (not built, [decision](decisions/push-notifications.md)) would add an FCM token in the same category. |
+| Installation ID | The app creates a random UUID (`X-Device-ID`) and sends it with every signed-in request; the server binds sessions to it. Google **Device or other IDs**; Apple **Device ID**, linked, app functionality. Push (not built, [decision](decisions/push-notifications.md)) would add an FCM token in the same category and, for an installation without sign-in, a server-side link between that token and the report ids it follows. |
 | Advertising/tracking | No ads, advertising ID, ad SDK, cross-app tracking or analytics SDK in the reviewed app. Google **Contains ads: No**; Apple **Data Used to Track You: No**. Recheck new SDKs and service logs. Permission to access the camera is not itself a separate collected-data type. |
 | Links and identifiers | Reports have public IDs; local follows/inbox/drafts are device-local. No verified anonymous-data guarantee exists. For Apple, conservatively mark submitted content/location **linked to user** unless the final service demonstrably de-identifies it before collection; phone data is linked when enabled. Audit backend identifiers/logs before answering either store's identifier categories. |
 | Sharing | Public photos/coordinates/notes are intentionally published; municipality/hosting/verifier and map/geocoder providers also need disclosure: address search and reverse lookup send the search text or coordinates to OpenStreetMap Nominatim (`nominatim.openstreetmap.org`), and map tiles come from the configured tile server (`TILE_URL`). Google user-initiated transfers and service-provider transfers can qualify for sharing exceptions, but collection remains reportable. **Helmut:** confirm actual consent/provider contracts before choosing any sharing exemption. |
@@ -292,7 +292,7 @@ launcher label `AlDía`. If the category labels change again, update the long de
 
 Apple keywords leave out words already in the name and subtitle (Apple indexes those), and use no spaces after commas.
 
-Long description (1,192 / 4,000 characters; paragraphs are single lines so they paste correctly):
+Long description (1,195 / 4,000 characters; paragraphs are single lines so they paste correctly):
 
 ```text
 Ayuda a poner tu ciudad al día.
@@ -300,7 +300,7 @@ Ayuda a poner tu ciudad al día.
 Con AlDía puedes reportar problemas de la vía pública con una foto tomada en el momento y la ubicación del lugar. Señala un bache, una banqueta en mal estado, un poste de luz dañado o un tragante abierto, y consulta los reportes en el mapa o en la lista.
 
 • Marca el lugar en el mapa y elige la categoría del problema.
-• Revisa los reportes cercanos para no repetir uno que ya existe.
+• Mira en el mapa los reportes de tu zona antes de enviar uno nuevo.
 • Toma una foto nueva, añade una descripción y envía el reporte.
 • Guarda un borrador o deja el envío pendiente cuando no tengas conexión.
 • En Mis reportes mira tus envíos en lista o en mapa, y guarda con el corazón los reportes que quieres seguir.
@@ -312,6 +312,10 @@ La foto, la ubicación y la descripción del reporte se publican para ayudar a e
 
 AlDía no incluye anuncios. La atención de los reportes depende de la entidad responsable en cada lugar; enviar un reporte no garantiza una reparación ni un plazo de respuesta.
 ```
+
+The app has no nearby-reports step yet (a duplicate is found by the server after sending), so the listing only says
+that reports can be seen on the map. When proposal A of the report flow review (#51)
+ships, the line can say "Revisa los reportes cercanos para no repetir uno que ya existe."
 
 The line "Entras con tu número de celular…" holds only for a build with `REQUIRE_CITIZEN_LOGIN=true` (the app default)
 and a working code delivery; remove it for an anonymous build. Both stores' reviewers must be able to sign in:
