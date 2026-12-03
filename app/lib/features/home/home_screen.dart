@@ -15,6 +15,7 @@ import '../detail/report_detail_screen.dart';
 import '../drafts/draft_record.dart';
 import '../drafts/draft_store.dart';
 import '../mine/my_reports_screen.dart';
+import '../onboarding/onboarding_screen.dart';
 import '../report/report_flow_screen.dart';
 import 'bottom_navigation_reselect.dart';
 import 'explore_query.dart';
@@ -130,11 +131,16 @@ class _HomeScreenState extends State<HomeScreen> {
               )
             : Landing(
                 resolved: _resolved,
+                reloadToken: _mineToken,
                 onExplore: () => setState(() => _exploring = true),
                 onReport: _startReport,
               ),
       HomeTab.notices => NoticesScreen(onOpen: _open),
-      HomeTab.mine => MyReportsScreen(embedded: true, reloadToken: _mineToken),
+      HomeTab.mine => MyReportsScreen(
+        embedded: true,
+        active: _tab == HomeTab.mine,
+        reloadToken: _mineToken,
+      ),
       HomeTab.profile => ProfileScreen(
         onCleared: () {
           setState(() => _mineToken++);
@@ -162,6 +168,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 HomeTab.mine => S.myReports,
                 _ => 'Perfil',
               }),
+              actions: [
+                if (_tab == HomeTab.home)
+                  IconButton(
+                    tooltip: S.onboardingInfo,
+                    icon: const Icon(Icons.info_outline),
+                    onPressed: () => showOnboardingGuide(context),
+                  ),
+              ],
             ),
       body: Column(
         children: [
@@ -185,35 +199,44 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: HomeNavigationBar(
-        selected: _tab,
-        onSelected: (tab) {
-          unawaited(HapticsHelper.light());
-          if (tab == HomeTab.report) {
-            unawaited(_startReport());
-            return;
-          }
-          if (tab == _tab) {
-            BottomNavigationReselect.scrollToTop(switch (tab) {
-              HomeTab.home =>
-                _exploring
-                    ? BottomNavigationReselect.exploreListScrollController
-                    : BottomNavigationReselect.landingScrollController,
-              HomeTab.notices =>
-                BottomNavigationReselect.noticesScrollController,
-              HomeTab.mine => BottomNavigationReselect.mineScrollController,
-              _ => BottomNavigationReselect.profileScrollController,
-            }, reduceMotion: MediaQuery.disableAnimationsOf(context));
-            return;
-          }
-          setState(() {
-            _tab = tab;
-            _visited.add(tab);
-          });
-          if (tab == HomeTab.notices || tab == HomeTab.mine) {
-            unawaited(_observeMine());
-          }
-        },
+      bottomNavigationBar: ListenableBuilder(
+        listenable: context.read<ReportRepository>().local,
+        builder: (context, _) => HomeNavigationBar(
+          hasReportChanges: context
+              .read<ReportRepository>()
+              .local
+              .changedOwnIds
+              .isNotEmpty,
+          selected: _tab,
+          onSelected: (tab) {
+            unawaited(HapticsHelper.light());
+            if (tab == HomeTab.report) {
+              unawaited(_startReport());
+              return;
+            }
+            if (tab == _tab) {
+              BottomNavigationReselect.scrollToTop(switch (tab) {
+                HomeTab.home =>
+                  _exploring
+                      ? BottomNavigationReselect.exploreListScrollController
+                      : BottomNavigationReselect.landingScrollController,
+                HomeTab.notices =>
+                  BottomNavigationReselect.noticesScrollController,
+                HomeTab.mine => BottomNavigationReselect.mineScrollController,
+                _ => BottomNavigationReselect.profileScrollController,
+              }, reduceMotion: MediaQuery.disableAnimationsOf(context));
+              return;
+            }
+            setState(() {
+              _tab = tab;
+              _visited.add(tab);
+              if (tab == HomeTab.mine) _mineToken++;
+            });
+            if (tab == HomeTab.notices) {
+              unawaited(_observeMine());
+            }
+          },
+        ),
       ),
     );
   }

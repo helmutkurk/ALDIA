@@ -2,6 +2,7 @@ import 'package:aldia_app/core/strings.dart';
 import 'package:aldia_app/data/report.dart';
 import 'package:aldia_app/features/detail/report_detail_screen.dart';
 import 'package:aldia_app/features/drafts/draft_record.dart';
+import 'package:aldia_app/features/home/home_map_preview.dart';
 import 'package:aldia_app/features/home/home_screen.dart';
 import 'package:aldia_app/features/mine/my_reports_screen.dart';
 import 'package:aldia_app/features/outbox/outbox_service.dart';
@@ -46,6 +47,20 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Cómo funciona AlDía'));
+    await tester.pumpAndSettle();
+    for (final part in ['Reportar', 'Explorar / mapa', 'Mis reportes']) {
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(part),
+        ),
+        findsOneWidget,
+      );
+    }
+    await tester.ensureVisible(find.text('Cerrar'));
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
     final landing = find
         .descendant(
           of: find.byType(ListView).first,
@@ -53,13 +68,32 @@ void main() {
         )
         .first;
     await tester.scrollUntilVisible(
-      find.text('Explorar mi ciudad'),
+      find.text('Ver reportes cercanos'),
       180,
       scrollable: landing,
     );
-    // "Visible" includes the area behind the bottom bar; scroll the action
-    // clear of it, as a person would, before tapping.
-    await tester.drag(landing, const Offset(0, -200));
+    final previewCard = tester.getRect(
+      find.descendant(
+        of: find.byType(HomeMapPreview),
+        matching: find.byType(Card),
+      ),
+    );
+    final attribution = tester.getRect(
+      find.text('© OpenStreetMap contributors'),
+    );
+    expect(previewCard.contains(attribution.topLeft), isTrue);
+    expect(previewCard.contains(attribution.bottomRight), isTrue);
+    await tester.scrollUntilVisible(
+      find.text('Explorar mi ciudad'),
+      -180,
+      scrollable: landing,
+    );
+    // Center the action in the viewport. A fixed extra drag can now scroll
+    // past it because the map preview extends Inicio below the action.
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Explorar mi ciudad')),
+      alignment: 0.5,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Explorar mi ciudad'));
     await tester.pumpAndSettle();
