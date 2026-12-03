@@ -129,7 +129,7 @@ class _HomeMapPreviewState extends State<HomeMapPreview> {
           padding: EdgeInsets.only(top: AldiaSpace.s),
           child: Text('No se pudieron cargar los reportes cercanos.'),
         ),
-      if (_today case final total?)
+      if (_today case final total? when total > 0)
         Padding(
           padding: const EdgeInsets.only(top: AldiaSpace.m),
           child: Text(S.reportsToday(total), textAlign: TextAlign.center),

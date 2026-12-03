@@ -5,6 +5,7 @@ import 'package:aldia_app/features/drafts/draft_record.dart';
 import 'package:aldia_app/features/home/home_map_preview.dart';
 import 'package:aldia_app/features/home/home_screen.dart';
 import 'package:aldia_app/features/mine/my_reports_screen.dart';
+import 'package:aldia_app/features/onboarding/onboarding_screen.dart';
 import 'package:aldia_app/features/outbox/outbox_service.dart';
 import 'package:aldia_app/widgets/report_tile.dart';
 import 'package:flutter/material.dart';
@@ -47,19 +48,19 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Cómo funciona AlDía'));
+    await tester.tap(find.byTooltip(S.onboardingInfo));
     await tester.pumpAndSettle();
-    for (final part in ['Reportar', 'Explorar / mapa', 'Mis reportes']) {
-      expect(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.text(part),
-        ),
-        findsOneWidget,
-      );
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    for (var i = 0; i < S.onboardingTitles.length; i++) {
+      expect(find.text(S.onboardingTitles[i]), findsOneWidget);
+      expect(find.text(S.onboardingBodies[i]), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      if (i < S.onboardingTitles.length - 1) {
+        await tester.tap(find.text(S.next));
+        await tester.pumpAndSettle();
+      }
     }
-    await tester.ensureVisible(find.text('Cerrar'));
-    await tester.tap(find.text('Cerrar'));
+    await tester.tap(find.text(S.onboardingStart));
     await tester.pumpAndSettle();
     final landing = find
         .descendant(
