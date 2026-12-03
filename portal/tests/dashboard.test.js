@@ -391,7 +391,8 @@ describe('statistics page (mockup layout)', () => {
     const pothole = rows.find(
       (row) => row.querySelector('th').textContent === 'Bache',
     );
-    expect(pothole.querySelectorAll('td')[1].textContent).toBe('7');
+    // No "Pendiente" column any more: "Abiertos" is the first count.
+    expect(pothole.querySelectorAll('td')[0].textContent).toBe('7');
   });
 
   it('still renders when the comparison request fails', async () => {

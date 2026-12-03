@@ -281,4 +281,5 @@ def test_idempotency_cannot_disclose_a_hidden_case(client: TestClient) -> None:
     replay = client.post("/api/reports", headers=headers)
     assert replay.status_code == 404
     assert original["id"] not in replay.text
-    assert client.get("/api/reports", headers=SUPERVISOR).json()["total"] == 1
+    # Hidden reports are left out of every list, staff included.
+    assert client.get("/api/reports", headers=SUPERVISOR).json()["total"] == 0

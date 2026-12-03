@@ -238,3 +238,23 @@ describe('"Más filtros" popover', () => {
     expect(more.open).toBe(true);
   });
 });
+
+it('offers no "Pendiente" or "Ocultos" group and only the six working states', () => {
+  const { root } = setup();
+  const groups = [...root.querySelectorAll('#state-group-filter option')].map(
+    (option) => option.textContent,
+  );
+  expect(groups).not.toContain('Pendiente');
+  expect(groups).not.toContain('Ocultos');
+  const states = [...root.querySelectorAll('#state-filter option')]
+    .map((option) => option.value)
+    .filter(Boolean);
+  expect(states).toEqual([
+    'nuevo',
+    'en_revision',
+    'en_proceso',
+    'resuelto',
+    'no_procede',
+    'duplicado',
+  ]);
+});

@@ -33,6 +33,24 @@ export const GROUPS = Object.freeze([
   'closed',
   'hidden',
 ]);
+/** Groups the portal shows (legend, filters, dashboard). "pending" never reaches the
+ * government (verified only) and hidden reports are left out of every view. */
+export const SHOWN_GROUPS = Object.freeze([
+  'open',
+  'in_work',
+  'resolved',
+  'closed',
+]);
+/** States offered in the state menu and the state filter (Isabel, 2026-12-03). "programado",
+ * "fuera_de_competencia" and "oculto" stay valid in the API for older reports. */
+export const SHOWN_STATES = Object.freeze([
+  'nuevo',
+  'en_revision',
+  'en_proceso',
+  'resuelto',
+  'no_procede',
+  'duplicado',
+]);
 export const GROUP_COLORS = Object.freeze({
   pending: 'var(--state-pending)',
   open: 'var(--state-open)',
@@ -109,15 +127,16 @@ export function legalNextStates(report, role) {
       : [];
   return (TRANSITIONS[state] ?? []).filter(
     (next) =>
-      supervisor ||
-      (next !== 'oculto' &&
-        ![
-          'rechazado_verificador',
-          'resuelto',
-          'no_procede',
-          'fuera_de_competencia',
-          'duplicado',
-        ].includes(state)),
+      SHOWN_STATES.includes(next) &&
+      (supervisor ||
+        (next !== 'oculto' &&
+          ![
+            'rechazado_verificador',
+            'resuelto',
+            'no_procede',
+            'fuera_de_competencia',
+            'duplicado',
+          ].includes(state))),
   );
 }
 /** @param {string} from @param {string} to @returns {'internal'|'either'|null} */
@@ -127,7 +146,8 @@ export function noteRequirement(from, to) {
     ['no_procede', 'fuera_de_competencia'].includes(to) ||
     (['no_procede', 'fuera_de_competencia', 'duplicado'].includes(from) &&
       to === 'en_revision') ||
-    (from === 'en_revision' && to === 'en_proceso')
+    (from === 'nuevo' && ['en_proceso', 'resuelto'].includes(to)) ||
+    (from === 'en_revision' && to === 'resuelto')
   )
     return 'either';
   return null;

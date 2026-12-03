@@ -1,6 +1,6 @@
 import {
-  STATES,
-  GROUPS,
+  SHOWN_STATES,
+  SHOWN_GROUPS,
   stateLabel,
   chipLabel,
   reportState,
@@ -99,20 +99,15 @@ export function createPanel(
     'state-group-filter',
     ui.statusFilter,
     ui.allGroups,
-    // Verified-only portal: no "pending" group or verifier states to filter by.
-    GROUPS.filter((id) => id !== 'pending').map((id) => ({
-      id,
-      label: ui.groups[id],
-    })),
+    // No "Pendiente" (verified only) and no "Ocultos" (hidden reports are left out).
+    SHOWN_GROUPS.map((id) => ({ id, label: ui.groups[id] })),
     mainFilters,
   );
   const stateInput = select(
     'state-filter',
     ui.state,
     ui.allStates,
-    STATES.filter(
-      (id) => STATE_GROUPS[id] !== 'pending' && id !== 'rechazado_verificador',
-    ).map((id) => ({ id, label: stateLabel(id) })),
+    SHOWN_STATES.map((id) => ({ id, label: stateLabel(id) })),
   );
   const sort = select(
     'sort-filter',

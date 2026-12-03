@@ -79,7 +79,7 @@ it('restores a cookie session and treats admin as supervisor in case controls', 
   expect(staff.getRole()).toBe('admin');
   expect(root.querySelector('.login-form').hidden).toBe(true);
   const report = municipalReport({ state: 'rechazado_verificador' });
-  expect(legalNextStates(report, 'admin')).toEqual(['nuevo', 'oculto']);
+  expect(legalNextStates(report, 'admin')).toEqual(['nuevo']); // no "Oculto" in the menu
   const controls = document.createElement('div');
   const actions = createStaffActions(controls, { report, staff, api: {} });
   expect(controls.querySelector('.transition-form')).not.toBeNull();

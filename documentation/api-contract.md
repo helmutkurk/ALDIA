@@ -188,7 +188,8 @@ unreachable verifier keeps `pendiente_verificacion` (`status` stays `pending`). 
 - `resuelto` → `en_revision` (reopen)
 - `no_procede`, `fuera_de_competencia`, `duplicado` → `en_revision` (reason required)
 - open states may move backwards to an earlier open state; any state → `oculto`; `oculto` → previous state.
-- closing states (`no_procede`, `fuera_de_competencia`) and any forward skip need a non-empty `public_note` or `internal_note`.
+- closing states (`no_procede`, `fuera_de_competencia`) and any forward skip need a non-empty `public_note` or `internal_note`. Since 2026-12-03 `programado` ranks with `en_proceso` for this rule, so `en_revision` → `en_proceso` (and `programado` → `resuelto`) is one step and needs no note; `nuevo` → `en_proceso` or `en_revision` → `resuelto` still do.
+- The government portal offers only `nuevo`, `en_revision`, `en_proceso`, `resuelto`, `no_procede` and `duplicado` (plus restoring a hidden report). `programado`, `fuera_de_competencia` and `oculto` stay valid API states for older reports and other clients.
 
 `resolution` (v0.1) is now derived: `open` for pending/open groups, `acknowledged` for `in_work`, `fixed` for `resuelto`,
 `closed` for the other closed states. `closed` is a new allowed value.
@@ -198,8 +199,9 @@ unreachable verifier keeps `pendiente_verificacion` (`status` stays `pending`). 
 `state`, `state_group`, `state_changed_at`, `verified_at` (null until the verifier answers), `resolved_at`, `closed_at`,
 `assignee` (string or null), `duplicate_of` (uuid or null), `public_note` (last public message, or null).
 `GET /api/reports/{id}` also returns `events`: `[{"at", "actor_role": "system|operator|supervisor", "from_state", "to_state", "public_note"}]`
-(oldest first); internal notes appear only with a staff token. Reports in state `oculto` are excluded from the public
-list and stats and return `404` on the detail endpoint without a staff token.
+(oldest first); internal notes appear only with a staff token. Reports in state `oculto` are excluded from the list
+(with or without a staff session, since 2026-12-03), clusters and stats, and return `404` on the detail endpoint
+without a staff token.
 
 **Verified only (2026-12-03).** The government portal only receives photos that passed the verifier. Every
 read in this contract (`/api/reports`, `/api/reports/{id}`, `/api/reports/clusters`, `/api/stats`,
@@ -481,7 +483,7 @@ Additive to v0.1–v0.5; requested by the app (Explorar). Older clients are not 
 - Citizen state labels are the app's wording (`app/lib/core/citizen_states.dart`, UX decision 4), mirrored in
   `backend/api/app/state_machine.py` as `CITIZEN_STATE_LABELS`; a test keeps both lists equal.
 - `q` combines with every other list filter (`bbox`, `category`, `state`, `state_group`, dates, `sort`) and with
-  `limit`/`offset`; `total` counts all matches. Hidden reports stay hidden without a staff session.
+  `limit`/`offset`; `total` counts all matches. Hidden reports are never listed, staff session or not (2026-12-03).
 - `GET /api/reports/clusters`, stats and CSV do not accept `q`.
 - Storage: migration `0006` adds `reports.note_search`, a lowercase copy of `note` without accents, filled on every
   note write and backfilled for existing rows. It is never returned by the API.

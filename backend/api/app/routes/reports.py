@@ -104,9 +104,7 @@ def list_reports(
     rows, total = page(
         session,
         ordered_query(
-            with_text_search(
-                report_query(filters, include_hidden=role is not None), filters.q
-            ),
+            with_text_search(report_query(filters), filters.q),
             filters.sort,
         ),
         filters.limit,

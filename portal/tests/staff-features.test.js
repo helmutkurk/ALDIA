@@ -9,6 +9,7 @@ import {
   STATES,
   STATE_GROUPS,
   TRANSITIONS,
+  SHOWN_STATES,
   legalNextStates,
   noteRequirement,
   previousState,
@@ -93,15 +94,24 @@ describe('binding municipal state machine', () => {
       duplicado: ['en_revision'],
       oculto: [],
     };
+    // The menu offers only Nuevo, En revisión, En proceso, Resuelto, No procede and
+    // Duplicado (Isabel, 2026-12-03); the API edges stay as documented.
+    const offered = new Set(SHOWN_STATES);
     for (const [state, targets] of Object.entries(expected)) {
       expect(TRANSITIONS[state]).toEqual(
         state === 'oculto' ? targets : [...targets, 'oculto'],
       );
       expect(legalNextStates({ state }, null)).toEqual([]);
       expect(legalNextStates({ state }, 'supervisor')).toEqual(
-        state === 'oculto' ? [] : [...targets, 'oculto'],
+        targets.filter((target) => offered.has(target)),
       );
     }
+    expect(legalNextStates({ state: 'en_revision' }, 'operator')).toEqual([
+      'nuevo',
+      'en_proceso',
+      'no_procede',
+      'duplicado',
+    ]);
     expect(legalNextStates({ state: 'nuevo' }, 'operator')).toEqual([
       'en_revision',
     ]);
@@ -128,7 +138,8 @@ describe('binding municipal state machine', () => {
       ['en_revision', 'no_procede'],
       ['programado', 'no_procede'],
       ['en_revision', 'fuera_de_competencia'],
-      ['en_revision', 'en_proceso'],
+      ['nuevo', 'en_proceso'],
+      ['en_revision', 'resuelto'],
       ['duplicado', 'en_revision'],
       ['no_procede', 'en_revision'],
       ['fuera_de_competencia', 'en_revision'],
@@ -136,6 +147,7 @@ describe('binding municipal state machine', () => {
       expect(noteRequirement(from, to)).toBe('either');
     for (const [from, to] of [
       ['en_revision', 'duplicado'],
+      ['en_revision', 'en_proceso'], // "Programado" is no longer a step in between
       ['nuevo', 'en_revision'],
       ['en_proceso', 'resuelto'],
       ['programado', 'nuevo'],
@@ -254,7 +266,7 @@ describe('transition and assignment forms with mocked fetch', () => {
     });
     const form = root.querySelector('.transition-form');
     const next = form.querySelector('select');
-    for (const target of ['no_procede', 'fuera_de_competencia', 'en_proceso']) {
+    for (const target of ['no_procede']) {
       next.value = target;
       next.dispatchEvent(new window.Event('change'));
       submit(form);
@@ -512,9 +524,13 @@ describe('triage report detail', () => {
     const options = [...detail.querySelectorAll('[name="to"] option')].map(
       (option) => option.value,
     );
-    expect(options).toEqual(
-      expect.arrayContaining(['programado', 'en_proceso']),
-    );
+    expect(options).toEqual([
+      '',
+      'nuevo',
+      'en_proceso',
+      'no_procede',
+      'duplicado',
+    ]);
     const assignee = detail.querySelector('[name="assignee"]');
     expect(assignee.placeholder).toBe('Alumbrado Público');
     expect(
