@@ -276,3 +276,26 @@ def test_provider_jpeg_drops_exif_and_does_not_change_the_input() -> None:
     assert b"SecretCam" not in jpeg
     assert not decode(jpeg).getexif()
     assert original.size == (800, 600)
+
+
+def test_provider_jpeg_drops_gps_and_all_metadata_segments() -> None:
+    # The verifier gets the original upload (GPS included); none of it may reach
+    # the provider.
+    exif = Image.Exif()
+    gps = exif.get_ifd(0x8825)
+    gps[1], gps[2] = "N", (14.0, 36.0, 12.5)  # GPSLatitudeRef, GPSLatitude
+    gps[3], gps[4] = "W", (90.0, 30.0, 45.25)  # GPSLongitudeRef, GPSLongitude
+    exif[0x9003] = "2026:11:19 06:00:00"  # DateTimeOriginal
+    buffer = BytesIO()
+    Image.new("RGB", (800, 600), "blue").save(
+        buffer, format="JPEG", exif=exif, comment=b"SecretComment"
+    )
+    original = Image.open(BytesIO(buffer.getvalue()))
+    assert original.getexif().get_ifd(0x8825)  # the fixture really has GPS
+    jpeg = provider_jpeg(original)
+    sent = decode(jpeg)
+    assert not sent.getexif()
+    assert not sent.getexif().get_ifd(0x8825)
+    assert b"Exif\x00\x00" not in jpeg
+    assert b"SecretComment" not in jpeg
+    assert b"2026:11:19" not in jpeg
