@@ -65,7 +65,7 @@ class NominatimGeocoder implements GeocoderService {
 
   static const _headers = {'User-Agent': 'Aldia/0.1 (citizen reporting demo)'};
 
-  /// Waits so requests leave at most once per second (Nominatim policy).
+  /// Leaves a full second after the previous request completes.
   Future<void> _throttle() async {
     final last = _lastRequest;
     if (last != null) {
@@ -73,7 +73,6 @@ class NominatimGeocoder implements GeocoderService {
           const Duration(seconds: 1) - DateTime.now().difference(last);
       if (remaining > Duration.zero) await Future<void>.delayed(remaining);
     }
-    _lastRequest = DateTime.now();
   }
 
   @override
@@ -102,7 +101,10 @@ class NominatimGeocoder implements GeocoderService {
               ),
               headers: _headers,
             )
-            .timeout(const Duration(seconds: 8));
+            .timeout(const Duration(seconds: 8))
+            .whenComplete(() {
+              _lastRequest = DateTime.now();
+            });
         if (response.statusCode != 200) {
           throw http.ClientException('Geocoding unavailable');
         }
@@ -152,7 +154,10 @@ class NominatimGeocoder implements GeocoderService {
               ),
               headers: _headers,
             )
-            .timeout(const Duration(seconds: 8));
+            .timeout(const Duration(seconds: 8))
+            .whenComplete(() {
+              _lastRequest = DateTime.now();
+            });
         if (response.statusCode != 200) {
           throw http.ClientException('Geocoding unavailable');
         }

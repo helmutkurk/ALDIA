@@ -11,6 +11,13 @@ No reference assets, copy or code are included.
 - Inicio shows the resolved count from `GET /api/stats` (`resueltos`, with a v0.1 fallback). A failed request shows an
   unavailable marker and leaves both actions usable. The counter follows the server's default reporting period;
   it does not claim to be an all-time total.
+- Inicio's passive map preview uses the last known location without requesting a new fix or permission, falling back
+  to Guatemala City. Its pins and daily count share the preview's visible bounding box. The count uses
+  `GET /api/reports` with `created_from`/`created_to` for today's Guatemala date (UTC-6) and the response's full `total`;
+  unavailable totals stay hidden. The info button explains Reportar, Explorar and Mis reportes.
+- Successful delivery gets one 560 ms icon pulse and a success haptic. Reduced motion keeps the static icon and haptic;
+  queued, followed, saved and verifier-rejected results do not play the delivery animation. Points, discounts and a
+  daily hint are not implemented; there is no points system.
 - **Explorar mi ciudad** opens a full-screen map with floating controls: back, a **Mapa | Lista** switch and a
   filter button with the number of active filters. The map adds zoom, my location, layers, a state legend and
   loading/empty/error messages; pins show the category icon on the state color with the state word below. One
@@ -47,7 +54,12 @@ No reference assets, copy or code are included.
   before deleting local drafts/photos, outbox, follows, notices, sent-report ids and the local login session. Already
   submitted public reports remain on the server; this does not delete the citizen account.
 - Mis reportes merges paginated `GET /api/citizens/me/reports` account reports with device-local ids and follows,
-  deduplicated by report id. Local items remain usable when the account endpoint cannot be reached.
+  deduplicated by report id. Local items remain usable when the account endpoint cannot be reached. Sent reports
+  have a **Lista | Mapa** switch remembered on the device; **Favoritos** shows device-local follows, including
+  other citizens' reports, in either view. State changes in own reports add an accessible dot to the bottom
+  destination until Mis reportes opens. Changed reports retain **Actualizado** during that visit, until their
+  detail opens or the citizen leaves the tab. This uses states observed by the existing refresh/detail requests;
+  there is no push, background polling or server-side follow synchronization.
 
 Citizen wording for all 11 states stays in `lib/core/citizen_states.dart`; v0.1 responses derive it from verifier status
 and resolution. A stub verifier is always labeled as a test.
