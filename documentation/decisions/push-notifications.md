@@ -53,8 +53,8 @@ The title is the category label (for example "Bache"); the body is fixed text, n
 | to `programado` | yes | La atención de tu reporte ya tiene fecha. |
 | to `en_proceso` | yes | Se está trabajando en tu reporte. |
 | to `resuelto` | yes | El municipio informa que el problema fue atendido. |
-| to `no_procede` | yes | El municipio cerró tu reporte. Consulta el motivo en Aldia. |
-| to `fuera_de_competencia` | yes | Este problema lo atiende otra institución. Consulta el motivo en Aldia. |
+| to `no_procede` | yes | El municipio cerró tu reporte. Consulta el motivo en AlDía. |
+| to `fuera_de_competencia` | yes | Este problema lo atiende otra entidad. Consulta el motivo en AlDía. |
 | to `duplicado` | yes | Tu reporte se unió a otro sobre el mismo problema. |
 | `resuelto`, `no_procede`, `fuera_de_competencia` or `duplicado` → `en_revision` (reopen) | yes | El municipio volvió a abrir tu reporte. |
 | `rechazado_verificador` → `nuevo` (supervisor override) | yes, owner only | El municipio revisó tu foto y aceptó tu reporte. |
@@ -90,7 +90,7 @@ the app):
 - **Push received** (foreground or tap from background): the app refreshes that report through the existing repository
   path. The refresh creates the in-app notice as today, so a push never writes a second, separate notice. In foreground the
   system banner is not shown; the in-app badge and list update.
-- **Perfil:** one switch, "Avisos en el teléfono". Off removes the installation on the server. Unfollowing a report removes
+- **Perfil:** one switch, "Avisos en el celular". Off removes the installation on the server. Unfollowing a report removes
   its subscription.
 - **Borrar mis datos:** removes the installation on the server, then the local data. Offline: retry on the next start;
   until then FCM can still deliver, and the tap shows "No disponible" for unknown reports.
