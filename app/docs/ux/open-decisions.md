@@ -51,7 +51,7 @@ Item 26: the app stays Flutter. Item 27: specs stay in `app/docs/ux/` for now. A
     | `nuevo` | Recibido | Nuevo |
     | `no_procede` | Cerrado | No procede |
     | `fuera_de_competencia` | Corresponde a otra entidad | Fuera de competencia |
-    | `duplicado` | Ya estaba reportado | Duplicado |
+    | `duplicado` | Ya está reportado | Duplicado |
     | `oculto` | No disponible | Oculto |
 
     Is this intentional (friendly citizen words vs. official staff words)? The public portal map is also seen by

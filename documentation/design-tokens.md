@@ -32,7 +32,7 @@ text color**:
 | open | `#B26A00` amber | `#E0A13A` | Recibido, En revisión |
 | in work | `#7E57C2` violet | `#B39DDB` | Programado, En proceso |
 | resolved | `#17735A` quetzal green | `#4DB38A` | Resuelto |
-| closed | `#6B7280` gray | `#9CA3AF` | Cerrado, Ya estaba reportado |
+| closed | `#6B7280` gray | `#9CA3AF` | Cerrado, Ya está reportado |
 | rejected / error | `#B91C1C` red | `#F2A5A5` | Falta ajustar la foto |
 | pending | outlined `#52606D` | outlined `#C5CDD5` | En verificación |
 
@@ -134,7 +134,7 @@ These are source-confirmed differences, not implicit decisions to replace either
 | Case-state hues (light) | Open amber `#B26A00`; work violet `#7E57C2`; resolved `#17735A`; closed `#6B7280` | Open red `#DC4C4C`; work orange `#D4702A`; resolved `#2E8B57`; closed `#858F9E` |
 | Verifier verdict | `verified` uses the violet `inWork` color; rejected uses `danger` `#B91C1C` | Verified badge uses success green `#027A48`; rejected badge uses danger `#B42318`. `states.js` groups `rechazado_verificador` under `closed`, so its case chip is gray even though its verifier badge and rejected map pin are red |
 | Pending encoding | Pending verdict and case dots are hollow, muted outline | Pending case chip has a dashed muted outline over white; pending verifier badge instead uses the filled red `--state-open` |
-| State wording | `citizen_states.dart` provides citizen words, e.g. “Recibido”, “Cerrado”, “Ya estaba reportado” | `stateLabel()` uses the official `ui.states` dictionary even in public report details: “Nuevo”, “No procede”, “Duplicado”; groups also use “En trabajo” rather than app “En proceso” |
+| State wording | `citizen_states.dart` provides citizen words, e.g. “Recibido”, “Cerrado”, “Ya está reportado” | `stateLabel()` uses the official `ui.states` dictionary even in public report details: “Nuevo”, “No procede”, “Duplicado”; groups also use “En trabajo” rather than app “En proceso” |
 | Typography | Platform defaults, explicit app text overrides; `titleLarge` is 20 / 700 despite the older summary above saying titles 600 | Local Inter/system fallback, 14px root, mostly smaller 12/13/14px content and 600 headings; no shared typography tokens |
 | Spacing | 4-based `AldiaSpace`, with local 2/6/14dp exceptions | Mixed rem and px, including off-grid padding/gaps; rem steps do not match app tokens |
 | Controls | 52dp filled/outlined buttons; 48dp text/icon targets | Base buttons/selects start at 44px, but redesign inputs/search are 38px, filter chips 28px and pagination buttons 32px. Desktop toolbar rules (≥701px) set 30px period/queue tabs and 36px export/queue controls. Do not infer universal 44px phone targets: several overrides are unconditional |

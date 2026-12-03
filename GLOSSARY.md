@@ -155,7 +155,7 @@ A message only staff can read.
 **Assignee** (`assignee`):
 The staff member responsible for a report now.
 
-**Duplicate** (`duplicado`, `duplicate_of`, UI *Ya estaba reportado*):
+**Duplicate** (`duplicado`, `duplicate_of`, UI *Ya está reportado*):
 A case state set by staff: the report describes the same problem as another report, the **main report**.
 _Avoid_: using "duplicate" alone; say **duplicate check** or **duplicate (state)**
 
@@ -181,7 +181,7 @@ Citizens and public pages use the **citizen wording**; staff screens use the **o
 | `resuelto` | Resuelto | Resuelto |
 | `no_procede` | Cerrado | No procede |
 | `fuera_de_competencia` | Corresponde a otra entidad | Fuera de competencia |
-| `duplicado` | Ya estaba reportado | Duplicado |
+| `duplicado` | Ya está reportado | Duplicado |
 | `oculto` | No disponible | Oculto |
 
 State group words in legends and filters: En verificación, Abierto, En proceso, Resuelto, Cerrado.
@@ -310,7 +310,7 @@ app/portal hues and exceptions are recorded in [UI rules](documentation/design-t
 | Scheduled | **Programado**: attention to the problem has a date; it does not mean the work has started. | `programado` → `in_work`, sharing the work color (app violet / portal orange), not a separate color. |
 | Resolved / fixed | **Resuelto**: the municipality reports that the problem was attended to. **Arreglado** is **Proposed** alternate wording, not a separate state or a guarantee beyond that municipal update. | `resuelto` → `resolved` / green in both products (different shades). Do not use legacy `resolution=fixed` for new state modeling. |
 | Closed | **Cerrado** for `no_procede`: the municipality ended handling without marking the problem resolved; the history gives the reason. The broader closed group also contains other closure reasons, including duplicates. | `no_procede` → `closed` / gray. “Closed” and “resolved” are not synonyms. Portal official wording is **No procede**. |
-| Duplicate (case state) | **Ya estaba reportado**: staff linked this report to a main report covering the same problem; follow-up continues there. Portal currently shows official **Duplicado**. This differs from a duplicate photo failing verification. | `duplicado` → `closed` / gray. The duplicate check is a verification failure path instead, using rejection/error treatment. |
+| Duplicate (case state) | **Ya está reportado**: staff linked this report to a main report covering the same problem; follow-up continues there. Portal currently shows official **Duplicado**. This differs from a duplicate photo failing verification. | `duplicado` → `closed` / gray. The duplicate check is a verification failure path instead, using rejection/error treatment. |
 | Resubmitted report adding weight | **Resubido**: **Proposed** report behavior in which another submission supports an already reported problem and adds weight to it. This is distinct from retrying a failed upload, replacing a failed photo, marking a duplicate, or following. | **Proposed**: no implemented weight mechanism, state identifier, group or color confirmed in the inspected app/portal code. Do not map it to `duplicado` or `in_work` by assumption. |
 | Follow / favorite | **Seguir este reporte** (heart); **Dejar de seguir reporte** to undo. The action stays **Seguir**; **Favoritos** is only the label of the Mis reportes filter that lists followed reports (team meeting 2026-12-01, PR #52), so the existing _Avoid: favorite_ rule still applies to the action and to code names. Following watches another report and supports local Avisos; it does not add weight or resubmit it. | Implemented local follow action, not a case/verifier state; no status color group. The heart's selected appearance is a control state, independent of the report's dot color. |
 
