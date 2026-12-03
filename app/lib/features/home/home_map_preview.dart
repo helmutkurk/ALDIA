@@ -88,7 +88,7 @@ class _HomeMapPreviewState extends State<HomeMapPreview> {
       Semantics(
         container: true,
         button: true,
-        label: 'Mapa de reportes cercanos. Abrir Explorar',
+        label: S.of(context).text('Mapa de reportes cercanos. Abrir Explorar'),
         onTap: widget.onExplore,
         excludeSemantics: true,
         child: Card(
@@ -105,16 +105,24 @@ class _HomeMapPreviewState extends State<HomeMapPreview> {
                         future: _center,
                         builder: (context, center) => center.hasData
                             ? _buildMap(context, center.data!)
-                            : const Center(child: Text('Cargando mapa…')),
+                            : Center(
+                                child: Text(
+                                  S.of(context).text('Cargando mapa…'),
+                                ),
+                              ),
                       ),
                     ),
                   ),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(AldiaSpace.m),
                   child: Row(
                     children: [
-                      Expanded(child: Text('Ver reportes cercanos')),
+                      Expanded(
+                        child: Text(
+                          S.of(context).text('Ver reportes cercanos'),
+                        ),
+                      ),
                       Icon(Icons.chevron_right),
                     ],
                   ),
@@ -125,14 +133,19 @@ class _HomeMapPreviewState extends State<HomeMapPreview> {
         ),
       ),
       if (_failed)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: AldiaSpace.s),
-          child: Text('No se pudieron cargar los reportes cercanos.'),
+          child: Text(
+            S.of(context).text('No se pudieron cargar los reportes cercanos.'),
+          ),
         ),
       if (_today case final total? when total > 0)
         Padding(
           padding: const EdgeInsets.only(top: AldiaSpace.m),
-          child: Text(S.reportsToday(total), textAlign: TextAlign.center),
+          child: Text(
+            S.of(context).reportsToday(total),
+            textAlign: TextAlign.center,
+          ),
         ),
     ],
   );

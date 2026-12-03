@@ -1,3 +1,5 @@
+import '../../core/strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -104,7 +106,9 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
       unawaited(HapticsHelper.error());
       if (mounted) {
         setState(
-          () => _error = 'No se pudo solicitar el código. Inténtalo de nuevo.',
+          () => _error = S
+              .of(context)
+              .text('No se pudo solicitar el código. Inténtalo de nuevo.'),
         );
       }
     } finally {
@@ -138,7 +142,9 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
       unawaited(HapticsHelper.error());
       if (mounted) {
         setState(
-          () => _error = 'No se pudo verificar el número. Inténtalo de nuevo.',
+          () => _error = S
+              .of(context)
+              .text('No se pudo verificar el número. Inténtalo de nuevo.'),
         );
       }
     } finally {
@@ -164,8 +170,12 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
           header: true,
           child: Text(
             widget.standalone
-                ? 'Entra a AlDía'
-                : 'Para recibir avisos de tu reporte, verifica tu número.',
+                ? S.of(context).text('Entra a AlDía')
+                : S
+                      .of(context)
+                      .text(
+                        'Para recibir avisos de tu reporte, verifica tu número.',
+                      ),
             style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
@@ -178,8 +188,16 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
           ),
           child: Text(
             widget.standalone
-                ? 'Ingresa tu número de celular y te enviaremos un código de 6 dígitos. Tu número nunca será público.'
-                : 'Tu número no será público. El acceso dura 90 días en este dispositivo. Los avisos se consultan en AlDía; las notificaciones en tu celular aún no están disponibles.',
+                ? S
+                      .of(context)
+                      .text(
+                        'Ingresa tu número de celular y te enviaremos un código de 6 dígitos. Tu número nunca será público.',
+                      )
+                : S
+                      .of(context)
+                      .text(
+                        'Tu número no será público. El acceso dura 90 días en este dispositivo. Los avisos se consultan en AlDía; las notificaciones en tu celular aún no están disponibles.',
+                      ),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
@@ -195,16 +213,20 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
           },
           autofillHints: const [AutofillHints.telephoneNumberNational],
           inputFormatters: [StripDialCodeFormatter(), _phoneFormatter],
-          decoration: const InputDecoration(
-            labelText: 'Número de celular',
+          decoration: InputDecoration(
+            labelText: S.of(context).text('Número de celular'),
             prefixText: '+502 ',
-            helperText: 'Guatemala · 8 dígitos',
+            helperText: S.of(context).text('Guatemala · 8 dígitos'),
           ),
         ),
         if (_sent) ...[
           const SizedBox(height: 16),
-          const Text(
-            'Si la solicitud fue aceptada, podrás usar el código de 6 dígitos. Vence en 10 minutos.',
+          Text(
+            S
+                .of(context)
+                .text(
+                  'Si la solicitud fue aceptada, podrás usar el código de 6 dígitos. Vence en 10 minutos.',
+                ),
           ),
           TextField(
             key: const Key('citizen-code'),
@@ -218,8 +240,8 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(6),
             ],
-            decoration: const InputDecoration(
-              labelText: 'Código de verificación',
+            decoration: InputDecoration(
+              labelText: S.of(context).text('Código de verificación'),
             ),
           ),
           const SizedBox(height: AldiaSpace.l),
@@ -232,14 +254,18 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
             onSubmitted: (_) {
               if (!_busy) unawaited(_verify());
             },
-            decoration: const InputDecoration(
-              labelText: 'Nombre para mostrar (opcional)',
+            decoration: InputDecoration(
+              labelText: S.of(context).text('Nombre para mostrar (opcional)'),
             ),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Mostrar mi nombre en reportes nuevos'),
-            subtitle: const Text('Solo se publicará si activas esta opción.'),
+            title: Text(
+              S.of(context).text('Mostrar mi nombre en reportes nuevos'),
+            ),
+            subtitle: Text(
+              S.of(context).text('Solo se publicará si activas esta opción.'),
+            ),
             value: _aliasPublic,
             onChanged: _busy
                 ? null
@@ -271,7 +297,7 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
                     const SizedBox(width: AldiaSpace.s),
                     Expanded(
                       child: Text(
-                        _error!,
+                        S.of(context).text(_error!),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onErrorContainer,
                         ),
@@ -286,13 +312,19 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
         if (_busy) const LinearProgressIndicator(),
         FilledButton(
           onPressed: _busy ? null : (_sent ? _verify : _request),
-          child: Text(_sent ? 'Verificar número' : 'Solicitar código'),
+          child: Text(
+            _sent
+                ? S.of(context).text('Verificar número')
+                : S.of(context).text('Solicitar código'),
+          ),
         ),
         if (_sent) ...[
           TextButton(
             onPressed: _busy || _seconds > 0 ? null : _request,
             child: Text(
-              _seconds > 0 ? 'Reenviar en $_seconds s' : 'Reenviar código',
+              _seconds > 0
+                  ? S.of(context).resendIn(_seconds)
+                  : S.of(context).text('Reenviar código'),
               style: const TextStyle(
                 fontFeatures: [FontFeature.tabularFigures()],
               ),
@@ -309,20 +341,20 @@ class _CitizenLoginSheetState extends State<CitizenLoginSheet> {
                       _code.clear();
                     });
                   },
-            child: const Text('Cambiar número'),
+            child: Text(S.of(context).text('Cambiar número')),
           ),
         ],
         if (widget.onTestAccount != null && AppConfig.allowTestAccount) ...[
           const SizedBox(height: AldiaSpace.s),
           OutlinedButton(
             onPressed: _busy ? null : widget.onTestAccount,
-            child: const Text('Entrar con cuenta de prueba'),
+            child: Text(S.of(context).text('Entrar con cuenta de prueba')),
           ),
         ],
         if (!widget.standalone)
           TextButton(
             onPressed: _busy ? null : () => Navigator.pop(context, false),
-            child: const Text('Cerrar'),
+            child: Text(S.of(context).text('Cerrar')),
           ),
       ],
     ),

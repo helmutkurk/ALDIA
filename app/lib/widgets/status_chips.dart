@@ -46,7 +46,7 @@ class StatusLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = citizenStateFor(state);
+    final info = citizenStateFor(state, strings: S.of(context));
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -91,7 +91,7 @@ class StateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = citizenStateFor(state);
+    final info = citizenStateFor(state, strings: S.of(context));
     final scheme = Theme.of(context).colorScheme;
     final foreground = AldiaColors.status(state, scheme.brightness);
     return DecoratedBox(
@@ -131,7 +131,7 @@ class CitizenStateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = citizenStateFor(state);
+    final info = citizenStateFor(state, strings: S.of(context));
     final theme = Theme.of(context);
     final foreground = AldiaColors.status(state, theme.brightness);
     return Chip(
@@ -179,7 +179,7 @@ class StatusChips extends StatelessWidget {
             color: foreground,
           ),
           label: Text(
-            reportStatusLabel(report),
+            S.of(context).text(reportStatusLabel(report)),
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurface,
             ),
@@ -220,19 +220,31 @@ class ChecksList extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        feedbackFor(check, category).title,
+                        feedbackFor(
+                          check,
+                          category,
+                          strings: S.of(context),
+                        ).title,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: AldiaSpace.xs),
                       Text(
-                        feedbackFor(check, category).reason,
+                        feedbackFor(
+                          check,
+                          category,
+                          strings: S.of(context),
+                        ).reason,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: AldiaSpace.xs),
                       Text(
-                        feedbackFor(check, category).fix,
+                        feedbackFor(
+                          check,
+                          category,
+                          strings: S.of(context),
+                        ).fix,
                         style: Theme.of(context).textTheme.bodyMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),

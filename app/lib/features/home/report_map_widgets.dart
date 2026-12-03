@@ -38,7 +38,10 @@ class ReportMapSummary extends StatelessWidget {
                 child: Text(report.publicNote!),
               ),
             const SizedBox(height: 8),
-            FilledButton(onPressed: onOpen, child: const Text(S.viewDetail)),
+            FilledButton(
+              onPressed: onOpen,
+              child: Text(S.of(context).viewDetail),
+            ),
           ],
         ),
       ),
@@ -60,11 +63,12 @@ class StatePin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = citizenStateFor(report.citizenState);
-    final category = categoryById(report.category).label;
+    final state = citizenStateFor(report.citizenState, strings: S.of(context));
+    final category = categoryById(report.category).labelFor(context);
     return Semantics(
       button: true,
-      label: '$category. ${state.label}${updated ? '. ${S.mineUpdated}' : ''}',
+      label:
+          '$category. ${state.label}${updated ? '. ${S.of(context).mineUpdated}' : ''}',
       excludeSemantics: true,
       onTap: onTap,
       // A real button: focusable and Enter/Space open it (Helmut, PR #20).
@@ -103,7 +107,7 @@ class StatePin extends StatelessWidget {
                 Container(
                   color: Theme.of(context).colorScheme.surface,
                   child: Text(
-                    S.mineUpdated,
+                    S.of(context).mineUpdated,
                     textScaler: TextScaler.noScaling,
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
@@ -127,8 +131,8 @@ class ClusterPin extends StatelessWidget {
     return Semantics(
       button: true,
       label: single
-          ? S.pinReport
-          : '${S.clusterCount(cluster.count)}. ${S.openCluster}',
+          ? S.of(context).pinReport
+          : '${S.of(context).clusterCount(cluster.count)}. ${S.of(context).openCluster}',
       excludeSemantics: true,
       onTap: onTap,
       child: SizedBox.expand(
@@ -139,7 +143,9 @@ class ClusterPin extends StatelessWidget {
             child: single
                 ? const Icon(Icons.location_on)
                 : Text(
-                    cluster.count.humanizedCompact(),
+                    cluster.count.humanizedCompact(
+                      languageCode: S.of(context).languageCode,
+                    ),
                     textScaler: TextScaler.noScaling,
                   ),
           ),
@@ -264,7 +270,7 @@ class _ClusterReportsSheetState extends State<ClusterReportsSheet> {
           Semantics(
             header: true,
             child: Text(
-              S.clusterSheetTitle(_total),
+              S.of(context).clusterSheetTitle(_total),
               style: theme.textTheme.titleLarge,
             ),
           ),
@@ -277,8 +283,8 @@ class _ClusterReportsSheetState extends State<ClusterReportsSheet> {
           else if (_failed)
             EmptyState(
               icon: Icons.cloud_off,
-              title: S.loadError,
-              actionLabel: S.retry,
+              title: S.of(context).loadError,
+              actionLabel: S.of(context).retry,
               onAction: _retry,
             )
           else ...[
@@ -302,7 +308,7 @@ class _ClusterReportsSheetState extends State<ClusterReportsSheet> {
                       )
                     : OutlinedButton(
                         onPressed: _loadMore,
-                        child: const Text(S.loadMore),
+                        child: Text(S.of(context).loadMore),
                       ),
               ),
           ],

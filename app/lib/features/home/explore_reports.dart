@@ -133,7 +133,7 @@ class _ExploreControls extends StatelessWidget {
       children: [
         round(
           IconButton(
-            tooltip: S.backToHome,
+            tooltip: S.of(context).backToHome,
             onPressed: onBack,
             icon: const Icon(Icons.arrow_back),
           ),
@@ -158,12 +158,12 @@ class _ExploreControls extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _Segment(
-                        label: S.exploreMap,
+                        label: S.of(context).exploreMap,
                         selected: !list,
                         onTap: () => onMode(false),
                       ),
                       _Segment(
-                        label: S.exploreList,
+                        label: S.of(context).exploreList,
                         selected: list,
                         onTap: () => onMode(true),
                       ),
@@ -178,12 +178,12 @@ class _ExploreControls extends StatelessWidget {
         round(
           color: scheme.primary,
           IconButton(
-            tooltip: S.filtersLabel,
+            tooltip: S.of(context).filtersLabel,
             color: scheme.onPrimary,
             onPressed: onFilters,
             icon: Badge(
               isLabelVisible: filterCount > 0,
-              backgroundColor: AldiaColors.accent,
+              backgroundColor: AldiaColors.accentOf(context),
               textColor: AldiaColors.onAccent,
               label: Text('$filterCount'),
               child: const Icon(Icons.tune),

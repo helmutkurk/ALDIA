@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/categories.dart';
+import '../../core/app_preferences.dart';
 import '../../core/citizen_states.dart';
 import '../../core/date_format.dart';
 import '../../core/strings.dart';
@@ -63,7 +64,11 @@ class _NoticesScreenState extends State<NoticesScreen> {
                 padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 24),
                 children: [
                   Text(
-                    'Aquí aparecen los cambios de estado que AlDía detecta al actualizar tus reportes en este dispositivo. Las notificaciones en tu celular todavía no están disponibles.',
+                    S
+                        .of(context)
+                        .text(
+                          'Aquí aparecen los cambios de estado que AlDía detecta al actualizar tus reportes en este dispositivo. Las notificaciones en tu celular todavía no están disponibles.',
+                        ),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -72,7 +77,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                   OutlinedButton.icon(
                     onPressed: _loading ? null : _refresh,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Actualizar avisos'),
+                    label: Text(S.of(context).text('Actualizar avisos')),
                   ),
                   if (_loading) ...[
                     const SizedBox(height: AldiaSpace.l),
@@ -90,7 +95,11 @@ class _NoticesScreenState extends State<NoticesScreen> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'No se pudo actualizar. Los avisos guardados siguen disponibles.',
+                            S
+                                .of(context)
+                                .text(
+                                  'No se pudo actualizar. Los avisos guardados siguen disponibles.',
+                                ),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onErrorContainer,
                             ),
@@ -123,13 +132,17 @@ class _NoticesScreenState extends State<NoticesScreen> {
                           ),
                           SizedBox(height: AldiaSpace.l),
                           Text(
-                            'Todavía no tienes avisos.',
+                            S.of(context).text('Todavía no tienes avisos.'),
                             textAlign: TextAlign.center,
                             style: theme.textTheme.titleLarge,
                           ),
                           SizedBox(height: AldiaSpace.s),
                           Text(
-                            'Los cambios de estado de tus reportes aparecerán aquí.',
+                            S
+                                .of(context)
+                                .text(
+                                  'Los cambios de estado de tus reportes aparecerán aquí.',
+                                ),
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
@@ -147,13 +160,18 @@ class _NoticesScreenState extends State<NoticesScreen> {
                         child: ListTile(
                           contentPadding: const EdgeInsets.all(16),
                           minTileHeight: 64,
-                          leading: Icon(citizenStateFor(notices[i].state).icon),
+                          leading: Icon(
+                            citizenStateFor(
+                              notices[i].state,
+                              strings: S.of(context),
+                            ).icon,
+                          ),
                           title: Text(
-                            categoryById(notices[i].category).label,
+                            categoryById(notices[i].category).labelFor(context),
                             style: theme.textTheme.titleMedium,
                           ),
                           subtitle: Text(
-                            '${citizenStateFor(notices[i].state).label}\n${notices[i].at.formattedDate()} · ${S.reference(notices[i].reportId)}',
+                            '${citizenStateFor(notices[i].state, strings: S.of(context)).label}\n${notices[i].at.formattedDate(S.of(context).languageCode)} · ${S.of(context).reference(notices[i].reportId)}',
                             style: theme.textTheme.bodySmall,
                           ),
                           isThreeLine: false,
@@ -167,7 +185,9 @@ class _NoticesScreenState extends State<NoticesScreen> {
                               if (context.mounted) {
                                 unawaited(HapticsHelper.error());
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text(S.loadError)),
+                                  SnackBar(
+                                    content: Text(S.of(context).loadError),
+                                  ),
                                 );
                               }
                             }
@@ -214,7 +234,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (message != null) {
       unawaited(HapticsHelper.error());
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+          .showSnackBar(SnackBar(content: Text(S.of(context).text(message))));
     }
   }
 
@@ -229,14 +249,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
               reverseDuration: Duration(milliseconds: 120),
             ),
       builder: (context) => AlertDialog(
-        title: const Text('¿Borrar mis datos de este dispositivo?'),
-        content: const Text(
-          'Se borrarán borradores y sus fotos, reportes por enviar, seguimientos, avisos y la lista de tus reportes. Los reportes ya enviados seguirán siendo públicos en el servidor.',
+        title: Text(
+          S.of(context).text('¿Borrar mis datos de este dispositivo?'),
+        ),
+        content: Text(
+          S
+              .of(context)
+              .text(
+                'Se borrarán borradores y sus fotos, reportes por enviar, seguimientos, avisos y la lista de tus reportes. Los reportes ya enviados seguirán siendo públicos en el servidor.',
+              ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(S.cancel),
+            child: Text(S.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
@@ -256,7 +282,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     );
                   }),
                 ),
-            child: const Text('Borrar datos locales'),
+            child: Text(S.of(context).text('Borrar datos locales')),
           ),
         ],
       ),
@@ -282,16 +308,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       widget.onCleared();
       unawaited(HapticsHelper.heavy());
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Datos locales borrados.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(S.of(context).text('Datos locales borrados.'))),
+      );
     } catch (_) {
       if (mounted) {
         unawaited(HapticsHelper.error());
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'No se pudieron borrar todos los datos. Inténtalo de nuevo.',
+              S
+                  .of(context)
+                  .text(
+                    'No se pudieron borrar todos los datos. Inténtalo de nuevo.',
+                  ),
             ),
           ),
         );
@@ -304,6 +334,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final repository = context.read<ReportRepository>();
+    final preferences = context.watch<AppPreferences?>();
     final local = repository.local;
     final auth = repository.auth;
     final theme = Theme.of(context);
@@ -339,30 +370,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Semantics(
                 header: true,
                 child: Text(
-                  'Tu perfil en AlDía',
+                  S.of(context).text('Tu perfil en AlDía'),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ),
               const SizedBox(height: AldiaSpace.xl),
-              Text('Tu cuenta', style: theme.textTheme.titleMedium),
+              Text(
+                S.of(context).text('Tu cuenta'),
+                style: theme.textTheme.titleMedium,
+              ),
               const SizedBox(height: AldiaSpace.s),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.phone_outlined),
-                title: const Text('Número de celular'),
+                title: Text(S.of(context).text('Número de celular')),
                 subtitle: Text(
                   (repository.testAccount?.active ?? false)
-                      ? 'Cuenta de prueba'
+                      ? S.of(context).text('Cuenta de prueba')
                       : auth.maskedPhone.isUsable
                       ? auth.maskedPhone!
-                      : 'Sin verificar. Verifica tu número para consultar tus reportes desde tu cuenta.',
+                      : S
+                            .of(context)
+                            .text(
+                              'Sin verificar. Verifica tu número para consultar tus reportes desde tu cuenta.',
+                            ),
                 ),
               ),
               if (repository.hasAccount)
                 OutlinedButton.icon(
                   onPressed: _signingOut ? null : _signOut,
                   icon: const Icon(Icons.logout),
-                  label: const Text('Cerrar sesión'),
+                  label: Text(S.of(context).text('Cerrar sesión')),
                 )
               else
                 FilledButton(
@@ -373,34 +411,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       widget.onCleared();
                     }
                   },
-                  child: const Text('Verificar mi número'),
+                  child: Text(S.of(context).text('Verificar mi número')),
                 ),
-              const ListTile(
+              ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.visibility_outlined),
-                title: Text('Nombre público'),
+                title: Text(S.of(context).text('Nombre público')),
                 subtitle: Text(
-                  'Al verificar tu número puedes elegir un nombre y autorizar su publicación en reportes nuevos. Tu número siempre es privado.',
+                  S
+                      .of(context)
+                      .text(
+                        'Al verificar tu número puedes elegir un nombre y autorizar su publicación en reportes nuevos. Tu número siempre es privado.',
+                      ),
                 ),
               ),
               const SizedBox(height: AldiaSpace.xl),
-              Text('Acerca de AlDía', style: theme.textTheme.titleMedium),
+              Text(
+                S.of(context).text('Acerca de AlDía'),
+                style: theme.textTheme.titleMedium,
+              ),
               const SizedBox(height: AldiaSpace.s),
               OutlinedButton.icon(
                 onPressed: () => showOnboardingGuide(context),
                 icon: const Icon(Icons.help_outline),
-                label: const Text(S.onboardingReplay),
+                label: Text(S.of(context).onboardingReplay),
               ),
-              const ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.language),
-                title: Text('Idioma'),
-                subtitle: Text('Español (Guatemala)'),
-              ),
-              const ListTile(
+              if (preferences != null)
+                _DisplayPreferences(preferences: preferences),
+              ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.info_outline),
-                title: Text('Versión de AlDía'),
+                title: Text(S.of(context).text('Versión de AlDía')),
                 subtitle: VersionIndicator(),
               ),
               const SizedBox(height: AldiaSpace.xl),
@@ -409,7 +450,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               OutlinedButton.icon(
                 onPressed: _deleting ? null : _clear,
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Borrar mis datos'),
+                label: Text(S.of(context).text('Borrar mis datos')),
                 style:
                     OutlinedButton.styleFrom(
                       foregroundColor: theme.colorScheme.error,
@@ -428,6 +469,108 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _DisplayPreferences extends StatefulWidget {
+  const _DisplayPreferences({required this.preferences});
+  final AppPreferences preferences;
+
+  @override
+  State<_DisplayPreferences> createState() => _DisplayPreferencesState();
+}
+
+class _DisplayPreferencesState extends State<_DisplayPreferences> {
+  bool _saving = false;
+
+  Future<void> _save(Future<void> Function() save) async {
+    setState(() => _saving = true);
+    try {
+      await save();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              S
+                  .of(context)
+                  .text(
+                    'No se pudo guardar la preferencia. Inténtalo de nuevo.',
+                  ),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final preferences = widget.preferences;
+    final strings = S.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AldiaSpace.l),
+        InputDecorator(
+          decoration: InputDecoration(labelText: strings.text('Apariencia')),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<ThemeMode>(
+              key: const ValueKey('appearance-choice'),
+              value: preferences.themeMode,
+              isExpanded: true,
+              items: [
+                for (final (mode, label) in [
+                  (ThemeMode.system, 'Sistema'),
+                  (ThemeMode.light, 'Claro'),
+                  (ThemeMode.dark, 'Oscuro'),
+                ])
+                  DropdownMenuItem(
+                    value: mode,
+                    child: Text(strings.text(label)),
+                  ),
+              ],
+              onChanged: _saving
+                  ? null
+                  : (value) {
+                      if (value != null) {
+                        unawaited(_save(() => preferences.setThemeMode(value)));
+                      }
+                    },
+            ),
+          ),
+        ),
+        const SizedBox(height: AldiaSpace.xl),
+        InputDecorator(
+          decoration: InputDecoration(labelText: strings.text('Idioma')),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              key: const ValueKey('language-choice'),
+              value: preferences.language,
+              isExpanded: true,
+              items: [
+                DropdownMenuItem(
+                  value: 'system',
+                  child: Text(strings.text('Sistema')),
+                ),
+                const DropdownMenuItem(value: 'es', child: Text('Español')),
+                const DropdownMenuItem(value: 'en', child: Text('English')),
+              ],
+              onChanged: _saving
+                  ? null
+                  : (value) {
+                      if (value != null) {
+                        unawaited(_save(() => preferences.setLanguage(value)));
+                      }
+                    },
+            ),
+          ),
+        ),
+        const SizedBox(height: AldiaSpace.l),
+      ],
     );
   }
 }

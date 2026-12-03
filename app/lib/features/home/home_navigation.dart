@@ -5,7 +5,13 @@ import '../../core/theme.dart';
 
 enum HomeTab { home, notices, report, mine, profile }
 
-const _labels = ['Inicio', 'Avisos', S.newReport, S.myReports, 'Perfil'];
+List<String> _labels(BuildContext context) => [
+  S.of(context).text('Inicio'),
+  S.of(context).text('Avisos'),
+  S.of(context).newReport,
+  S.of(context).myReports,
+  S.of(context).text('Perfil'),
+];
 
 /// Horizontal room a destination keeps around its label.
 const _labelInset = 8.0;
@@ -28,7 +34,7 @@ class HomeNavigationBar extends StatelessWidget {
   static double _fit(BuildContext context, TextStyle style, double slot) {
     final scaler = MediaQuery.textScalerOf(context);
     var widest = 0.0;
-    for (final label in _labels) {
+    for (final label in _labels(context)) {
       final painter = TextPainter(
         text: TextSpan(text: label, style: style),
         textDirection: TextDirection.ltr,
@@ -51,7 +57,8 @@ class HomeNavigationBar extends StatelessWidget {
       // Measure with the selected (bold) style, the widest one.
       final style = DefaultTextStyle.of(context).style
           .merge(theme.labelTextStyle?.resolve({WidgetState.selected}));
-      final slot = constraints.maxWidth / _labels.length - _labelInset * 2;
+      final slot =
+          constraints.maxWidth / _labels(context).length - _labelInset * 2;
       final factor = _fit(context, style, slot);
       final bar = _bar(context);
       if (factor >= 1) return bar;
@@ -77,32 +84,35 @@ class HomeNavigationBar extends StatelessWidget {
         : const Duration(milliseconds: 300),
     onDestinationSelected: (i) => onSelected(HomeTab.values[i]),
     destinations: [
-      const NavigationDestination(
+      NavigationDestination(
         icon: Icon(Icons.home_outlined),
         selectedIcon: Icon(Icons.home),
-        label: 'Inicio',
+        label: S.of(context).text('Inicio'),
       ),
-      const NavigationDestination(
+      NavigationDestination(
         icon: Icon(Icons.notifications_outlined),
         selectedIcon: Icon(Icons.notifications),
-        label: 'Avisos',
+        label: S.of(context).text('Avisos'),
       ),
-      const NavigationDestination(icon: _ReportPill(), label: S.newReport),
+      NavigationDestination(
+        icon: _ReportPill(),
+        label: S.of(context).newReport,
+      ),
       NavigationDestination(
         icon: _mineIcon(context, Icons.assignment_outlined),
         selectedIcon: _mineIcon(context, Icons.assignment),
-        label: S.myReports,
+        label: S.of(context).myReports,
       ),
-      const NavigationDestination(
+      NavigationDestination(
         icon: Icon(Icons.person_outline),
         selectedIcon: Icon(Icons.person),
-        label: 'Perfil',
+        label: S.of(context).text('Perfil'),
       ),
     ],
   );
 
   Widget _mineIcon(BuildContext context, IconData icon) => Semantics(
-    label: hasReportChanges ? S.mineChanges : null,
+    label: hasReportChanges ? S.of(context).mineChanges : null,
     child: Badge(
       isLabelVisible: hasReportChanges,
       backgroundColor: Theme.of(context).colorScheme.error,

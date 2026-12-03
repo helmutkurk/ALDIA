@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.byType(StatePin));
     await tester.pumpAndSettle();
     expect(find.byType(ReportDetailScreen), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lista'));
     await tester.pumpAndSettle();

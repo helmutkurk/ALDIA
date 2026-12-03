@@ -15,16 +15,22 @@ class NeutralMapPin extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: AldiaColors.primary,
+      color: Theme.of(context).colorScheme.primary,
       shape: BoxShape.circle,
-      border: Border.all(color: AldiaColors.onPrimary, width: 2),
+      border: Border.all(
+        color: Theme.of(context).colorScheme.onPrimary,
+        width: 2,
+      ),
     ),
     alignment: Alignment.center,
     child: IconTheme.merge(
-      data: const IconThemeData(color: AldiaColors.onPrimary, size: 22),
+      data: IconThemeData(
+        color: Theme.of(context).colorScheme.onPrimary,
+        size: 22,
+      ),
       child: DefaultTextStyle.merge(
-        style: const TextStyle(
-          color: AldiaColors.onPrimary,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.bold,
         ),
         child: child,
@@ -63,9 +69,12 @@ class StatusMapPin extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: hollow ? Colors.white : color,
+        color: hollow ? Theme.of(context).colorScheme.surface : color,
         shape: BoxShape.circle,
-        border: Border.all(color: hollow ? color : Colors.white, width: 3),
+        border: Border.all(
+          color: hollow ? color : Theme.of(context).colorScheme.surface,
+          width: 3,
+        ),
         boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 4)],
       ),
       alignment: Alignment.center,
