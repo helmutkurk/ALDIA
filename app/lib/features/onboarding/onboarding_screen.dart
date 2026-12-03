@@ -2,15 +2,28 @@ import 'package:flutter/material.dart';
 
 import '../../core/strings.dart';
 import '../../core/theme.dart';
+import '../../widgets/routes.dart';
 
 const _icons = [
-  Icons.location_city_outlined,
+  Icons.home_outlined,
+  Icons.explore_outlined,
   Icons.camera_alt_outlined,
+  Icons.assignment_outlined,
+  Icons.notifications_none,
+  Icons.person_outline,
   Icons.lock_outlined,
 ];
 
-/// First-run introduction: what Aldia is, the live-photo rule, privacy.
-/// Three slides, always skippable, no form and no permission request.
+/// Replays the first-run guide without changing the saved first-run state.
+Future<void> showOnboardingGuide(BuildContext context) => AldiaRoute.open<void>(
+  context,
+  Builder(
+    builder: (context) =>
+        OnboardingScreen(onDone: () => Navigator.pop(context)),
+  ),
+);
+
+/// Skippable guide to the app's sections, their civic purpose and privacy.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onDone});
 

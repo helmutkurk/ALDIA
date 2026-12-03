@@ -8,6 +8,7 @@ import '../../core/strings.dart';
 import '../../data/report.dart';
 import '../../data/report_repository.dart';
 import '../../core/theme.dart';
+import '../../services/haptics.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/report_tile.dart';
 import '../../widgets/routes.dart';
@@ -15,6 +16,7 @@ import '../detail/report_detail_screen.dart';
 import '../drafts/draft_record.dart';
 import '../drafts/draft_store.dart';
 import '../home/bottom_navigation_reselect.dart';
+import '../home/report_map_view.dart';
 import '../outbox/outbox_service.dart';
 import '../report/report_flow_screen.dart';
 
@@ -24,10 +26,14 @@ class MyReportsScreen extends StatefulWidget {
     super.key,
     this.embedded = false,
     this.reloadToken = 0,
+    this.active = true,
   });
 
   /// True inside the home shell: no app bar of its own.
   final bool embedded;
+
+  /// False while this retained tab is offstage.
+  final bool active;
 
   /// Changing this value reloads the sent reports and the drafts.
   final int reloadToken;
@@ -39,9 +45,14 @@ class MyReportsScreen extends StatefulWidget {
 class _MyReportsScreenState extends State<MyReportsScreen> {
   late Future<List<Report>> _sent;
   List<DraftRecord> _drafts = const [];
+  bool _favorites = false;
+  // Keep the visit's highlights after clearing the navigation badge. Opening
+  // a detail or leaving the tab acknowledges the corresponding visual marker.
+  final _updatedIds = <String>{};
   bool _draftsLoading = true;
   bool _draftsFailed = false;
   int _draftLoadGeneration = 0;
+  int _sentLoadGeneration = 0;
 
   /// Ids with a delete in progress; their buttons are disabled meanwhile.
   final Set<String> _pendingOperations = {};
@@ -53,7 +64,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   @override
   void initState() {
     super.initState();
-    _sent = context.read<ReportRepository>().mine();
+    _sent = _loadSent();
     unawaited(_loadDrafts());
     _outbox = context.read<OutboxService?>();
     _queuedCount = _outbox?.entries.length ?? 0;
@@ -78,10 +89,55 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   @override
   void didUpdateWidget(MyReportsScreen old) {
     super.didUpdateWidget(old);
-    if (old.reloadToken != widget.reloadToken) {
+    if (!widget.active) _updatedIds.clear();
+    if ((!old.active && widget.active) ||
+        old.reloadToken != widget.reloadToken) {
       _reloadSent();
       unawaited(_loadDrafts());
     }
+  }
+
+  Future<List<Report>> _loadSent() async {
+    final generation = ++_sentLoadGeneration;
+    final repository = context.read<ReportRepository>();
+    // Let the retained shell finish building before notifying its badge.
+    await Future<void>.value();
+    if (mounted && widget.active && generation == _sentLoadGeneration) {
+      _updatedIds.addAll(repository.local.changedOwnIds);
+      try {
+        await repository.local.markMineOpened();
+      } catch (_) {
+        // The last known collection remains usable offline.
+      }
+    }
+    final reports = await repository.mine();
+    if (mounted && widget.active && generation == _sentLoadGeneration) {
+      _updatedIds.addAll(repository.local.changedOwnIds);
+      try {
+        await repository.local.markMineSeen(reports);
+      } catch (_) {
+        // Keep the loaded reports usable if local persistence fails.
+      }
+    }
+    return reports;
+  }
+
+  Future<void> _setMap(bool map) async {
+    unawaited(HapticsHelper.selection());
+    try {
+      await context.read<ReportRepository>().local.setMineMapView(map);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(S.storageError)));
+      }
+    }
+  }
+
+  Future<void> _openReport(Report report) async {
+    setState(() => _updatedIds.remove(report.id));
+    await AldiaRoute.open<void>(context, ReportDetailScreen(report: report));
+    if (mounted && widget.active) _reloadSent();
   }
 
   Future<void> _loadDrafts() async {
@@ -109,7 +165,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
 
   void _reloadSent() {
     setState(() {
-      _sent = context.read<ReportRepository>().mine();
+      _sent = _loadSent();
     });
   }
 
@@ -212,26 +268,27 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final outbox = context.read<OutboxService?>();
+    final local = context.read<ReportRepository>().local;
     return Scaffold(
       appBar: widget.embedded ? null : AppBar(title: const Text(S.myReports)),
       body: ListenableBuilder(
-        listenable: Listenable.merge([?outbox]),
+        listenable: Listenable.merge([?outbox, local]),
         builder: (context, _) {
-          final queued = outbox?.entries ?? const <OutboxEntry>[];
+          final queued = _favorites
+              ? const <OutboxEntry>[]
+              : outbox?.entries ?? const <OutboxEntry>[];
+          final drafts = _favorites ? const <DraftRecord>[] : _drafts;
           return FutureBuilder<List<Report>>(
             future: _sent,
             builder: (context, snapshot) {
               final loading = snapshot.connectionState != ConnectionState.done;
-              final sent = snapshot.data ?? const <Report>[];
-              final empty = queued.isEmpty && _drafts.isEmpty && sent.isEmpty;
-              if (!loading &&
-                  !snapshot.hasError &&
-                  !_draftsLoading &&
-                  !_draftsFailed &&
-                  outbox?.persistenceError == null &&
-                  empty) {
-                return _EmptyState(onStart: _openFlow);
-              }
+              final sent = (snapshot.data ?? const <Report>[])
+                  .where(
+                    (report) => _favorites
+                        ? local.follows(report.id)
+                        : local.owns(report.id),
+                  )
+                  .toList();
               return ListView(
                 controller: widget.embedded
                     ? BottomNavigationReselect.mineScrollController
@@ -243,10 +300,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                   AldiaSpace.fabClearance,
                 ),
                 children: [
-                  if (queued.isNotEmpty || _drafts.isNotEmpty)
+                  if (queued.isNotEmpty || drafts.isNotEmpty)
                     _SectionHeader(
                       S.unsent,
-                      count: queued.length + _drafts.length,
+                      count: queued.length + drafts.length,
                     ),
                   for (final entry in queued)
                     _LocalCard(
@@ -274,7 +331,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                         ),
                       ],
                     ),
-                  for (final draft in _drafts)
+                  for (final draft in drafts)
                     _LocalCard(
                       kind: _LocalKind.draft,
                       categoryId: draft.categoryId,
@@ -304,7 +361,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                           ? null
                           : () => _retryQueue(outbox!),
                     ),
-                  if (_draftsLoading && _drafts.isEmpty)
+                  if (_draftsLoading && drafts.isEmpty)
                     const Padding(
                       padding: EdgeInsets.all(AldiaSpace.l),
                       child: Center(child: CircularProgressIndicator()),
@@ -314,8 +371,45 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                       text: S.draftsLoadError,
                       onRetry: () => unawaited(_loadDrafts()),
                     ),
-                  if (queued.isNotEmpty || _drafts.isNotEmpty)
-                    const _SectionHeader(S.sentReports),
+                  const _SectionHeader(S.sentReports),
+                  Wrap(
+                    spacing: AldiaSpace.m,
+                    runSpacing: AldiaSpace.s,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      SegmentedButton<bool>(
+                        style: SegmentedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        segments: const [
+                          ButtonSegment(
+                            value: false,
+                            label: Text('Lista'),
+                            icon: Icon(Icons.list),
+                          ),
+                          ButtonSegment(
+                            value: true,
+                            label: Text('Mapa'),
+                            icon: Icon(Icons.map_outlined),
+                          ),
+                        ],
+                        selected: {local.mineMapView},
+                        onSelectionChanged: (value) =>
+                            unawaited(_setMap(value.single)),
+                      ),
+                      FilterChip(
+                        label: const Text('Favoritos'),
+                        avatar: const Icon(Icons.favorite_border),
+                        selected: _favorites,
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        onSelected: (value) {
+                          unawaited(HapticsHelper.selection());
+                          setState(() => _favorites = value);
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AldiaSpace.m),
                   if (loading)
                     const Padding(
                       padding: EdgeInsets.all(24),
@@ -333,17 +427,48 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                         ],
                       ),
                     ),
-                  for (final report in sent)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AldiaSpace.s),
-                      child: ReportTile(
-                        report: report,
-                        onTap: () => AldiaRoute.open<void>(
-                          context,
-                          ReportDetailScreen(report: report),
+                  if (!loading &&
+                      !snapshot.hasError &&
+                      sent.isEmpty &&
+                      (_favorites ||
+                          (!_draftsLoading &&
+                              !_draftsFailed &&
+                              outbox?.persistenceError == null)))
+                    _favorites
+                        ? const EmptyState(
+                            icon: Icons.favorite_border,
+                            title: 'No tiene reportes favoritos',
+                            help: 'Toque el corazón de un reporte para seguirlo en este dispositivo.',
+                          )
+                        : local.mineMapView
+                        ? EmptyState(
+                            icon: Icons.map_outlined,
+                            title: 'No tiene reportes enviados para mostrar en el mapa',
+                            actionLabel: S.firstReport,
+                            onAction: _openFlow,
+                          )
+                        : _EmptyState(onStart: _openFlow),
+                  if (sent.isNotEmpty && local.mineMapView)
+                    SizedBox(
+                      height: 420,
+                      child: ReportPinsMap(
+                        key: ValueKey(sent.map((r) => r.id).join(',')),
+                        reports: sent,
+                        updatedIds: _updatedIds,
+                        onOpen: _openReport,
+                      ),
+                    )
+                  else
+                    for (final report in sent)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AldiaSpace.s),
+                        child: ReportTile(
+                          report: report,
+                          statusSummary: true,
+                          updated: _updatedIds.contains(report.id),
+                          onTap: () => _openReport(report),
                         ),
                       ),
-                    ),
                 ],
               );
             },
