@@ -16,8 +16,9 @@ Author: Helmut, 2026-12-02
 - [ReportEvent](../../backend/api/app/models.py) records transitions; [serialization](../../backend/api/app/serialization.py)
   exposes the public timeline and includes internal notes only for staff. Models have no municipality/zone,
   announcement, subscription, delivery-token or notification-preference entities.
-- [Push requirements](push-notifications.md) are a draft, not built: FCM (iOS through APNs), anonymous installations,
-  permission after first submission, fixed public transition text, collapse/quiet hours, and a **Perfil** switch.
+- [Push requirements](push-notifications.md) are proposed (v2, PR #57), not built: FCM (iOS through APNs), anonymous
+  installations, permission after first submission, fixed public transition text, per-report collapse on the device,
+  no quiet hours in version 1, and a **Perfil** switch.
   That draft places all report notices in **Avisos**; splitting streams would amend it rather than implement it unchanged.
 
 ## Options with trade-offs
@@ -48,8 +49,10 @@ Author: Helmut, 2026-12-02
   An anonymous installation may register public report ids from its local sent list, as the push draft proposes;
   this is a delivery preference, not proof of ownership or access to nonpublic reports.
 - Retain the delivery direction of [push-notifications.md](push-notifications.md): FCM, permission after the first
-  report, fixed text, report-detail taps, no verification/moderation push, and configurable quiet hours/collapse.
-  The draft's 21:00–07:00 Guatemala quiet hours and 10-minute collapse window remain proposals needing agreement.
+  report, fixed text, report-detail taps, no verification/moderation push. Push v2 (PR #57) drops the first draft's
+  21:00–07:00 quiet hours and 10-minute server collapse: it collapses per report on the device (`tag` /
+  `apns-collapse-id`) and has no quiet hours while only staff create events. Quiet hours return with news and zone
+  digests, which can be sent at any hour.
   Municipality news and zone digests need additional event/text approval; tapping news opens the announcement.
   Collapse push interruptions without deleting distinct in-app events; use a durable outbox after committed events,
   idempotent fan-out, retries and invalid-token cleanup so refresh/push races cannot create duplicate inbox entries.
@@ -93,5 +96,5 @@ Author: Helmut, 2026-12-02
 - Approve Alertas as the tab name and the own-report badge/read behavior, replacing the current Avisos vocabulary?
 - Which municipality staff may publish, who defines zones, and what public report events belong in zone digests?
 - Should follows/preferences/read state sync across signed-in devices, and what survives logout or reinstall?
-- Approve news opt-in defaults, digest frequency, quiet hours/timezone, collapse policy and maximum subscriptions?
+- Approve news opt-in defaults, digest frequency, quiet hours/timezone for news and digests, and maximum subscriptions?
 - What inbox/token retention, local migration and generic lock-screen defaults should accompany the push decision?

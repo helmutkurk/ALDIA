@@ -36,7 +36,8 @@ Author: Helmut, 2026-12-02
 
 ## Recommendation
 
-- Extend the existing nearby step to ask **¿Es el mismo problema?** with **Confirmar con una foto**,
+- Re-introduce the nearby step (removed from the current report flow; see #51, proposal A) and have it ask
+  **¿Es el mismo problema?** with **Confirmar con una foto**,
   **Seguir este reporte**, and **No, es otro problema**. Confirmation continues to photo capture, explains that it
   supports the main report, and finishes without creating another report. Following remains a separate choice.
 - Start with the existing 150 m/category lookup, but include older open reports through explicit pagination or a
