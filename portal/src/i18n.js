@@ -404,8 +404,10 @@ export const ui = Object.freeze({
   }),
   queueQuick: 'Pasar a revisión',
   queueQuickBusy: 'Pasando…',
-  queueMoved: (title, state) =>
-    `${title} pasó a «${state}». Lo encuentras en la pestaña «${state}».`,
+  queueMoved: (title, state, tab) =>
+    tab
+      ? `${title} pasó a «${state}». Lo encuentras en la pestaña «${tab}».`
+      : `${title} pasó a «${state}». Ya no está en triaje.`,
   queueSaved: 'Cambio guardado.',
   openReport: 'Abrir reporte',
   closeNotice: 'Cerrar aviso',

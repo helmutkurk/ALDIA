@@ -39,6 +39,19 @@ function verdict(report) {
   return cell;
 }
 
+/** Triage tab that lists a state, or null when the report leaves triage. @param {string} state */
+const tabFor = (state) =>
+  state === 'nuevo' ? 'review' : state === 'en_revision' ? 'in_review' : null;
+/** "Bache pasó a «Nuevo». Lo encuentras en la pestaña «Por revisar»." */
+function movedMessage(report, state) {
+  const tab = tabFor(state);
+  return ui.queueMoved(
+    categoryLabel(report.category),
+    stateLabel(state),
+    tab ? ui[tab] : null,
+  );
+}
+
 /** First legal move that needs no note; "Pasar a revisión" when the report is new. */
 function quickTarget(report, role) {
   const from = reportState(report);
@@ -188,8 +201,14 @@ export function createTriage(
         report,
         api,
         staff,
-        onSaved: () => {
-          showNotice(ui.queueSaved, report);
+        onSaved: (updated) => {
+          // A state change says which tab the report is in now; an assignment just saves.
+          showNotice(
+            updated?.state && updated.state !== report.state
+              ? movedMessage(report, updated.state)
+              : ui.queueSaved,
+            report,
+          );
           onChanged();
           load();
           openDetail(report.id);
@@ -311,7 +330,13 @@ export function createTriage(
         report,
         api,
         staff,
-        onSaved: () => saved(ui.queueSaved, report),
+        onSaved: (updated) =>
+          saved(
+            updated?.state && updated.state !== report.state
+              ? movedMessage(report, updated.state)
+              : ui.queueSaved,
+            report,
+          ),
       }),
     );
     // Assignment sits in its own column; the status line stays with the other controls.
@@ -332,10 +357,7 @@ export function createTriage(
         quick.textContent = ui.queueQuickBusy;
         try {
           await api.transition(report.id, { to: target }, { signal });
-          saved(
-            ui.queueMoved(categoryLabel(report.category), stateLabel(target)),
-            report,
-          );
+          saved(movedMessage(report, target), report);
         } catch (error) {
           if (error.name === 'AbortError') return;
           quick.disabled = false;

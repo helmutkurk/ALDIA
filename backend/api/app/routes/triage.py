@@ -186,7 +186,8 @@ def queue(
     if filters.tab == "in_review":
         query = query.where(Report.state == "en_revision")
     else:
-        query = query.where(Report.state == "nuevo", Report.assignee.is_(None))
+        # Every "nuevo" report, assigned or not: one sent back to "nuevo" must show up.
+        query = query.where(Report.state == "nuevo")
     rows, total = page(
         session,
         query.order_by(Report.verified_at, Report.id),
