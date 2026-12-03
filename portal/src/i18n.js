@@ -152,7 +152,6 @@ export const t = Object.freeze({
   verification: 'Comprobaciones de verificación',
   verificationPending: 'Verificación pendiente.',
   stubWarning: 'Verificación de prueba: no es una verificación real.',
-  stubSuffix: ' (prueba)',
   modelVerification: 'Verificación automática',
   heuristicVerification:
     'Verificación técnica automática (lugar, hora, nitidez, exposición). No clasifica el tipo de problema.',
@@ -180,14 +179,6 @@ export const t = Object.freeze({
 export const RESOLUTIONS = Object.freeze(Object.keys(t.resolutions));
 
 export const STATUSES = Object.freeze(Object.keys(t.statuses));
-
-/** @param {import('./api.js').Report} report */
-export function statusLabel(report) {
-  return (
-    t.statuses[report.status] +
-    (report.verification?.mode === 'stub' ? t.stubSuffix : '')
-  );
-}
 
 const dateFormatter = new Intl.DateTimeFormat('es-GT', {
   dateStyle: 'medium',
@@ -219,6 +210,7 @@ export const ui = Object.freeze({
     duplicado: 'Duplicado',
     oculto: 'Oculto',
   },
+  closedPrefix: 'Cerrado',
   groups: {
     pending: 'Pendiente',
     open: 'Abiertos',

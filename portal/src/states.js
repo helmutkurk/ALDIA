@@ -14,6 +14,16 @@ export const STATE_GROUPS = Object.freeze({
   duplicado: 'closed',
   oculto: 'hidden',
 });
+/** One chip per report: the state, with "Cerrado" in front of a closing reason
+ * ("Cerrado · Fuera de competencia"). The verifier result is not shown: every report
+ * in the portal is verified.
+ * @param {string} state */
+export function chipLabel(state) {
+  const label = stateLabel(state);
+  return STATE_GROUPS[state] === 'closed'
+    ? `${ui.closedPrefix} · ${label}`
+    : label;
+}
 export const STATES = Object.freeze(Object.keys(STATE_GROUPS));
 export const GROUPS = Object.freeze([
   'pending',

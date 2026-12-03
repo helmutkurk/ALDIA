@@ -1,9 +1,9 @@
 import L from 'leaflet';
-import { reportState, STATE_GROUPS, stateLabel } from './states.js';
+import { reportState, STATE_GROUPS, chipLabel } from './states.js';
 import { ui } from './i18n.js';
 import { categoryIcon, categoryLabel } from './categories.js';
 import { createReportDetails } from './report-details.js';
-import { statusLabel, t } from './i18n.js';
+import { t } from './i18n.js';
 
 const CENTER = [14.6349, -90.5069];
 
@@ -253,7 +253,7 @@ export function createReportMap(
         pin.append(categoryIcon(report.category, 'pin-icon'));
         const label = t.selectReport(
           categoryLabel(report.category),
-          `${stateLabel(reportState(report))}. ${statusLabel(report)}`,
+          chipLabel(reportState(report)),
         );
         const marker = L.marker([report.latitude, report.longitude], {
           icon: L.divIcon({

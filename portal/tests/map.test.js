@@ -42,7 +42,7 @@ describe('Leaflet map integration in jsdom', () => {
     container.querySelector('.report-marker').click();
     expect(onSelect).toHaveBeenCalledWith(report().id);
     expect(container.querySelector('.leaflet-popup').textContent).toContain(
-      'Verificado (prueba)',
+      'Nuevo',
     );
   });
 

@@ -2,6 +2,7 @@ import {
   STATES,
   GROUPS,
   stateLabel,
+  chipLabel,
   reportState,
   STATE_GROUPS,
 } from './states.js';
@@ -15,7 +16,7 @@ export { createReportDetails } from './report-details.js';
 import { CATEGORIES, categoryLabel } from './categories.js';
 import { filterReports } from './state.js';
 import { ZONES } from './zones-gt.js';
-import { RESOLUTIONS, statusLabel, t } from './i18n.js';
+import { RESOLUTIONS, t } from './i18n.js';
 
 /**
  * @param {HTMLElement} root
@@ -98,14 +99,20 @@ export function createPanel(
     'state-group-filter',
     ui.statusFilter,
     ui.allGroups,
-    GROUPS.map((id) => ({ id, label: ui.groups[id] })),
+    // Verified-only portal: no "pending" group or verifier states to filter by.
+    GROUPS.filter((id) => id !== 'pending').map((id) => ({
+      id,
+      label: ui.groups[id],
+    })),
     mainFilters,
   );
   const stateInput = select(
     'state-filter',
     ui.state,
     ui.allStates,
-    STATES.map((id) => ({ id, label: stateLabel(id) })),
+    STATES.filter(
+      (id) => STATE_GROUPS[id] !== 'pending' && id !== 'rechazado_verificador',
+    ).map((id) => ({ id, label: stateLabel(id) })),
   );
   const sort = select(
     'sort-filter',
@@ -317,7 +324,7 @@ export function createPanel(
           'aria-label',
           t.selectReport(
             categoryLabel(report.category),
-            `${stateLabel(reportState(report))}. ${statusLabel(report)}`,
+            chipLabel(reportState(report)),
           ),
         );
         button.replaceChildren(

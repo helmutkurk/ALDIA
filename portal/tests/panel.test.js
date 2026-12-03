@@ -56,12 +56,13 @@ describe('accessible panel', () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it('renders reports, visibly identifies stub verification, selects and retains keyboard focus', () => {
+  it('renders reports, selects and retains keyboard focus', () => {
     const { root, store, onSelect } = setup();
     store.setReports({ items: [report()], total: 501 });
     expect(root.textContent).toContain('1 de 501 reportes');
     expect(root.textContent).toContain('Página 1 de 21');
-    expect(root.textContent).toContain('Verificado (prueba)');
+    // One state chip only: no verifier badge (every report here is verified).
+    expect(root.querySelector('.status-badge')).toBeNull();
     const button = root.querySelector('.report-button');
     button.focus();
     button.click();
