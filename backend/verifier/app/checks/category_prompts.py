@@ -3,18 +3,19 @@
 Spanish first (the app's language), one English line each because both models
 are multilingual but saw more English. `NO_PROBLEM` describes photos that show
 no street problem; if it ranks above the reported category, the check fails.
-Change these texts only together with a new comparison run (training/).
+`LABELS` are shown to the user and match the API categories; change `PROMPTS`
+only together with a new comparison run (training/).
 """
 
 NO_PROBLEM = "ninguno"
 
 LABELS: dict[str, str] = {
     "accessibility": "Accesibilidad (rampas, bordillos)",
-    "sidewalk": "Acera en mal estado",
+    "sidewalk": "Banqueta en mal estado",
     "pothole": "Bache",
     "graffiti": "Grafiti",
-    "open_drain": "Alcantarilla abierta",
-    "street_light": "Luminaria dañada",
+    "open_drain": "Tragante abierto",
+    "street_light": "Lámpara (poste de luz) dañada",
     NO_PROBLEM: "ningún problema urbano",
 }
 

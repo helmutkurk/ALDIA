@@ -27,6 +27,9 @@ MAX_SIDE = 512
 def provider_jpeg(image: Image.Image) -> bytes:
     """A small re-encoded JPEG without metadata, as sent to the provider."""
     copy = image.convert("RGB")
+    # convert() keeps image.info, and Pillow writes its comment (and XMP) back
+    # on save; clear it so nothing but pixels leaves the server.
+    copy.info.clear()
     copy.thumbnail((MAX_SIDE, MAX_SIDE))
     buffer = io.BytesIO()
     copy.save(buffer, format="JPEG", quality=85)
