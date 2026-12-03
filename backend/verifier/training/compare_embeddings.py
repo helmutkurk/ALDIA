@@ -28,6 +28,7 @@ from app.checks.category_prompts import NO_PROBLEM
 from app.checks.embedding_classifier import EmbeddingClassifier
 from app.config import Settings
 from app.embeddings import build_embedder
+from app.redaction import build_detector
 from app.schemas import CATEGORIES
 
 KEY_NAMES = {"amazon": "AWS_BEARER_TOKEN_BEDROCK", "google": "GEMINI_API_KEY"}
@@ -44,6 +45,7 @@ def settings_for(provider: str, args: argparse.Namespace) -> Settings:
         "embedding_region": args.region,
         "embedding_top_k": args.top_k,
         "embedding_min_similarity": args.min_similarity,
+        "redaction_model_dir": args.redaction_models,
     }
     return Settings.model_validate(values)
 
@@ -118,11 +120,22 @@ def main() -> int:
     parser.add_argument("--region", default="us-east-1")
     parser.add_argument("--top-k", type=int, default=1)
     parser.add_argument("--min-similarity", type=float, default=0.0)
+    parser.add_argument(
+        "--redaction-models",
+        type=Path,
+        default=Path(os.environ.get("REDACTION_MODEL_DIR", "/models/redaction")),
+        help="downloaded face/plate models (training/download_redaction_models.sh)",
+    )
     args = parser.parse_args()
     settings = settings_for(args.provider, args)
+    # Same redaction as the service, so the provider sees the same photos.
+    detector = build_detector(settings)
     embedder = build_embedder(settings)
     classifier = EmbeddingClassifier(
-        embedder, top_k=args.top_k, min_similarity=args.min_similarity
+        embedder,
+        detector=detector,
+        top_k=args.top_k,
+        min_similarity=args.min_similarity,
     )
     try:
         rows = evaluate(args.root, classifier)

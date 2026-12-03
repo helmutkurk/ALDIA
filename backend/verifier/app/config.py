@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import Field, SecretStr, field_validator, model_validator
@@ -31,6 +32,8 @@ class Settings(BaseSettings):
     # Provider keys under their usual names; never logged or returned.
     aws_bearer_token_bedrock: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    # Face and plate models for redaction before the embedding call (model mode).
+    redaction_model_dir: Path = Path("/models/redaction")
 
     @field_validator("embedding_model")
     @classmethod
