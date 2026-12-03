@@ -1,45 +1,63 @@
-/* Portal tokens, following the approved portal mockup (team design canvas, "Versión combinada").
-   Text colors meet 4.5:1 on white; status colors are non-text only and always sit next to the
-   status word. The app uses documentation/design-tokens.md; aligning both is still open. */
+/* Shared app/portal palette: documentation/design-tokens.md, adopted 2026-12-03.
+   Coral is reserved for key actions/highlights with dark text, never text itself.
+   Status hues stay distinct from brand colors and always accompany a status word.
+   Text pairs meet WCAG AA in both modes; data-theme is set before first paint. */
 :root {
-  /* Shell: navy sidebar. */
-  --bar: #0f2a44;
+  color-scheme: light;
+  --bar: #0b2a40;
   --on-bar: #ffffff;
-  --on-bar-muted: #c9d6e3;
+  --on-bar-muted: #c5cdd5;
   --bar-hover: rgb(255 255 255 / 6%);
   --bar-current: rgb(255 255 255 / 10%);
-
-  --primary: #2f6fb0;
-  --primary-dark: #1f5590;
+  --bar-control: rgb(255 255 255 / 16%);
+  --bar-outline: rgb(255 255 255 / 70%);
+  --primary: #2a6fa8;
+  --primary-dark: #235e8f;
   --on-primary: #ffffff;
-  --primary-container: #f2f7fc;
-  --on-primary-container: #1f5590;
-  --brand: #5aa3db; /* logo and cluster rings; non-text only */
-  --accent: #2f6fb0;
-
+  --primary-container: #d3e7f6;
+  --on-primary-container: #0b2a40;
+  --brand: #4997d0;
+  --accent: #ff7a59;
+  --accent-hover: #ff9a80;
+  --on-accent: #1f2933;
   --surface: #ffffff;
-  --background: #f6f7f9;
-  --card: #f9fafb;
-  --border: #e4e7ec;
-  --border-strong: #d0d5dd;
-  --outline: #98a2b3;
-  --text: #101828;
-  --text-muted: #475467;
-  --text-faint: #667085;
-  --focus: #1f5590;
-
-  /* Status dots, pins and series; always paired with the status word. */
-  --state-open: #dc4c4c;
-  --state-work: #d4702a;
-  --state-resolved: #2e8b57;
-  --state-closed: #858f9e;
+  --background: #ffffff;
+  --card: #eaf4fb;
+  --container: #d3e7f6;
+  --border: #c5d9e8;
+  --border-strong: #6b7280;
+  --outline: #6b7280;
+  --text: #1f2933;
+  --text-muted: #52606d;
+  --text-faint: #52606d;
+  --focus: #235e8f;
+  --focus-halo: rgb(42 111 168 / 20%);
+  --state-open: #b26a00;
+  --state-work: #7e57c2;
+  --state-resolved: #17735a;
+  --state-closed: #6b7280;
   --state-pending: #ffffff;
-  --success: #027a48;
-  --danger: #b42318;
+  --on-state: #ffffff;
+  --success: #17735a;
+  --danger: #b91c1c;
+  --warning: #854000;
   --danger-container: #fef3f2;
   --success-container: #ecfdf3;
   --warning-container: #fffaeb;
-
+  --scrim: rgb(17 24 39 / 80%);
+  --backdrop: rgb(31 41 51 / 45%);
+  --hover-overlay: rgb(0 0 0 / 5%);
+  --map-filter: none;
+  --shadow-raised: 0 16px 32px -16px rgb(16 24 40 / 35%);
+  --shadow-subtle: 0 1px 2px rgb(31 41 51 / 6%);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 8%);
+  --shadow-pin: 0 3px 8px rgb(31 41 51 / 40%);
+  --shadow-pin-selected: 0 4px 12px rgb(31 41 51 / 35%);
+  --shadow-float: 0 12px 32px rgb(31 41 51 / 22%), 0 0 0 1px rgb(31 41 51 / 8%);
+  --placeholder-start: #52606d;
+  --placeholder-end: #313c45;
+  --series-received: #2a6fa6;
+  --series-resolved: #17735a;
   /* Type: Inter when installed, then the system font (the CSP allows no web fonts). */
   --font:
     'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
@@ -69,7 +87,44 @@
   --text-lg: 16px;
   --text-xl: 20px;
   --text-2xl: 24px;
-  --shadow-raised: 0 16px 32px -16px rgb(16 24 40 / 35%);
-  --series-received: #2a6aa6;
-  --series-resolved: #1e7b4c;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: #7db8e6;
+  --primary-dark: #7db8e6;
+  --on-primary: #0b2a40;
+  --primary-container: #22303a;
+  --on-primary-container: #f3f4f6;
+  --brand: #7db8e6;
+  --accent: #ff9a80;
+  --accent-hover: #ffb39e;
+  --surface: #1b2329;
+  --background: #12181d;
+  --card: #1b2329;
+  --container: #22303a;
+  --border: #313c45;
+  --border-strong: #c5cdd5;
+  --outline: #c5cdd5;
+  --text: #f3f4f6;
+  --text-muted: #c5cdd5;
+  --text-faint: #c5cdd5;
+  --focus: #7db8e6;
+  --focus-halo: rgb(125 184 230 / 25%);
+  --state-open: #e0a13a;
+  --state-work: #b39ddb;
+  --state-resolved: #4db38a;
+  --state-closed: #9ca3af;
+  --state-pending: #1b2329;
+  --on-state: #0b2a40;
+  --success: #4db38a;
+  --danger: #f2a5a5;
+  --warning: #e0a13a;
+  --danger-container: #3b2328;
+  --success-container: #16392e;
+  --warning-container: #3b3020;
+  --hover-overlay: rgb(255 255 255 / 8%);
+  --map-filter: brightness(0.65) saturate(0.65);
+  --series-received: #7db8e6;
+  --series-resolved: #4db38a;
 }

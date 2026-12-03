@@ -1,3 +1,4 @@
+import { formatNumber, formatCoordinate } from './locale.js';
 import { element } from './dom.js';
 import { createStaffActions } from './actions.js';
 import { filtersHash } from './filters.js';
@@ -191,7 +192,10 @@ export function createTriage(
           report.verified_at ? formatDate(report.verified_at) : t.unknownDate,
         ],
         [ui.assignTo, report.assignee ?? ui.unassigned],
-        [ui.coordinates, `${report.latitude}, ${report.longitude}`],
+        [
+          ui.coordinates,
+          `${formatCoordinate(report.latitude)}, ${formatCoordinate(report.longitude)}`,
+        ],
       ])
         metadata.append(element('dt', '', label), element('dd', '', value));
       const full = element('a', 'triage-detail-full', ui.openFullPage);
@@ -263,7 +267,7 @@ export function createTriage(
       const id = TABS[index];
       const count = element('span', 'queue-tab-count');
       if (Number.isSafeInteger(counts[id]))
-        count.textContent = String(counts[id]);
+        count.textContent = formatNumber(counts[id]);
       button.replaceChildren(document.createTextNode(ui[id]), count);
       const selected = id === tab;
       button.setAttribute('aria-selected', String(selected));

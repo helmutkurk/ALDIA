@@ -1,13 +1,10 @@
-/** Stable mirror of documentation/api-contract.md. Keep labels in sync. */
+import { ui } from './i18n.js';
+
+/** Stable API category ids with localized display labels. */
 export const CATEGORIES = Object.freeze(
-  [
-    { id: 'accessibility', label: 'Accesibilidad (rampas, bordillos)' },
-    { id: 'sidewalk', label: 'Banqueta en mal estado' },
-    { id: 'pothole', label: 'Bache' },
-    { id: 'graffiti', label: 'Grafiti' },
-    { id: 'open_drain', label: 'Tragante abierto' },
-    { id: 'street_light', label: 'Lámpara (poste de luz) dañada' },
-  ].map(Object.freeze),
+  Object.entries(ui.categories).map(([id, label]) =>
+    Object.freeze({ id, label }),
+  ),
 );
 
 /** @param {string} id */

@@ -319,7 +319,8 @@ label.filter-field {
 }
 .status-badge--pending::before,
 .legend-dot--pending {
-  background: var(--state-open);
+  background: var(--state-pending);
+  border: 2px solid var(--text-muted);
 }
 .status-badge--rejected::before,
 .legend-dot--rejected {

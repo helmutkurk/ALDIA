@@ -1,3 +1,5 @@
+import { formatNumber } from './locale.js';
+import { GROUP_COLORS } from './states.js';
 import { element } from './dom.js';
 import { t } from './i18n.js';
 import { chartPatterns } from './chart-patterns.js';
@@ -33,7 +35,7 @@ export function categoryTable(rows, visibleGroups, listLink) {
       totals[group] += count;
       const cell = element('td');
       cell.append(
-        listLink(String(count), {
+        listLink(formatNumber(count), {
           category: category.id,
           state_group: group,
         }),
@@ -57,7 +59,7 @@ export function categoryTable(rows, visibleGroups, listLink) {
     stack.setAttribute('role', 'img');
     stack.setAttribute(
       'aria-label',
-      `${category.label}: ${visibleGroups.map((group) => `${t.dash.groups[group]} ${stats.by_state_group[group] ?? 0}`).join(', ')}`,
+      `${category.label}: ${visibleGroups.map((group) => `${t.dash.groups[group]} ${formatNumber(stats.by_state_group[group] ?? 0)}`).join(', ')}`,
     );
     const total = Math.max(
       1,
@@ -86,7 +88,7 @@ export function categoryTable(rows, visibleGroups, listLink) {
       rect.setAttribute('width', String(width));
       rect.setAttribute('height', '24');
       rect.setAttribute('fill', fills[group]);
-      rect.setAttribute('stroke', 'var(--primary)');
+      rect.setAttribute('stroke', GROUP_COLORS[group]);
       stack.append(rect);
       x += width;
     }
@@ -100,7 +102,7 @@ export function categoryTable(rows, visibleGroups, listLink) {
   totalLabel.scope = 'row';
   totalRow.append(totalLabel);
   for (const group of visibleGroups)
-    totalRow.append(element('td', '', String(totals[group])));
+    totalRow.append(element('td', '', formatNumber(totals[group])));
   totalRow.append(element('td', '', t.dash.unavailable));
   totalRow.append(element('td'));
   footer.append(totalRow);

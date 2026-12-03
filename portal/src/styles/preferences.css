@@ -1,0 +1,113 @@
+/* Shell and sign-in preferences remain reachable at every breakpoint. */
+.preferences {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+  font-size: var(--text-xs);
+}
+.preference-theme {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+}
+.preferences select,
+.preferences button {
+  min-height: var(--control-h);
+}
+.preference-language {
+  display: flex;
+  gap: 4px;
+}
+.preference-language button {
+  padding: 0 10px;
+}
+.preference-language [aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.preference-error:empty {
+  display: none;
+}
+.preference-error {
+  flex-basis: 100%;
+}
+.site-header .preferences {
+  color: var(--on-bar);
+}
+.site-header .preference-theme {
+  flex-basis: 100%;
+}
+.site-header .preferences select {
+  width: 100%;
+}
+.landing-side {
+  flex-direction: column;
+  gap: 24px;
+}
+.landing-side .preferences {
+  width: min(400px, 100%);
+}
+.site-nav a[aria-current='page'] {
+  box-shadow: inset 4px 0 0 var(--accent);
+  font-weight: 700;
+}
+.queue-tab-count {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.queue-verdict--pending .queue-dot {
+  background: var(--state-pending);
+  border: 2px solid var(--text-muted);
+}
+.queue-quick:hover:not(:disabled),
+.landing-submit:hover:not(:disabled),
+.map-empty-primary:hover:not(:disabled) {
+  color: var(--on-accent);
+  background: var(--accent-hover);
+}
+/* Only raster tiles are dimmed; pins, chart colors and map controls stay intact. */
+.leaflet-tile-pane {
+  filter: var(--map-filter);
+}
+.leaflet-container,
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip,
+.leaflet-container .leaflet-control-attribution {
+  background: var(--surface);
+  color: var(--text);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--primary-dark);
+}
+.leaflet-bar a.leaflet-disabled {
+  background: var(--container);
+  color: var(--text-muted);
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .site-header {
+    flex-wrap: wrap;
+  }
+  .site-header .preferences {
+    margin-left: auto;
+  }
+}
+@media (max-width: 700px) {
+  .site-header .preferences {
+    display: none;
+    width: 100%;
+  }
+  .site-header.nav-open .preferences {
+    display: flex;
+  }
+  .preferences select,
+  .preferences button {
+    min-height: var(--control-touch);
+  }
+}

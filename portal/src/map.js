@@ -1,3 +1,4 @@
+import { formatNumber } from './locale.js';
 import L from 'leaflet';
 import { reportState, STATE_GROUPS, chipLabel } from './states.js';
 import { ui } from './i18n.js';
@@ -205,7 +206,7 @@ export function createReportMap(
           continue;
         const bubble = document.createElement('span');
         bubble.className = 'cluster-count';
-        bubble.textContent = String(cluster.count);
+        bubble.textContent = formatNumber(cluster.count);
         const label = ui.cluster(cluster.count);
         const marker = L.marker([cluster.lat, cluster.lon], {
           icon: L.divIcon({

@@ -1,7 +1,7 @@
 # Aldia portal
 
 A plain JavaScript municipal portal with Leaflet, ES modules and JSDoc. Isa owns
-this folder. UI copy is Spanish; code and documentation are English. The binding
+this folder. UI copy is Spanish and English; code and documentation are English. The binding
 API contract is `../documentation/api-contract.md`, including v0.2, v0.3 and v0.4.
 The portal is original work based on our own clean-room behavior notes;
 no FixMyStreet source, CSS, templates or translations are used.
@@ -162,16 +162,35 @@ or consented photos for demos.
 
 API strings use `textContent`, never `innerHTML`. Photo URLs must match an
 approved UUID photo/thumbnail endpoint on the configured API origin/prefix.
-Missing photos show a text fallback. There are no inline script/event handlers;
-nginx CSP allows `blob:` images for authenticated staff photos; scripts remain self-only. Leaflet needs inline **styles** for positioning.
+Missing photos show a text fallback. The only inline script initializes the theme before first paint; nginx CSP permits its exact SHA-256 hash
+(without a general inline-script exemption). There are no inline event handlers. nginx CSP allows `blob:`
+images for authenticated staff photos; other scripts remain self-only. Leaflet needs inline **styles** for positioning.
 Token headers are not sent to geocoder/tile requests.
 
 Native controls, explicit labels, live status/error messages, visible focus,
 state text and marker letters support keyboard and assistive-technology users.
 On mobile the list appears first and a map toggle reveals the map. Map flights
 and CSS transitions honor `prefers-reduced-motion`. SVG graphs have text/table
-alternatives. All UI copy lives in `src/i18n.js`, state colors in
-`src/styles/tokens.css`; category labels mirror the contract.
+alternatives. UI copy lives in `src/i18n-es.js` and `src/i18n-en.js`, selected by `src/i18n.js`; API-provided
+notes, names and messages stay verbatim. Category IDs mirror the contract, with localized labels.
+All component colors, including state colors, live in `src/styles/tokens.css`.
+
+## Language and appearance
+
+The shell and sign-in screen offer **ES / EN** and **Sistema / Claro / Oscuro** (localized in English).
+Language selection uses `localStorage["aldia-locale"]`, then `navigator.language`, then Spanish.
+Switching language reloads the current hash route: retained map views, module-level copy and asynchronous
+requests are rebuilt consistently; route, map area and filters remain in the URL. Unsaved form input and
+development tokens are discarded on reload; ordinary staff cookie sessions are restored by the API.
+Dates stay in `America/Guatemala`, with dates, relative times and numbers formatted through `Intl` in the active locale.
+Municipal department suggestions keep their proper names because the selected text is sent as the assignee.
+
+Appearance uses `localStorage["aldia-theme"]` (`system`, `light`, `dark`). System is the default and follows OS changes.
+The inline bootstrap in `index.html` sets the resolved `data-theme` on `<html>` before styles paint; `src/theme.js`
+applies subsequent changes immediately. When editing the bootstrap, update its exact `sha256-…` in `nginx.conf`;
+the CSP test rejects stale hashes. Storage contains only these display preferences, never credentials.
+The current OSM provider has no dark style at the same endpoint, so only its raster tile pane is dimmed in dark mode;
+report pins, labels, controls and charts use the themed tokens without the filter.
 
 ## Place search and map services
 
@@ -264,8 +283,8 @@ portal/
 │   ├── panel.js         # Safe details, filters, chips and paginated report list
 │   ├── state.js         # Immutable report/filter/pagination store
 │   ├── geocoder.js      # Explicit searches, caching, rate limit and cancellation
-│   ├── categories.js    # Contract category IDs and Spanish labels
-│   ├── i18n.js          # Spanish copy and Guatemala date formatting
+│   ├── categories.js    # Contract category IDs and localized labels
+│   ├── i18n.js          # Selected ES/EN copy and Guatemala date formatting
 │   └── styles/
 │       ├── tokens.css   # Shared colors and handling-group tokens
 │       └── app.css      # Responsive surfaces, charts and accessibility

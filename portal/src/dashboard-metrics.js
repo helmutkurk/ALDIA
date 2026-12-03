@@ -1,7 +1,8 @@
+import { intlLocale } from './locale.js';
 import { element } from './dom.js';
 import { t } from './i18n.js';
 
-export const number = new Intl.NumberFormat('es-GT', {
+export const number = new Intl.NumberFormat(intlLocale, {
   maximumFractionDigits: 1,
 });
 /** Null metrics are deliberately not rendered as zero. @param {number|null} value */
