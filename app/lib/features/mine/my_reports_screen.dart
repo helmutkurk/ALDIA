@@ -58,11 +58,32 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   final Set<String> _pendingOperations = {};
   bool _queueRetrying = false;
 
+  OutboxService? _outbox;
+  int _queuedCount = 0;
+
   @override
   void initState() {
     super.initState();
     _sent = _loadSent();
     unawaited(_loadDrafts());
+    _outbox = context.read<OutboxService?>();
+    _queuedCount = _outbox?.entries.length ?? 0;
+    _outbox?.addListener(_onOutboxChanged);
+  }
+
+  @override
+  void dispose() {
+    _outbox?.removeListener(_onOutboxChanged);
+    super.dispose();
+  }
+
+  /// A shorter queue means reports left it, usually because they were sent:
+  /// fetch the sent list again so they show up there.
+  void _onOutboxChanged() {
+    final count = _outbox?.entries.length ?? 0;
+    final shrank = count < _queuedCount;
+    _queuedCount = count;
+    if (shrank && mounted) _reloadSent();
   }
 
   @override
