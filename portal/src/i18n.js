@@ -362,18 +362,10 @@ export const ui = Object.freeze({
     'La sesión caducó o las credenciales no son válidas. Inicia sesión de nuevo.',
   unavailable:
     'El modo personal no está disponible en el servidor. Contacta con la administración.',
-  timeline: 'Historial de estados',
-  noEvents: 'No hay eventos registrados.',
   created: 'Creado',
   verified: 'Verificado',
   changed: 'Estado actualizado',
   coordinates: 'Coordenadas',
-  actors: {
-    system: 'Sistema',
-    operator: 'Operador',
-    supervisor: 'Supervisor',
-    admin: 'Administrador',
-  },
   zoomPhoto: 'Ampliar foto',
   closePhoto: 'Cerrar foto ampliada',
   nearby: 'Posibles duplicados cercanos',

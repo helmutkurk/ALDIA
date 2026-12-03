@@ -204,7 +204,6 @@ it('sends cookie credentials and double-submit CSRF on writes, never on reads or
   expect(fetchImpl.mock.calls[3][1].headers).not.toHaveProperty(
     'X-Staff-Token',
   );
-  expect(ui.actors.admin).toBe('Administrador');
 });
 
 it('clears revoked session controls on 401, preserves the API error and offers login again', async () => {

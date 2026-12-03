@@ -3,7 +3,7 @@ import { createReportDetails } from './report-details.js';
 import { element } from './dom.js';
 import { createStaffActions } from './actions.js';
 import { filtersHash } from './filters.js';
-import { reportState, stateLabel } from './states.js';
+import { reportState } from './states.js';
 import { createPhoto } from './photo.js';
 import { categoryLabel } from './categories.js';
 import { ui, staffError, formatDate, t } from './i18n.js';
@@ -113,29 +113,8 @@ export function createReportPage(
         [ui.coordinates, `${report.latitude}, ${report.longitude}`],
       ])
         metadata.append(element('dt', '', label), element('dd', '', value));
-      const timeline = element('section', 'timeline');
-      timeline.id = 'report-timeline';
-      timeline.append(element('h2', '', ui.timeline));
-      const events = element('ol');
-      for (const event of report.events ?? []) {
-        const item = element('li');
-        item.append(
-          element(
-            'p',
-            '',
-            `${formatDate(event.at)} · ${event.actor ?? ui.actors[event.actor_role] ?? event.actor_role} · ${event.from_state ? stateLabel(event.from_state) + ' → ' : ''}${stateLabel(event.to_state)}`,
-          ),
-        );
-        if (event.public_note) item.append(element('p', '', event.public_note));
-        if ((staff?.getRole?.() || staff?.getToken()) && event.internal_note)
-          item.append(
-            element('p', '', `${ui.internalNote}: ${event.internal_note}`),
-          );
-        events.append(item);
-      }
-      timeline.append(
-        events.children.length ? events : element('p', '', ui.noEvents),
-      );
+      // No status history: the portal only receives verified photos, so the
+      // verifier steps and staff moderation trail are not shown (UI_AUDIT 33).
       const controls = element('section', 'staff-actions');
       actions = createStaffActions(controls, {
         report,
@@ -149,7 +128,7 @@ export function createReportPage(
       const evidence = element('div', 'report-evidence');
       evidence.append(details, metadata);
       const handling = element('div', 'report-handling');
-      handling.append(timeline, controls);
+      handling.append(controls);
       const layout = element('div', 'report-layout');
       layout.append(evidence, handling);
       root.replaceChildren(back, navigation, layout, location);

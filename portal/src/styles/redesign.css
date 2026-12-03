@@ -2716,3 +2716,8 @@ body.landing-open {
     padding-inline: 12px;
   }
 }
+
+/* #34: room between the report photo and the "Ampliar foto" button. */
+.report-evidence .zoom-photo {
+  margin-top: var(--space-3);
+}
