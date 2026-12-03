@@ -24,6 +24,7 @@ services:
     environment:
       VERIFIER_MODE: ${VERIFIER_MODE:-stub}
       MAX_AGE_SECONDS: ${MAX_AGE_SECONDS:-600}
+      VERIFIER_LOCAL_TZ: ${VERIFIER_LOCAL_TZ:-America/Guatemala}
     expose:
       - "8001"
 
