@@ -38,7 +38,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-from app.redaction import Box, RedactionUnavailable, build_detector, redact
 from fastapi.testclient import TestClient
 from PIL import Image, ImageChops, ImageDraw, ImageStat
 from test_embedding_classifier import CountingEmbedder
@@ -50,6 +49,7 @@ from app.checks.embedding_classifier import MAX_SIDE, EmbeddingClassifier
 from app.config import Settings
 from app.embeddings.base import EmbeddingUnavailable, Vector
 from app.main import create_app
+from app.redaction import Box, RedactionUnavailable, build_detector, redact
 
 SIZE = (400, 300)
 BOX = Box(100, 80, 200, 160)  # 100 x 80
@@ -408,6 +408,7 @@ def test_heuristic_mode_never_builds_a_detector(
 
 
 def test_redaction_model_dir_setting(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("REDACTION_MODEL_DIR", raising=False)
     assert Settings().redaction_model_dir == Path("/models/redaction")
     monkeypatch.setenv("REDACTION_MODEL_DIR", "/srv/aldia/redaction")
     assert Settings().redaction_model_dir == Path("/srv/aldia/redaction")
