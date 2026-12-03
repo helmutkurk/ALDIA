@@ -53,7 +53,13 @@ restart_api() {
   if [[ $API_WAS_RUNNING -eq 1 ]]; then "${COMPOSE[@]}" start api >/dev/null 2>&1; fi
 }
 trap restart_api EXIT
-"${COMPOSE[@]}" stop api >/dev/null 2>&1 || true
+# A dump taken while the API still writes would not match the photo copy, so a
+# failed stop ends the backup (the empty target directory is removed again).
+if ! "${COMPOSE[@]}" stop api >/dev/null 2>&1 \
+  || "${COMPOSE[@]}" ps --status running --services | grep -qx api; then
+  rmdir -- "$DEST"
+  die "the api service is still running after the stop; no backup written"
+fi
 
 cd -- "$DEST"
 "${COMPOSE[@]}" exec -T db \
