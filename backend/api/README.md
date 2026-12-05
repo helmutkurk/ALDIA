@@ -30,12 +30,16 @@ Do not edit the lockfile manually. No environment file is loaded automatically.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `DATABASE_URL` | `postgresql+psycopg://aldia:aldia@db:5432/aldia` | Production uses Postgres and psycopg; SQLite is for tests/local development. |
+| `DATABASE_URL` | `postgresql+psycopg://aldia:aldia@db:5432/aldia` | Postgres by default; single-process SQLite is also supported for limited public testing. |
 | `PHOTO_DIR` | `/data/photos` | Private directory writable by the service user; never mount it as a static web directory. |
 | `VERIFIER_URL` | `http://verifier:8001` | Internal verifier base URL. |
 | `MAX_UPLOAD_BYTES` | `8388608` | Maximum original photo bytes (8 MiB). |
+| `MAX_CONCURRENT_UPLOADS` | `2` | In-flight report requests per process, including body buffering and verifier work; excess gets 503 `upload_busy` before its body is read. |
+| `MAX_PHOTO_STORAGE_BYTES` | `1073741824` | Total photo directory budget, including thumbnails (1 GiB); new writes beyond it get 503 `storage_full`. |
+| `MIN_FREE_DISK_BYTES` | `268435456` | Free filesystem reserve after a photo/thumbnail write (256 MiB); exhausted reserve gets 503 `storage_full`. |
 | `MAX_REQUEST_BYTES` | `65536` | Maximum other POST/PUT/PATCH body bytes, including JSON staff writes. |
-| `PUBLIC_POST_RATE_LIMIT` | `60` | Combined public report/login POST budget per direct peer IP per process. |
+| `REQUEST_BODY_TIMEOUT_SECONDS` | `30` | Total time allowed to receive a write request body; excess gets 408 `request_timeout` and releases its upload slot. |
+| `PUBLIC_POST_RATE_LIMIT` | `60` | Combined report/login/OTP POST budget per ASGI client IP per process. |
 | `PUBLIC_POST_WINDOW_SECONDS` | `60` | Sliding-window duration; 429 returns `Retry-After`. |
 | `VERIFIER_TIMEOUT_SECONDS` | `10` | Per-network-operation verification timeout; connect at most 3 seconds. |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated exact HTTP(S) origins, no wildcard/path/trailing slash. Empty permits none. |
@@ -65,7 +69,10 @@ finite and in range; timestamps must include a timezone and cannot be more than
 repeated multipart fields are rejected. Query models also reject unknown fields.
 The body is bounded before multipart parsing (photo limit plus 64 KiB for fields
 and headers), including requests without a Content-Length. Pillow rejects unsafe
-decompression sizes and malformed/truncated images.
+decompression sizes and malformed/truncated images. Both API and verifier reject
+images above 20 million pixels before decoding, regardless of compressed size.
+Photo and thumbnail writes share a quota and a free-space reserve, checked under
+one process lock. Rejections preserve existing files; no automatic deletion occurs.
 
 The service orients the image before removing EXIF, GPS, and all other source
 metadata. It stores a fresh JPEG in `PHOTO_DIR/<uuid>.jpg` with an atomic rename.
@@ -140,6 +147,14 @@ across workers, and old keys may be evicted under churn. Use a shared edge limit
 multi-worker deployment; forwarded IP headers are not trusted by application code.
 SQLite login serialization is per process; production PostgreSQL uses row locks.
 
+For temporary SQLite hosting, run exactly one API worker against a local disk.
+Every connection uses WAL and a 10-second busy timeout. Verification runs before
+the report transaction acquires SQLite's write lock; reads can continue alongside
+writes. Keep SQLite updated (WAL-reset fixes are in 3.51.3+, 3.50.7 and 3.44.6).
+Back up through SQLite's backup API or stop the service before copying the database;
+copying only the main file while WAL is active is not a consistent backup.
+Process locks, upload slots and quotas are not coordinated across multiple workers.
+
 Serve the portal and API under the same origin through `/api` so JavaScript can read
 the CSRF cookie; use HTTPS outside `ENV=dev`. CORS allows explicit origins, credentials,
 PATCH and `X-CSRF-Token`. Login validates supplied Origin. For a non-interactive admin
@@ -156,6 +171,10 @@ Never pass it in argv. The CLI rejects duplicates and passwords shorter than 12 
   staff credentials. Hidden reports return 404 for public detail/photo reads and
   are excluded from public list, stats, CSV, Open311, clusters and nearby reads.
   Staff detail/list/photo reads can access hidden cases.
+  Photos of non-hidden reports are public by id. Verification removes EXIF, not
+  faces or licence plates: until redaction exists, test photos must avoid people
+  and number plates.
+  API responses default to `Cache-Control: no-store`; public photos and thumbnails keep their own caching.
 - `GET /api/reports/nearby?lat=&lon=&category=&radius_m=150`: up to ten verified,
   open cases of the same category, created in the last 30 days, nearest first.
   Radius is 20–500 m. `GET /api/reports/{id}/nearby` excludes itself and uses 100 m.

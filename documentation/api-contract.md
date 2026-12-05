@@ -364,7 +364,7 @@ never a password argument. See `decisions/staff-auth.md` for operational limits.
 
 ## Demo-readiness hardening
 
-Public `POST /api/reports` and `POST /api/auth/login` share a per-peer-IP,
+Public `POST /api/reports`, `POST /api/auth/login` and both citizen OTP endpoints share a per-client-IP,
 per-process sliding-window budget (default 60 requests/60 seconds; configurable
 with `PUBLIC_POST_RATE_LIMIT` and `PUBLIC_POST_WINDOW_SECONDS`). Invalid requests
 and idempotent retries count. Rejections return the uniform `rate_limited`
@@ -374,11 +374,28 @@ existing session/CSRF authorization and do not consume this public budget.
 
 Report multipart bodies are capped at `MAX_UPLOAD_BYTES + 65536`; other
 POST/PUT/PATCH bodies at `MAX_REQUEST_BYTES` (default 65536). Excess returns 413
-with the existing `upload_too_large` envelope. CORS permits explicit origins only
+with the existing `upload_too_large` envelope. At most `MAX_CONCURRENT_UPLOADS`
+(default 2) report requests may buffer/process in one API process; excess returns
+503 `upload_busy` and `Retry-After: 1` before reading the body. Write bodies
+must arrive within `REQUEST_BODY_TIMEOUT_SECONDS` (default 30 seconds for the
+entire write body); slow bodies get 408 `request_timeout` and release their slot.
+JPEG/PNG content
+is decoded and re-encoded regardless of the declared MIME type; images above
+20 million pixels are rejected before decode by both API and verifier.
+`MAX_PHOTO_STORAGE_BYTES` (default 1 GiB) bounds the photo directory, including
+thumbnails; `MIN_FREE_DISK_BYTES` reserves 256 MiB of filesystem space. A write
+that exceeds either limit returns 503 `storage_full` and `Retry-After: 60`,
+without retaining a new report or partial file. Existing data is not deleted.
+CORS permits explicit origins only
 from `CORS_ORIGINS`; wildcard, path and credential forms fail configuration.
 All API responses include `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: no-referrer` and
-`Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+`Permissions-Policy: camera=(), microphone=(), geolocation=()`, plus framing protection
+and `Cache-Control: no-store` unless the route sets its own policy (public photos and thumbnails keep theirs).
+The limiter uses the ASGI client resolved by uvicorn, never raw forwarding headers.
+For a loopback HTTPS proxy use `--proxy-headers --forwarded-allow-ips=127.0.0.1`;
+the proxy must overwrite client-supplied forwarding headers with the real client IP and scheme.
+Limits remain local to one process and reset on restart.
 
 Health is dependency readiness: SQL connectivity, verifier health and actual
 private-photo-directory write. It returns 200 when all three are available,
