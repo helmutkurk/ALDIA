@@ -148,7 +148,7 @@ class NominatimGeocoder implements GeocoderService {
                   'q': key,
                   'format': 'jsonv2',
                   'limit': '5',
-                  'countrycodes': 'gt,co,mx',
+                  'countrycodes': 'gt,co,mx,de',
                   'accept-language': 'es',
                 },
               ),

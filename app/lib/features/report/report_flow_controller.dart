@@ -74,7 +74,8 @@ class ReportFlowController extends ChangeNotifier {
 
   Future<void> loadCategories() async {
     try {
-      categories = await _repository.categories();
+      final loaded = await _repository.categories();
+      if (loaded.isNotEmpty) categories = loaded;
       _changed(save: false);
     } catch (_) {
       // The contract defaults keep an offline draft editable.
@@ -99,7 +100,7 @@ class ReportFlowController extends ChangeNotifier {
       !following &&
       switch (step) {
         FlowStep.photo => photo != null,
-        FlowStep.location => locationConfirmed,
+        FlowStep.location => locationConfirmed && !locating,
         FlowStep.category => categoryId != null,
         FlowStep.note => true,
         FlowStep.review =>

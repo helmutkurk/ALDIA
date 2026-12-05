@@ -17,10 +17,23 @@ VerificationFeedback feedbackFor(
   if (check.passed) return VerificationFeedback(title, strings.checkPassed, '');
   final (reason, fix) = switch (check.name) {
     'category' => (strings.categoryReason(category), strings.categoryFix),
-    'place' => (strings.placeReason, strings.placeFix),
+    'place' || 'exif_gps' => (strings.placeReason, strings.placeFix),
     'duplicate' => (strings.duplicateReason, strings.duplicateFix),
-    'freshness' => (strings.freshnessReason, strings.freshnessFix),
+    'freshness' ||
+    'exif_time' => (strings.freshnessReason, strings.freshnessFix),
     'image' => (strings.imageReason, strings.imageFix),
+    'sharpness' => (
+      strings.text('La foto salió borrosa.'),
+      strings.text(
+        'Limpia la lente, mantén el teléfono quieto y toma otra foto.',
+      ),
+    ),
+    'exposure' => (
+      strings.text('La foto está demasiado oscura o demasiado clara.'),
+      strings.text(
+        'Busca una luz más uniforme, evita el contraluz y toma otra foto.',
+      ),
+    ),
     _ => (strings.checkUnknown, strings.checkUnknownFix),
   };
   return VerificationFeedback(title, reason, fix);
