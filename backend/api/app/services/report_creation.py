@@ -11,7 +11,7 @@ from app.dependencies import Services
 from app.models import IdempotencyRecord, Report, ReportEvent
 from app.report_queries import find_report
 from app.schemas import Check, ReportCreate, ReportOut, Status, Verification
-from app.serialization import detail
+from app.serialization import detail, utc
 from app.services.duplicates import is_duplicate
 from app.state_machine import State, resolution_for
 
@@ -33,14 +33,11 @@ def create_report(
         if session.bind is not None and session.bind.dialect.name == "postgresql":
             session.execute(text("SELECT pg_advisory_xact_lock(219773001)"))
         now = datetime.now(UTC)
-        session.execute(
-            delete(IdempotencyRecord).where(
-                IdempotencyRecord.created_at <= now - timedelta(hours=24)
-            )
-        )
         if key is not None:
             record = session.get(IdempotencyRecord, key)
-            if record is not None:
+            if record is not None and utc(record.created_at) > now - timedelta(
+                hours=24
+            ):
                 existing = find_report(record.report_id, session, verified_only=False)
                 check_replay_owner(existing, citizen)
                 return detail(existing, session), True
@@ -51,6 +48,12 @@ def create_report(
         # The verifier needs the original EXIF time and GPS; only the clean copy
         # is stored. The verifier decodes the original with its own size limits.
         result = services.verifier.verify(content, data)
+        # Do not hold SQLite's sole writer lock during a slow verifier call.
+        session.execute(
+            delete(IdempotencyRecord)
+            .where(IdempotencyRecord.created_at <= now - timedelta(hours=24))
+            .execution_options(synchronize_session="fetch")
+        )
         verification: Verification | None = None
         if result is not None:
             duplicate = is_duplicate(

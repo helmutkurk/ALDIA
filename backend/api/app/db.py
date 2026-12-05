@@ -1,4 +1,6 @@
-from sqlalchemy import Engine, create_engine
+from sqlite3 import Connection as SQLiteConnection
+
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -12,13 +14,24 @@ class Database:
         if url.startswith("sqlite"):
             self.engine: Engine = create_engine(
                 url,
-                connect_args={"check_same_thread": False},
+                connect_args={"check_same_thread": False, "timeout": 10},
+                hide_parameters=True,
                 **(
                     {"poolclass": StaticPool}
                     if url in {"sqlite://", "sqlite:///:memory:"}
                     else {}
                 ),
             )
+
+            @event.listens_for(self.engine, "connect")
+            def configure_sqlite(connection: SQLiteConnection, _record: object) -> None:
+                # WAL lets staff/health reads proceed while report writes commit.
+                # In-memory SQLite retains its native journal mode.
+                cursor = connection.cursor()
+                cursor.execute("PRAGMA journal_mode=WAL")
+                cursor.execute("PRAGMA busy_timeout=10000")
+                cursor.close()
+
         else:
             self.engine = create_engine(
                 url,
