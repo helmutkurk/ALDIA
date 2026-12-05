@@ -5,6 +5,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.metadata import Metadata, capture_time, gps_coordinates, read_ifd
 
+MAX_IMAGE_PIXELS = 20_000_000
+
 
 def decode_image(data: bytes) -> tuple[Image.Image, Metadata]:
     try:
@@ -13,6 +15,8 @@ def decode_image(data: bytes) -> tuple[Image.Image, Metadata]:
             with Image.open(BytesIO(data)) as image:
                 if image.format not in {"JPEG", "PNG"}:
                     raise ValueError("Only JPEG and PNG images are supported")
+                if image.width * image.height > MAX_IMAGE_PIXELS:
+                    raise ValueError("Image exceeds the pixel limit")
                 image.load()
                 exif = image.getexif()
                 metadata = Metadata(

@@ -64,6 +64,25 @@ def test_verify_heuristic(client: TestClient) -> None:
     assert result["checks"][-1]["detail"] == "no clasificado (sin modelo)"
 
 
+@pytest.mark.parametrize("fmt", ["JPEG", "PNG"])
+def test_pixel_limit_rejects_before_decode(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, fmt: str
+) -> None:
+    from app.imaging import decode_image
+
+    monkeypatch.setattr("app.imaging.MAX_IMAGE_PIXELS", 640 * 480 - 1)
+    with pytest.raises(ValueError, match="pixel limit"):
+        decode_image(photo(fmt=fmt))
+    reply = client.post(
+        "/verify", data=fields(), files={"photo": ("image", photo(fmt=fmt))}
+    )
+    assert reply.status_code == 422
+    assert "pixel" not in reply.text
+    monkeypatch.setattr("app.imaging.MAX_IMAGE_PIXELS", 640 * 480)
+    image, _metadata = decode_image(photo(fmt=fmt))
+    assert image.size == (640, 480)
+
+
 @pytest.mark.parametrize(
     ("latitude", "longitude", "country"),
     [("14.6", "-90.5", "GT"), ("4.7", "-74.1", "CO"), ("19.4", "-99.1", "MX")],

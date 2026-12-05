@@ -20,6 +20,22 @@ Open <http://localhost:5173>. The map starts in Guatemala City at
 `[14.6349, -90.5069]`. Vite proxies `/api` to `http://127.0.0.1:8000`.
 Run the API separately; development and production include no bundled reports or
 photographs. Tests use synthetic fixtures and mocked fetch.
+
+For temporary public testing behind an HTTPS proxy, build first and bind preview
+to loopback. Allow only your exact public hostname (Vite rejects unknown Host
+headers by default):
+
+```sh
+npm run build
+__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=your-host.ts.net npm run preview
+```
+
+Preview listens on `127.0.0.1:4173` and applies CSP, framing, MIME, referrer and
+permissions headers to static assets, SPA fallbacks and errors. Keep the public
+proxy on the same origin, forwarding `/api` intact to `127.0.0.1:8000`. Start the
+API with `--proxy-headers --forwarded-allow-ips=127.0.0.1`; the HTTPS proxy must
+overwrite forwarded IP/scheme headers. Do not allow arbitrary proxy peers or
+disable Vite's host checks. This configuration is intended for one API process.
 For HTTP development the API needs `ENV=dev` so its session cookie can work
 without HTTPS. Migrate and bootstrap an admin with
 `uv run python -m app.cli create-admin` from `backend/api/`, or seed the dev-only
@@ -157,7 +173,9 @@ All API requests use `cache: no-store`, `credentials: include` and reject redire
 Only the explicitly enabled development fallback uses `X-Staff-Token`.
 Staff photos load through authenticated
 fetch with cancellable, short-lived object URLs; public photos use their safe
-API URL. Photo object URLs are revoked when their view closes. Use synthetic
+API URL, which now returns 404 without staff or owner authentication. Anonymous
+visitors see the existing missing-photo fallback: metadata removal does not
+redact faces or licence plates. Photo object URLs are revoked when their view closes. Use synthetic
 or consented photos for demos.
 
 API strings use `textContent`, never `innerHTML`. Photo URLs must match an
@@ -187,7 +205,8 @@ Municipal department suggestions keep their proper names because the selected te
 
 Appearance uses `localStorage["aldia-theme"]` (`system`, `light`, `dark`). System is the default and follows OS changes.
 The inline bootstrap in `index.html` sets the resolved `data-theme` on `<html>` before styles paint; `src/theme.js`
-applies subsequent changes immediately. When editing the bootstrap, update its exact `sha256-…` in `nginx.conf`;
+applies subsequent changes immediately. When editing the bootstrap, update its exact `sha256-…` in `nginx.conf`
+and `security-headers.js`;
 the CSP test rejects stale hashes. Storage contains only these display preferences, never credentials.
 The current OSM provider has no dark style at the same endpoint, so only its raster tile pane is dimmed in dark mode;
 report pins, labels, controls and charts use the themed tokens without the filter.

@@ -21,7 +21,7 @@ from app.middleware import (
 from app.openapi import install_openapi
 from app.routes import auth, citizens, exports, health, open311, reports, stats, triage
 from app.security import CSRF_COOKIE, SESSION_COOKIE
-from app.services.storage import PhotoStorage
+from app.services.storage import PhotoStorage, PhotoStorageFull
 from app.services.verifier_client import VerifierClient
 
 logger = logging.getLogger(__name__)
@@ -39,7 +39,11 @@ def create_app(
     services = Services(
         config,
         Database(config.database_url),
-        PhotoStorage(config.photo_dir),
+        PhotoStorage(
+            config.photo_dir,
+            max_bytes=config.max_photo_storage_bytes,
+            min_free_bytes=config.min_free_disk_bytes,
+        ),
         VerifierClient(
             config.verifier_url, verifier_transport, config.verifier_timeout_seconds
         ),
@@ -71,6 +75,19 @@ def create_app(
         allow_credentials=True,
     )
     app.add_middleware(SecurityMiddleware, settings=config)
+
+    @app.exception_handler(PhotoStorageFull)
+    async def storage_full(_request: Request, _exc: PhotoStorageFull) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            headers={"Retry-After": "60"},
+            content={
+                "error": {
+                    "code": "storage_full",
+                    "message": "No hay espacio disponible. Inténtalo más tarde.",
+                }
+            },
+        )
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(
