@@ -1,0 +1,6 @@
+[Unit]
+Description=Aldia public test server (all services)
+Wants=aldia-public-verifier.service aldia-public-api.service aldia-public-portal.service aldia-public-download.service
+
+[Install]
+WantedBy=default.target

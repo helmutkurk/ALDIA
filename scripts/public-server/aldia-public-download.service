@@ -1,0 +1,11 @@
+[Unit]
+Description=Aldia public test server: APK download folder (127.0.0.1:8090)
+PartOf=aldia-public.target
+
+[Service]
+ExecStart=/usr/bin/python3 -m http.server 8090 --bind 127.0.0.1 --directory %h/aldia-public/download
+Restart=on-failure
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=aldia-public.target

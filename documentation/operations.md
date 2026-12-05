@@ -1,5 +1,7 @@
 # API operations and data handling
 
+For the temporary laptop deployment, see the [public test server runbook](public-test-server.md).
+
 This runbook covers the current single-process demonstration and a proposed pilot.
 A successful local demo is not evidence of production capacity or a recovery SLA.
 Use the [integration call sheet](integration.md) for requests and the
