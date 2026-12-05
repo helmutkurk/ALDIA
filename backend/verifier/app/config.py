@@ -6,6 +6,24 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def parse_place_bounds(value: str) -> dict[str, tuple[float, float, float, float]]:
+    bounds: dict[str, tuple[float, float, float, float]] = {}
+    for entry in (part.strip() for part in value.split(";") if part.strip()):
+        name, sep, numbers = entry.partition(":")
+        parts = numbers.split(",")
+        if not sep or not name.strip().isalnum() or len(parts) != 4:
+            raise ValueError(
+                "EXTRA_PLACE_BOUNDS entries must be NAME:west,south,east,north"
+            )
+        west, south, east, north = (float(part) for part in parts)
+        if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+            raise ValueError(
+                "EXTRA_PLACE_BOUNDS entries need west<east and south<north"
+            )
+        bounds[name.strip().upper()] = (west, south, east, north)
+    return bounds
+
+
 class Settings(BaseSettings):
     # hide_input_in_errors: a failed startup must never print a provider key.
     model_config = SettingsConfigDict(
@@ -23,6 +41,19 @@ class Settings(BaseSettings):
     # IANA zone for EXIF times without OffsetTimeOriginal (phones write local time).
     # Never guessed from the client's captured_at: that would let old photos pass.
     verifier_local_tz: str = "America/Guatemala"
+    # Extra envelopes for field tests outside the product countries, e.g.
+    # "DE:5.8,47.2,15.1,55.1". Format: NAME:west,south,east,north;NAME:...
+    extra_place_bounds: str = ""
+
+    @property
+    def extra_bounds(self) -> dict[str, tuple[float, float, float, float]]:
+        return parse_place_bounds(self.extra_place_bounds)
+
+    @field_validator("extra_place_bounds")
+    @classmethod
+    def valid_place_bounds(cls, value: str) -> str:
+        parse_place_bounds(value)
+        return value
 
     @property
     def local_zone(self) -> ZoneInfo:
