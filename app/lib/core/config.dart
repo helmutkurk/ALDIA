@@ -37,5 +37,8 @@ class AppConfig {
   static const String userAgentPackage = 'org.aldia.aldia_app';
 
   static const Duration requestTimeout = Duration(seconds: 20);
+
+  /// Includes uploading over mobile data and server-side photo verification.
+  static const Duration uploadTimeout = Duration(seconds: 90);
   static const int maxNoteLength = 280;
 }
