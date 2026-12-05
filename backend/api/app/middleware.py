@@ -1,8 +1,9 @@
+import asyncio
 import logging
 import math
 import time
 from collections import deque
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -12,6 +13,11 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.config import Settings
 
 SECURITY_HEADERS = {
+    "Cache-Control": "no-store",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": (
+        "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+    ),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
@@ -19,7 +25,7 @@ SECURITY_HEADERS = {
 
 
 class PublicPostLimiter:
-    """Bounded sliding window, direct peer IP only, local to one process."""
+    """Bounded sliding window, ASGI client IP only, local to one process."""
 
     def __init__(
         self, settings: Settings, *, limit: int | None = None, window: int | None = None
@@ -74,8 +80,16 @@ class SecurityMiddleware:
                         for key, value in message.get("headers", [])
                         if key.lower() != b"cache-control"
                     ] + [(b"cache-control", b"no-store")]
+                # Keep a route's own caching policy (public photos and
+                # thumbnails); everything else defaults to no-store.
+                own_cache = any(
+                    key.lower() == b"cache-control"
+                    for key, _ in message.get("headers", [])
+                )
                 blocked = {b"server", b"x-powered-by"} | {
-                    name.lower().encode() for name in SECURITY_HEADERS
+                    name.lower().encode()
+                    for name in SECURITY_HEADERS
+                    if name != "Cache-Control"
                 }
                 message["headers"] = [
                     (key, value)
@@ -84,6 +98,7 @@ class SecurityMiddleware:
                 ] + [
                     (key.lower().encode(), value.encode())
                     for key, value in SECURITY_HEADERS.items()
+                    if not (key == "Cache-Control" and own_cache)
                 ]
             await send(message)
 
@@ -91,7 +106,11 @@ class SecurityMiddleware:
             if scope["method"] == "POST" and scope["path"].rstrip("/") in {
                 "/api/reports",
                 "/api/auth/login",
+                "/api/citizens/otp/request",
+                "/api/citizens/otp/verify",
             }:
+                # Uvicorn resolves trusted proxy headers before this middleware.
+                # Never parse raw forwarding headers here.
                 peer = scope.get("client")
                 retry = self.limiter.retry_after(peer[0] if peer else "unknown")
                 if retry:
@@ -139,11 +158,35 @@ class UploadLimitMiddleware:
     def __init__(self, app: ASGIApp, settings: Settings) -> None:
         self.app = app
         self.settings = settings
+        self.upload_slots = BoundedSemaphore(settings.max_concurrent_uploads)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or scope["method"] not in {"POST", "PUT", "PATCH"}:
             await self.app(scope, receive, send)
             return
+        upload = (
+            scope["method"] == "POST" and scope["path"].rstrip("/") == "/api/reports"
+        )
+        if upload and not self.upload_slots.acquire(blocking=False):
+            response = JSONResponse(
+                status_code=503,
+                headers={"Retry-After": "1"},
+                content={
+                    "error": {
+                        "code": "upload_busy",
+                        "message": "Servidor ocupado. Inténtalo en un momento.",
+                    }
+                },
+            )
+            await response(scope, receive, send)
+            return
+        try:
+            await self.bounded_body(scope, receive, send)
+        finally:
+            if upload:
+                self.upload_slots.release()
+
+    async def bounded_body(self, scope: Scope, receive: Receive, send: Send) -> None:
         # Allow room for bounded multipart fields/headers; photo size is checked
         # separately in the route. Count bytes even for chunked requests.
         maximum = (
@@ -153,8 +196,25 @@ class UploadLimitMiddleware:
         )
         chunks: list[bytes] = []
         total = 0
+        deadline = time.monotonic() + self.settings.request_body_timeout_seconds
         while True:
-            message = await receive()
+            try:
+                message = await asyncio.wait_for(
+                    receive(), timeout=max(0, deadline - time.monotonic())
+                )
+            except TimeoutError:
+                response = JSONResponse(
+                    status_code=408,
+                    headers={"Connection": "close"},
+                    content={
+                        "error": {
+                            "code": "request_timeout",
+                            "message": "Se agotó el tiempo para enviar la solicitud.",
+                        }
+                    },
+                )
+                await response(scope, receive, send)
+                return
             if message["type"] == "http.disconnect":
                 return
             chunk = message.get("body", b"")

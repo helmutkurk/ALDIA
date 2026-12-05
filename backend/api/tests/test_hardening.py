@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -6,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app.config import Settings
 from app.main import create_app
@@ -61,6 +63,57 @@ def test_rate_window_expires_and_peers_are_independent(
 
 
 @pytest.mark.parametrize(
+    "path",
+    [
+        "/api/reports",
+        "/api/auth/login",
+        "/api/citizens/otp/request",
+        "/api/citizens/otp/verify",
+    ],
+)
+def test_proxy_client_budget_covers_public_posts(
+    hardened: TestClient, path: str
+) -> None:
+    app = ProxyHeadersMiddleware(hardened.app, trusted_hosts="127.0.0.1")
+    with TestClient(app, client=("127.0.0.1", 1234)) as proxy:
+        for forged in ("192.0.2.1", "192.0.2.2"):
+            assert (
+                proxy.post(
+                    path,
+                    json={},
+                    headers={"X-Forwarded-For": f"{forged}, 203.0.113.1"},
+                ).status_code
+                == 422
+            )
+        consumed = False
+
+        def body() -> Iterator[bytes]:
+            nonlocal consumed
+            consumed = True
+            yield b"oversized or expensive input"
+
+        limited = proxy.post(
+            path, content=body(), headers={"X-Forwarded-For": "203.0.113.1"}
+        )
+        assert limited.status_code == 429
+        assert not consumed
+        # Another real client behind the same loopback proxy has its own budget.
+        assert (
+            proxy.post(
+                path, json={}, headers={"X-Forwarded-For": "203.0.113.2"}
+            ).status_code
+            == 422
+        )
+    # Forwarding headers on an untrusted connection cannot select a fresh bucket.
+    with TestClient(app, client=("198.51.100.1", 1234)) as direct:
+        for index in range(3):
+            reply = direct.post(
+                path, json={}, headers={"X-Forwarded-For": f"192.0.2.{index}"}
+            )
+            assert reply.status_code == (422 if index < 2 else 429)
+
+
+@pytest.mark.parametrize(
     "method,path",
     [
         ("get", "/api/categories"),
@@ -100,6 +153,28 @@ def test_security_headers_on_oversized_json(hardened: TestClient) -> None:
         assert response.status_code == 413
         assert response.json()["error"]["code"] == "upload_too_large"
         assert response.headers["x-content-type-options"] == "nosniff"
+
+
+def test_slow_body_times_out_and_releases_upload_slot(hardened: TestClient) -> None:
+    hardened.app.state.services.settings.request_body_timeout_seconds = 0.01
+
+    async def run() -> None:
+        async def slow():
+            await asyncio.sleep(1)
+            yield b"never reached"
+
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=hardened.app),
+            base_url="http://testserver",
+        ) as client:
+            reply = await client.post("/api/reports", content=slow())
+            assert reply.status_code == 408
+            assert reply.json()["error"]["code"] == "request_timeout"
+            assert reply.headers["cache-control"] == "no-store"
+            hardened.app.state.services.settings.request_body_timeout_seconds = 30
+            assert (await client.post("/api/reports")).status_code == 422
+
+    asyncio.run(run())
 
 
 def test_security_headers_cover_unhandled_error(

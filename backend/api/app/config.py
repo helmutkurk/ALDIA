@@ -15,7 +15,11 @@ class Settings(BaseSettings):
     photo_dir: Path = Path("/data/photos")
     verifier_url: str = "http://verifier:8001"
     max_upload_bytes: int = Field(default=8388608, gt=0)
+    max_concurrent_uploads: int = Field(default=2, gt=0)
     max_request_bytes: int = Field(default=65536, gt=0)
+    request_body_timeout_seconds: float = Field(default=30.0, gt=0)
+    max_photo_storage_bytes: int = Field(default=1024**3, gt=0)
+    min_free_disk_bytes: int = Field(default=256 * 1024**2, ge=0)
     public_post_rate_limit: int = Field(default=60, gt=0)
     public_post_window_seconds: int = Field(default=60, gt=0)
     verifier_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
