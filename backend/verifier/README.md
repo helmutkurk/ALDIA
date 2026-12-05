@@ -15,6 +15,9 @@ uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8001 --no-a
 
 `make install` and `make dev` are available; development enables reload.
 `GET /health` returns `{"status":"ok","mode":"heuristic"}`.
+JPEG/PNG images above 20 million pixels are rejected before decoding, independently
+of the compressed upload limit. Declared MIME types and filenames are untrusted;
+the decoder validates the actual image format.
 `POST /verify` accepts multipart fields `photo`, `category`, `latitude`,
 `longitude`, `captured_at`. All other or repeated fields are rejected. Coordinates
 must be finite and in range, and the capture time must include a timezone.
