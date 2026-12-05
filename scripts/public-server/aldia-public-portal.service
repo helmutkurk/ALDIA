@@ -1,0 +1,16 @@
+[Unit]
+Description=Aldia public test server: built portal via vite preview (127.0.0.1:4173)
+PartOf=aldia-public.target
+After=aldia-public-api.service
+
+[Service]
+# The installer replaces aldia.example.ts.net with the public hostname.
+WorkingDirectory=%h/Projects/aldia/repo/portal
+Environment=__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=aldia.example.ts.net
+ExecStart=/bin/bash -lc 'exec npx --no-install vite preview --host 127.0.0.1 --port 4173 --strictPort'
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=aldia-public.target

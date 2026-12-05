@@ -1,0 +1,16 @@
+[Unit]
+Description=Aldia public test server: photo verifier (127.0.0.1:8001)
+PartOf=aldia-public.target
+
+[Service]
+WorkingDirectory=%h/Projects/aldia/repo/backend/verifier
+Environment=VERIFIER_MODE=heuristic
+# Team tests outside GT/CO/MX (Germany here); remove for a government pilot.
+Environment=EXTRA_PLACE_BOUNDS=DE:5.8,47.2,15.1,55.1
+ExecStart=/bin/bash -lc 'exec uv run --frozen --no-env-file uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8001 --no-access-log'
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=aldia-public.target

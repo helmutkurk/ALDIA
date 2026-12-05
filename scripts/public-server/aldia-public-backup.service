@@ -1,0 +1,6 @@
+[Unit]
+Description=Aldia public test server: SQLite and photo backup
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c 'set -euo pipefail; d=%h/aldia-public/backups/$(date +%%Y%%m%%d-%%H%%M); mkdir -p "$d"; python3 -c "import sqlite3,sys; s=sqlite3.connect(sys.argv[1]); t=sqlite3.connect(sys.argv[2]); s.backup(t); t.close(); s.close()" %h/aldia-public/data/aldia.db "$d/aldia.db"; tar -C %h/aldia-public/data -czf "$d/photos.tar.gz" photos; ls -1dt %h/aldia-public/backups/*/ | tail -n +15 | xargs -r rm -rf'

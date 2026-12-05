@@ -1,0 +1,25 @@
+[Unit]
+Description=Aldia public test server: API (127.0.0.1:8000)
+PartOf=aldia-public.target
+After=aldia-public-verifier.service
+Wants=aldia-public-verifier.service
+
+[Service]
+# The installer replaces aldia.example.ts.net with the public hostname.
+WorkingDirectory=%h/Projects/aldia/repo/backend/api
+Environment=ENV=production
+Environment=DATABASE_URL=sqlite:///%h/aldia-public/data/aldia.db
+Environment=PHOTO_DIR=%h/aldia-public/data/photos
+Environment=VERIFIER_URL=http://127.0.0.1:8001
+Environment=CORS_ORIGINS=https://aldia.example.ts.net
+Environment=REQUIRE_CITIZEN_LOGIN=false
+Environment=CITIZEN_SMS_PROVIDER=null
+EnvironmentFile=%h/.config/aldia-public/api-secrets.conf
+ExecStartPre=/bin/bash -lc 'exec uv run --frozen --no-env-file alembic upgrade head'
+ExecStart=/bin/bash -lc 'exec uv run --frozen --no-env-file uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-access-log'
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=aldia-public.target

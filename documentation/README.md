@@ -5,6 +5,7 @@
 - Public website and pitch: [setup, routes, configuration and deployment](../website/README.md).
 - `research/`: market and technical research (competitors, photo analysis, countries).
 - `meetings/`: cleaned meeting notes.
+- [Public test server](public-test-server.md): laptop setup and operations.
 - [Development setup](dev-setup.md), [testing](testing.md), and [development demo credentials](demo-credentials.md).
 - [Citizen phone login decision](decisions/citizen-login.md), [local quick start](../backend/api/README.md#citizen-login-quick-start-v05-no-real-delivery) and [development tests](testing.md#citizen-phone-login-v05-development-only).
 - [Push notification requirements](decisions/push-notifications.md) (proposed v2, not built).
