@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../../data/report.dart';
+import '../../data/api_client.dart';
 import '../../services/connectivity_service.dart';
 import '../drafts/draft_record.dart';
 import '../drafts/draft_store.dart';
@@ -24,7 +25,7 @@ abstract interface class OutboxService implements Listenable {
 
   /// Returns the immediate server result, or null when it remains queued.
   Future<Report?> enqueue(DraftRecord draft);
-  Future<void> retry();
+  Future<void> retry({bool force = false});
   Future<void> remove(String id);
 }
 
@@ -78,7 +79,15 @@ class DurableOutbox extends ChangeNotifier implements OutboxService {
 
   Future<T> _serial<T>(Future<T> Function() operation) {
     final result = _pending.then((_) => operation());
-    _pending = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    _pending = result.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace _) {
+        if (error is! ApiException) {
+          _persistenceError = error;
+          _changed();
+        }
+      },
+    );
     return result;
   }
 
@@ -88,18 +97,27 @@ class DurableOutbox extends ChangeNotifier implements OutboxService {
 
   @override
   Future<void> initialize() => _serial(() async {
-    if (_initialized) return;
+    await _loadQueue();
+    await _flush();
+  });
+
+  Future<void> _loadQueue() async {
+    if (_initialized || _disposed) return;
     await _connectivity.initialize();
     final drafts = await _store.loadAll();
+    final restored = <OutboxEntry>[];
     for (final draft in drafts) {
-      _entries.add(
+      restored.add(
         OutboxEntry(
           draft: draft,
           missingPhoto: await _store.readPhoto(draft) == null,
         ),
       );
     }
+    if (_disposed) return;
+    _entries.addAll(restored);
     _initialized = true;
+    _persistenceError = null;
     _subscription = _connectivity.changes.listen((online) {
       if (online) {
         _backgroundRetry();
@@ -108,12 +126,15 @@ class DurableOutbox extends ChangeNotifier implements OutboxService {
       }
     });
     _changed();
-    await _flush();
-  });
+  }
 
   @override
   Future<Report?> enqueue(DraftRecord draft) => _serial(() async {
-    if (!_entries.any((entry) => entry.draft.id == draft.id)) {
+    await _loadQueue();
+    final existing = _entries
+        .where((entry) => entry.draft.id == draft.id)
+        .firstOrNull;
+    if (existing == null || existing.draft.deliveryError != null) {
       final photo = await _store.readPhoto(draft);
       // Own a separate copy: removing the editable draft cannot erase the queue.
       final path = photo == null
@@ -121,16 +142,22 @@ class DurableOutbox extends ChangeNotifier implements OutboxService {
           : await _store.storePhoto(draft.id, photo);
       final queued = draft.copyWith(photoPath: path, clearRetry: true);
       await _store.save(queued);
-      _entries.add(OutboxEntry(draft: queued, missingPhoto: photo == null));
+      final entry = OutboxEntry(draft: queued, missingPhoto: photo == null);
+      if (existing == null) {
+        _entries.add(entry);
+      } else {
+        _replace(entry);
+      }
       _changed();
     }
-    final sent = await _flush();
+    final sent = await _flush(submittingId: draft.id);
     return sent[draft.id];
   });
 
   @override
-  Future<void> retry() => _serial(() async {
-    await _flush();
+  Future<void> retry({bool force = false}) => _serial(() async {
+    await _loadQueue();
+    await _flush(force: force);
     _persistenceError = null;
     _changed();
   });
@@ -146,15 +173,18 @@ class DurableOutbox extends ChangeNotifier implements OutboxService {
     );
   }
 
-  Future<Map<String, Report>> _flush() async {
+  Future<Map<String, Report>> _flush({
+    String? submittingId,
+    bool force = false,
+  }) async {
     final sent = <String, Report>{};
     _scheduler.cancel();
     if (!_connectivity.isOnline || _disposed) return sent;
     for (final entry in List<OutboxEntry>.of(_entries)) {
       final draft = entry.draft;
-      if (entry.missingPhoto) continue;
+      if (entry.missingPhoto || draft.deliveryError != null) continue;
       final due = draft.nextAttemptAt;
-      if (due != null && due.isAfter(_now())) continue;
+      if (!force && due != null && due.isAfter(_now())) continue;
       if (await _store.readPhoto(draft) == null) {
         _replace(OutboxEntry(draft: draft, missingPhoto: true));
         continue;
@@ -164,17 +194,23 @@ class DurableOutbox extends ChangeNotifier implements OutboxService {
         await _store.delete(draft.id);
         _entries.removeWhere((item) => item.draft.id == draft.id);
         sent[draft.id] = report;
+      } on ApiException catch (error) {
+        if (!error.retryable) {
+          final failed = draft
+              .copyWith(clearRetry: true)
+              .copyWith(deliveryError: error.message);
+          await _store.save(failed);
+          _replace(OutboxEntry(draft: failed));
+          _changed();
+          if (submittingId == draft.id) {
+            _schedule();
+            rethrow;
+          }
+        } else {
+          await _waitToRetry(draft);
+        }
       } catch (_) {
-        final attempts = draft.queueAttempts + 1;
-        final delay = Duration(
-          seconds: math.min(300, 2 << math.min(8, attempts - 1)),
-        );
-        final waiting = draft.copyWith(
-          queueAttempts: attempts,
-          nextAttemptAt: _now().add(delay),
-        );
-        await _store.save(waiting);
-        _replace(OutboxEntry(draft: waiting));
+        await _waitToRetry(draft);
       }
       _changed();
       if (!_connectivity.isOnline || _disposed) break;
@@ -182,6 +218,19 @@ class DurableOutbox extends ChangeNotifier implements OutboxService {
     _schedule();
     _changed();
     return sent;
+  }
+
+  Future<void> _waitToRetry(DraftRecord draft) async {
+    final attempts = draft.queueAttempts + 1;
+    final delay = Duration(
+      seconds: math.min(300, 2 << math.min(8, attempts - 1)),
+    );
+    final waiting = draft.copyWith(
+      queueAttempts: attempts,
+      nextAttemptAt: _now().add(delay),
+    );
+    await _store.save(waiting);
+    _replace(OutboxEntry(draft: waiting));
   }
 
   void _replace(OutboxEntry value) {
@@ -195,7 +244,10 @@ class DurableOutbox extends ChangeNotifier implements OutboxService {
     if (_disposed || !_connectivity.isOnline) return;
     final times =
         _entries
-            .where((entry) => !entry.missingPhoto)
+            .where(
+              (entry) =>
+                  !entry.missingPhoto && entry.draft.deliveryError == null,
+            )
             .map((entry) => entry.nextAttemptAt ?? _now())
             .toList()
           ..sort();

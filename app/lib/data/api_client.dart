@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -16,6 +17,12 @@ class ApiException implements Exception {
   final String message;
   final int? statusCode;
 
+  bool get retryable =>
+      statusCode == null ||
+      statusCode == 408 ||
+      statusCode == 429 ||
+      (statusCode! >= 500 && statusCode! < 600);
+
   @override
   String toString() => 'ApiException($statusCode): $message';
 }
@@ -26,6 +33,8 @@ class ApiClient {
     required this._client,
     String? baseUrl,
     this.auth = const NoopAuthService(),
+    this.requestTimeout = AppConfig.requestTimeout,
+    this.uploadTimeout = AppConfig.uploadTimeout,
   }) : _baseUrl = (baseUrl ?? AppConfig.apiBaseUrl).replaceAll(
          RegExp(r'/+$'),
          '',
@@ -34,6 +43,22 @@ class ApiClient {
   final AuthService auth;
   final http.Client _client;
   final String _baseUrl;
+  final Duration requestTimeout;
+  final Duration uploadTimeout;
+
+  T _decode<T>(String body, T Function(Object?) parse) {
+    try {
+      return parse(jsonDecode(body));
+    } on FormatException {
+      throw const ApiException(
+        'El servidor devolvió una respuesta inválida. Inténtalo de nuevo.',
+      );
+    } on TypeError {
+      throw const ApiException(
+        'El servidor devolvió una respuesta inválida. Inténtalo de nuevo.',
+      );
+    }
+  }
 
   /// Absolute URL of a photo path such as `/api/reports/<id>/photo`.
   String photoUrl(String photoPath) {
@@ -42,15 +67,16 @@ class ApiClient {
     return uri.replace(path: photoPath, query: null).toString();
   }
 
-  Future<int?> resolvedCount() async {
-    final json = jsonDecode(
-      await _send(() => _client.get(Uri.parse('$_baseUrl/stats'))),
-    ) as Map<String, Object?>;
-    final value =
-        json['resueltos'] ??
-        (json['by_resolution'] as Map<String, Object?>?)?['fixed'];
-    return value is num ? value.toInt() : null;
-  }
+  Future<int?> resolvedCount() async => _decode(
+    await _send(() => _client.get(Uri.parse('$_baseUrl/stats'))),
+    (decoded) {
+      final json = decoded as Map<String, Object?>;
+      final value =
+          json['resueltos'] ??
+          (json['by_resolution'] as Map<String, Object?>?)?['fixed'];
+      return value is num ? value.toInt() : null;
+    },
+  );
 
   /// The filtered list total avoids counting only the newest page of reports.
   Future<int?> reportsTodayCount({
@@ -70,24 +96,19 @@ class ApiClient {
         'limit': '1',
       },
     );
-    final json =
-        jsonDecode(await _send(() => _client.get(uri))) as Map<String, Object?>;
-    final total = json['total'];
-    return total is int && total >= 0 ? total : null;
+    return _decode(await _send(() => _client.get(uri)), (decoded) {
+      final json = decoded as Map<String, Object?>;
+      final total = json['total'];
+      return total is int && total >= 0 ? total : null;
+    });
   }
 
-  Future<List<ReportCategory>> categories() async {
-    final decoded = jsonDecode(
-      await _send(() => _client.get(Uri.parse('$_baseUrl/categories'))),
-    ) as List<Object?>;
-    return decoded
-        .map(
-          (e) => ReportCategory.fromJson(
-            Map<String, Object?>.from(e as Map<Object?, Object?>),
-          ),
-        )
-        .toList();
-  }
+  Future<List<ReportCategory>> categories() async => _decode(
+    await _send(() => _client.get(Uri.parse('$_baseUrl/categories'))),
+    (decoded) => (decoded as List<Object?>)
+        .map((e) => ReportCategory.fromJson(e as Map<String, Object?>))
+        .toList(),
+  );
 
   Future<ReportPage> listReports({
     LatLng? southWest,
@@ -111,15 +132,17 @@ class ApiClient {
     }
     final uri = Uri.parse('$_baseUrl/reports').replace(queryParameters: query);
     final body = await _send(() => _client.get(uri));
-    final json = jsonDecode(body) as Map<String, Object?>;
-    final items = [
-      for (final e in json['items'] as List<Object?>)
-        Report.fromJson(e as Map<String, Object?>),
-    ];
-    return ReportPage(
-      items: items,
-      total: (json['total'] as num?)?.toInt() ?? offset + items.length,
-    );
+    return _decode(body, (decoded) {
+      final json = decoded as Map<String, Object?>;
+      final items = [
+        for (final e in json['items'] as List<Object?>)
+          Report.fromJson(e as Map<String, Object?>),
+      ];
+      return ReportPage(
+        items: items,
+        total: (json['total'] as num?)?.toInt() ?? offset + items.length,
+      );
+    });
   }
 
   Future<List<Report>> nearbyReports({
@@ -134,17 +157,18 @@ class ApiClient {
         'radius_m': '150',
       },
     );
-    final Object? decoded = jsonDecode(await _send(() => _client.get(uri)));
-    final items = decoded is List<Object?>
-        ? decoded
-        : (decoded as Map<String, Object?>)['items'] as List<Object?>;
-    return items
-        .map(
-          (e) => Report.fromJson(
-            Map<String, Object?>.from(e as Map<Object?, Object?>),
-          ),
-        )
-        .toList();
+    return _decode(await _send(() => _client.get(uri)), (decoded) {
+      final items = decoded is List<Object?>
+          ? decoded
+          : (decoded as Map<String, Object?>)['items'] as List<Object?>;
+      return items
+          .map(
+            (e) => Report.fromJson(
+              Map<String, Object?>.from(e as Map<Object?, Object?>),
+            ),
+          )
+          .toList();
+    });
   }
 
   Future<List<ReportCluster>> clusters({
@@ -159,22 +183,26 @@ class ApiClient {
         zoom: zoom,
       ),
     );
-    final body =
-        jsonDecode(await _send(() => _client.get(uri))) as Map<String, Object?>;
-    return (body['clusters'] as List<Object?>)
-        .map(
-          (e) => ReportCluster.fromJson(
-            Map<String, Object?>.from(e as Map<Object?, Object?>),
-          ),
-        )
-        .toList();
+    return _decode(await _send(() => _client.get(uri)), (decoded) {
+      final body = decoded as Map<String, Object?>;
+      return (body['clusters'] as List<Object?>)
+          .map(
+            (e) => ReportCluster.fromJson(
+              Map<String, Object?>.from(e as Map<Object?, Object?>),
+            ),
+          )
+          .toList();
+    });
   }
 
   Future<Report> getReport(String id) async {
     final body = await _send(
       () => _client.get(Uri.parse('$_baseUrl/reports/$id')),
     );
-    return Report.fromJson(jsonDecode(body) as Map<String, Object?>);
+    return _decode(
+      body,
+      (json) => Report.fromJson(json as Map<String, Object?>),
+    );
   }
 
   Future<List<Report>> citizenReports() async {
@@ -187,17 +215,20 @@ class ApiClient {
       final body = await _send(
         () => _client.get(uri, headers: auth.authorizationHeaders),
       );
-      final data = jsonDecode(body) as Map<String, Object?>;
-      final items = (data['items'] as List<Object?>)
-          .map(
-            (e) => Report.fromJson(
-              Map<String, Object?>.from(e as Map<Object?, Object?>),
-            ),
-          )
-          .toList();
-      reports.addAll(items);
-      offset += items.length;
-      if (items.isEmpty || offset >= (data['total'] as int)) break;
+      final page = _decode(body, (decoded) {
+        final data = decoded as Map<String, Object?>;
+        final items = (data['items'] as List<Object?>)
+            .map(
+              (e) => Report.fromJson(
+                Map<String, Object?>.from(e as Map<Object?, Object?>),
+              ),
+            )
+            .toList();
+        return ReportPage(items: items, total: data['total'] as int);
+      });
+      reports.addAll(page.items);
+      offset += page.items.length;
+      if (page.items.isEmpty || offset >= page.total) break;
     }
     return reports;
   }
@@ -234,13 +265,19 @@ class ApiClient {
     final body = await _send(() async {
       final streamed = await _client.send(request);
       return http.Response.fromStream(streamed);
-    });
-    return Report.fromJson(jsonDecode(body) as Map<String, Object?>);
+    }, timeout: uploadTimeout);
+    return _decode(
+      body,
+      (json) => Report.fromJson(json as Map<String, Object?>),
+    );
   }
 
-  Future<String> _send(Future<http.Response> Function() call) async {
+  Future<String> _send(
+    Future<http.Response> Function() call, {
+    Duration? timeout,
+  }) async {
     try {
-      final response = await call().timeout(AppConfig.requestTimeout);
+      final response = await call().timeout(timeout ?? requestTimeout);
       if (response.statusCode >= 200 && response.statusCode < 300) {
         return utf8.decode(response.bodyBytes);
       }
@@ -256,19 +293,33 @@ class ApiClient {
       );
     } on ApiException {
       rethrow;
-    } catch (e) {
-      throw ApiException('Network error: ${e.runtimeType}');
+    } on TimeoutException {
+      throw const ApiException(
+        'La conexión tardó demasiado. Inténtalo de nuevo cuando tengas mejor señal.',
+      );
+    } on FormatException {
+      throw const ApiException(
+        'El servidor devolvió una respuesta inválida. Inténtalo de nuevo.',
+      );
+    } on Exception {
+      throw const ApiException(
+        'No hay conexión. Revisa tu internet e inténtalo de nuevo.',
+      );
     }
   }
 
-  String _errorMessage(http.Response response) {
-    try {
-      final data =
-          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
-      final error = data['error'] as Map<String, Object?>;
-      return error['message'] as String;
-    } catch (_) {
-      return 'HTTP ${response.statusCode}';
-    }
-  }
+  String _errorMessage(http.Response response) => switch (response.statusCode) {
+    401 => 'Tu sesión venció. Vuelve a iniciar sesión para enviar el reporte.',
+    403 => 'No tienes permiso para realizar esta acción.',
+    404 => 'El reporte ya no está disponible.',
+    409 => 'El reporte cambió. Revisa los datos antes de enviarlo de nuevo.',
+    413 => 'La foto es demasiado grande. Toma otra foto e inténtalo de nuevo.',
+    415 => 'No se pudo leer la foto. Toma otra foto e inténtalo de nuevo.',
+    422 => 'Revisa la foto, la ubicación y la categoría antes de enviar.',
+    429 =>
+      'Hay demasiadas solicitudes. Espera un momento e inténtalo de nuevo.',
+    >= 500 =>
+      'El servidor no está disponible. Inténtalo de nuevo en unos minutos.',
+    _ => 'No se pudo completar la solicitud. Inténtalo de nuevo.',
+  };
 }

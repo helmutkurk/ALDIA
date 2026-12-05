@@ -74,7 +74,11 @@ void main() {
       throwsA(
         isA<ApiException>()
             .having((error) => error.statusCode, 'status', 503)
-            .having((error) => error.message, 'message', 'Unavailable'),
+            .having(
+              (error) => error.message,
+              'message',
+              'El servidor no está disponible. Inténtalo de nuevo en unos minutos.',
+            ),
       ),
     );
     await expectLater(

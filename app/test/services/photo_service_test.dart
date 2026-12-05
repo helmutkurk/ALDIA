@@ -7,6 +7,11 @@ import 'package:image_picker/image_picker.dart';
 
 class RecordingPicker extends ImagePicker {
   ImageSource? source;
+  double? width;
+  double? height;
+  int? quality;
+  bool? fullMetadata;
+  XFile? file;
 
   @override
   Future<XFile?> pickImage({
@@ -18,7 +23,11 @@ class RecordingPicker extends ImagePicker {
     bool requestFullMetadata = true,
   }) async {
     this.source = source;
-    return null;
+    width = maxWidth;
+    height = maxHeight;
+    quality = imageQuality;
+    fullMetadata = requestFullMetadata;
+    return file;
   }
 }
 
@@ -34,6 +43,37 @@ void main() {
       final picker = RecordingPicker();
       expect(await CameraPhotoService(picker: picker).takePhoto(), isNull);
       expect(picker.source, ImageSource.camera);
+      expect(picker.width, 1280);
+      expect(picker.height, 1280);
+      expect(picker.quality, 85);
+      expect(picker.fullMetadata, isTrue);
+    });
+  }
+
+  test('camera bytes including metadata are not re-encoded in Dart', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final bytes = Uint8List.fromList([
+      0xff,
+      0xd8,
+      0xff,
+      0xe1,
+      ...'Exif'.codeUnits,
+    ]);
+    final picker = RecordingPicker()
+      ..file = XFile.fromData(bytes, name: 'camera.jpg');
+    final photo = (await CameraPhotoService(picker: picker).takePhoto())!;
+    expect(photo.bytes, bytes);
+    expect(photo.capturedAt.isUtc, isTrue);
+  });
+
+  for (final size in [0, 8 * 1024 * 1024 + 1]) {
+    test('an empty or oversized camera result is recoverable: $size', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final picker = RecordingPicker()..file = XFile.fromData(Uint8List(size));
+      await expectLater(
+        CameraPhotoService(picker: picker).takePhoto(),
+        throwsFormatException,
+      );
     });
   }
 

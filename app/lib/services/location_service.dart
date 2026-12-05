@@ -47,7 +47,11 @@ class GeolocatorLocationService
 
   @override
   Future<void> openSettings() async {
-    await Geolocator.openAppSettings();
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      await Geolocator.openLocationSettings();
+    } else {
+      await Geolocator.openAppSettings();
+    }
   }
 
   @override

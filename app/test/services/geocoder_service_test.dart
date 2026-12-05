@@ -31,7 +31,7 @@ void main() {
     await service.search('Zona 1');
     await service.search('Zona 2');
     expect(requests, hasLength(2));
-    expect(requests.first.url.queryParameters['countrycodes'], 'gt,co,mx');
+    expect(requests.first.url.queryParameters['countrycodes'], 'gt,co,mx,de');
     expect(requests.first.headers['User-Agent'], contains('Aldia'));
     expect(
       times.last.difference(times.first).inMilliseconds,

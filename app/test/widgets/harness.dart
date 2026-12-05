@@ -147,7 +147,7 @@ class FakeOutbox extends ChangeNotifier implements OutboxService {
   @override
   Future<Report?> enqueue(draft) async => null;
   @override
-  Future<void> retry() async => retries++;
+  Future<void> retry({bool force = false}) async => retries++;
   @override
   Future<void> remove(String id) async {
     removed.add(id);

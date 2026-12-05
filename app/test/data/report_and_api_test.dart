@@ -80,7 +80,11 @@ void main() {
       throwsA(
         isA<ApiException>()
             .having((e) => e.statusCode, 'status', 422)
-            .having((e) => e.message, 'message', 'category is invalid'),
+            .having(
+              (e) => e.message,
+              'message',
+              'Revisa la foto, la ubicación y la categoría antes de enviar.',
+            ),
       ),
     );
     expect(seen.method, 'POST');

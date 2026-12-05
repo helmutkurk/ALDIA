@@ -339,7 +339,7 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                     },
                     if (c.submitState == SubmitState.failed)
                       FlowNotice(
-                        S.of(context).sendError,
+                        c.submitError ?? S.of(context).sendError,
                         kind: BannerKind.error,
                       ),
                   ],

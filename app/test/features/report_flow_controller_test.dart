@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:aldia_app/core/strings.dart';
 import 'package:aldia_app/data/report.dart';
+import 'package:aldia_app/data/api_client.dart';
+import 'package:aldia_app/data/report_repository.dart';
+import 'package:http/testing.dart';
 import 'package:aldia_app/features/drafts/draft_record.dart';
 import 'package:aldia_app/features/report/report_flow_controller.dart';
 import 'package:aldia_app/features/report/verification_feedback.dart';
@@ -441,6 +444,39 @@ void main() {
     });
   });
 
+  test('an empty category response keeps offline categories usable', () async {
+    final client = MockClient((_) async => http.Response('[]', 200));
+    addTearDown(client.close);
+    final c = ReportFlowController(
+      repository: ReportRepository(
+        api: ApiClient(client: client),
+        store: MemoryStore(),
+      ),
+      location: FakeLocation(null),
+      photos: FakePhotos(),
+    );
+    addTearDown(c.dispose);
+    await c.loadCategories();
+    expect(c.categories, isNotEmpty);
+  });
+
+  test('a pending GPS lookup cannot change location after advancing', () async {
+    final location = _PendingLocation();
+    final c = build(location: location);
+    addTearDown(c.dispose);
+    c.setPosition(const LatLng(1, 2));
+    final pending = c.useMyLocation();
+    expect(c.canAdvance, isFalse);
+    await c.next();
+    expect(c.step, FlowStep.location);
+    location.result.complete(
+      const LocationFix(position: LatLng(3, 4), accuracy: 80),
+    );
+    await pending;
+    expect(c.accuracy, 80);
+    expect(c.canAdvance, isTrue);
+  });
+
   test('manual location wins while GPS remains pending', () async {
     final location = _PendingLocation();
     final c = build(location: location);
@@ -559,6 +595,26 @@ void main() {
         expect(feedback.fix, fixes[name]);
       });
     }
+
+    test(
+      'current verifier photo checks provide a specific recovery action',
+      () {
+        VerificationFeedback feedback(String name) => feedbackFor(
+          VerificationCheck(
+            name: name,
+            passed: false,
+            detail: 'internal metrics',
+          ),
+          'Bache',
+        );
+        expect(feedback('sharpness').reason, contains('borrosa'));
+        expect(feedback('exposure').reason, contains('oscura'));
+        expect(feedback('sharpness').fix, contains('teléfono quieto'));
+        expect(feedback('exposure').fix, contains('contraluz'));
+        expect(feedback('exif_time').fix, S.freshnessFix);
+        expect(feedback('exif_gps').fix, S.placeFix);
+      },
+    );
 
     test('an unknown check never blames the citizen and says what to do', () {
       final feedback = feedbackFor(

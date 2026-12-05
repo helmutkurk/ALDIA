@@ -41,14 +41,23 @@ class CameraPhotoService implements PhotoService {
     }
     final file = await _picker.pickImage(
       source: ImageSource.camera,
+      // Bound either sensor orientation while retaining verifier detail.
+      // The native picker preserves EXIF time, offset and orientation.
       maxWidth: 1280,
-      imageQuality: 70,
+      maxHeight: 1280,
+      imageQuality: 85,
+      requestFullMetadata: true,
     );
     if (file == null) return null;
+    final capturedAt = DateTime.now().toUtc();
+    final bytes = await file.readAsBytes();
+    if (bytes.isEmpty || bytes.length > 8 * 1024 * 1024) {
+      throw const FormatException('Empty or oversized camera image');
+    }
     return CapturedPhoto(
-      bytes: await file.readAsBytes(),
+      bytes: bytes,
       filename: file.name.isEmpty ? 'photo.jpg' : file.name,
-      capturedAt: DateTime.now().toUtc(),
+      capturedAt: capturedAt,
     );
   }
 }

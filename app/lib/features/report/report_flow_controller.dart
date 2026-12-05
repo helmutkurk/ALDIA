@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/config.dart';
 import '../../core/categories.dart';
 import '../../data/report.dart';
+import '../../data/api_client.dart';
 import '../../data/report_repository.dart';
 import '../../services/location_service.dart';
 import '../../services/photo_service.dart';
@@ -73,7 +74,8 @@ class ReportFlowController extends ChangeNotifier {
 
   Future<void> loadCategories() async {
     try {
-      categories = await _repository.categories();
+      final loaded = await _repository.categories();
+      if (loaded.isNotEmpty) categories = loaded;
       _changed(save: false);
     } catch (_) {
       // The contract defaults keep an offline draft editable.
@@ -88,6 +90,7 @@ class ReportFlowController extends ChangeNotifier {
   int failedAttempts = 0;
   SubmitState submitState = SubmitState.editing;
   Report? result;
+  String? submitError;
 
   String get idempotencyKey => _id;
   bool get canAdvance =>
@@ -97,7 +100,7 @@ class ReportFlowController extends ChangeNotifier {
       !following &&
       switch (step) {
         FlowStep.photo => photo != null,
-        FlowStep.location => locationConfirmed,
+        FlowStep.location => locationConfirmed && !locating,
         FlowStep.category => categoryId != null,
         FlowStep.note => true,
         FlowStep.review =>
@@ -467,6 +470,7 @@ class ReportFlowController extends ChangeNotifier {
       return;
     }
     submitState = SubmitState.sending;
+    submitError = null;
     _changed(save: false);
     await saveDraft();
     if (storageError) {
@@ -499,6 +503,9 @@ class ReportFlowController extends ChangeNotifier {
       } else {
         await _drafts?.delete(_id);
       }
+    } on ApiException catch (error) {
+      submitError = error.message;
+      submitState = SubmitState.failed;
     } catch (_) {
       submitState = SubmitState.failed;
     }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:aldia_app/data/report.dart';
+import 'package:aldia_app/data/api_client.dart';
 import 'package:aldia_app/features/drafts/draft_record.dart';
 import 'package:aldia_app/features/drafts/draft_store.dart';
 import 'package:aldia_app/features/outbox/outbox_service.dart';
@@ -57,6 +58,15 @@ class FakeClock implements RetryScheduler {
       cancel();
       action?.call();
     }
+  }
+}
+
+class _LoadFailStore extends MemoryDraftStore {
+  bool failLoad = true;
+  @override
+  Future<List<DraftRecord>> loadAll() async {
+    if (failLoad) throw const FileSystemException('synthetic read failure');
+    return super.loadAll();
   }
 }
 
@@ -266,4 +276,84 @@ void main() {
       expect((await memory.loadAll()).single.id, draft.id);
     },
   );
+  test('manual retry bypasses backoff and keeps the original key', () async {
+    var calls = 0;
+    final outbox = make((value) async {
+      expect(value.id, draft.id);
+      if (++calls == 1) throw const ApiException('Sin conexión');
+      return Report.fromJson(reportJson());
+    });
+    await outbox.initialize();
+    await outbox.enqueue(draft);
+    expect(clock.due, isNotNull);
+    await outbox.retry(force: true);
+    expect(calls, 2);
+    expect(outbox.entries, isEmpty);
+  });
+
+  test(
+    'permanent failure survives restart without automatic retries',
+    () async {
+      var calls = 0;
+      Future<Report> send(DraftRecord value) async {
+        calls++;
+        throw const ApiException('Toma otra foto.', statusCode: 413);
+      }
+
+      final first = make(send);
+      await first.initialize();
+      await expectLater(first.enqueue(draft), throwsA(isA<ApiException>()));
+      expect(first.entries.single.draft.deliveryError, 'Toma otra foto.');
+      expect(await queue.readPhoto(first.entries.single.draft), isNotNull);
+      expect(clock.due, isNull);
+      first.dispose();
+      outboxes.remove(first);
+      final restored = make(send);
+      await restored.initialize();
+      await restored.retry(force: true);
+      expect(calls, 1);
+      expect(restored.entries.single.draft.deliveryError, 'Toma otra foto.');
+      expect(clock.due, isNull);
+    },
+  );
+
+  test(
+    'a corrected permanent failure uses the new persisted contents',
+    () async {
+      var calls = 0;
+      final outbox = make((value) async {
+        if (++calls == 1) {
+          throw const ApiException('Revisa la categoría.', statusCode: 422);
+        }
+        expect(value.note, 'Corrected note');
+        expect(value.id, draft.id);
+        return Report.fromJson(reportJson());
+      });
+      await outbox.initialize();
+      await expectLater(outbox.enqueue(draft), throwsA(isA<ApiException>()));
+      final corrected = draft.copyWith(note: 'Corrected note');
+      expect(await outbox.enqueue(corrected), isNotNull);
+      expect(outbox.entries, isEmpty);
+    },
+  );
+
+  test('queue initialization failure is exposed and retried without losing entries', () async {
+    final memory = _LoadFailStore();
+    final photo = (await drafts.readPhoto(draft))!;
+    final path = await memory.storePhoto(draft.id, photo);
+    await memory.save(draft.copyWith(photoPath: path));
+    queue = memory;
+    var calls = 0;
+    final outbox = make((value) async {
+      calls++;
+      return Report.fromJson(reportJson());
+    });
+    await expectLater(outbox.initialize(), throwsA(isA<FileSystemException>()));
+    expect(outbox.persistenceError, isA<FileSystemException>());
+    memory.failLoad = false;
+    await outbox.retry();
+    expect(calls, 1);
+    expect(outbox.persistenceError, isNull);
+    expect(outbox.entries, isEmpty);
+  });
 }

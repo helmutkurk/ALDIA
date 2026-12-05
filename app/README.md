@@ -124,6 +124,40 @@ traffic at one request/second **across the whole app**, not per user. This imple
 before multi-user deployment inject a centrally rate-limited proxy/provider with a remotely switchable endpoint.
 Only search public street locations; do not send confidential information. Map tiles are also for light demo use.
 
+## Street testing
+
+Build a debug APK against the public HTTPS API:
+
+```bash
+mise exec -- flutter build apk --debug --dart-define=API_BASE_URL=https://YOUR_HOST.ts.net/api
+```
+
+The local test account is enabled by default. To test anonymous reporting, also
+pass `--dart-define=REQUIRE_CITIZEN_LOGIN=false`. No phone verification is needed
+for either of these test modes.
+
+- Reads time out after 20 seconds; uploads allow 90 seconds for mobile transfer
+  and verification. Network failures retain the queued photo and idempotency key.
+  **Reenviar ahora** bypasses the automatic retry deadline. Permanent HTTP failures
+  stop automatic retries and offer **Editar**, preserving the photo in a draft
+  before removing the failed queue entry.
+- Camera images fit within 1280 × 1280 pixels at JPEG quality 85. The native picker
+  preserves available EXIF time, UTC offset and orientation; Dart and draft storage
+  forward those bytes without re-encoding. Empty images and files above the API's
+  8 MiB limit stay in the photo step with a recoverable error.
+- Confirm the location after checking the accuracy warning. GPS settings can be
+  opened when services are off; a pending GPS request cannot overwrite the point
+  after advancing. Address searches include Germany as well as Guatemala, Colombia
+  and Mexico. Failed visible tiles reload on reconnection or app resume.
+- Keep phone clocks correct. The verifier's default freshness window is ten
+  minutes, so an old offline draft can require a new photo. For EXIF timestamps
+  without an offset, the server uses `VERIFIER_LOCAL_TZ` (default Guatemala); a
+  deployment testing phones in different time zones must account for that. The
+  app preserves metadata and does not change timestamps to force acceptance.
+
+The widget and service tests do not replace checking camera orientation, native
+metadata and the complete verifier response on the actual Android phones.
+
 ## Run
 
 Run the app quality gates from the repository root with `make -C app lint test`.
