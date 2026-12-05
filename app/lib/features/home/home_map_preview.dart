@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config.dart';
+import '../../widgets/map_tiles.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
 import '../../data/report.dart';
@@ -163,11 +164,7 @@ class _HomeMapPreviewState extends State<HomeMapPreview> {
           onMapReady: _loadArea,
         ),
         children: [
-          TileLayer(
-            urlTemplate: AppConfig.tileUrl,
-            tileProvider: context.read<TileProvider>(),
-            userAgentPackageName: AppConfig.userAgentPackage,
-          ),
+          const MapTiles(),
           MarkerLayer(
             markers: [
               for (final report in _reports)

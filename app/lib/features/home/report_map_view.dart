@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config.dart';
+import '../../widgets/map_tiles.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
 import '../../data/report.dart';
@@ -151,7 +152,7 @@ class _MapViewState extends State<MapView> {
               },
             ),
             children: [
-              _reportTiles(context),
+              const MapTiles(),
               if (_showReports)
                 MarkerLayer(
                   markers: [
@@ -322,12 +323,6 @@ class _Legend extends StatelessWidget {
   }
 }
 
-TileLayer _reportTiles(BuildContext context) => TileLayer(
-  urlTemplate: AppConfig.tileUrl,
-  tileProvider: context.read<TileProvider>(),
-  userAgentPackageName: AppConfig.userAgentPackage,
-);
-
 class _MapAttribution extends StatelessWidget {
   const _MapAttribution();
 
@@ -394,7 +389,7 @@ class _ReportPinsMapState extends State<ReportPinsMap> {
             ),
           ),
           children: [
-            _reportTiles(context),
+            const MapTiles(),
             MarkerLayer(
               markers: reportMarkers(
                 widget.reports,

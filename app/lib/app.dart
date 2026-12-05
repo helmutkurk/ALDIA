@@ -133,9 +133,7 @@ class _AldiaAppState extends State<AldiaApp> with WidgetsBindingObserver {
         InheritedProvider<OutboxService?>.value(value: outbox),
         Provider<ConnectivityService?>.value(value: connectivity),
         Provider<ClustersApi?>.value(value: clusters),
-        Provider<TileProvider>.value(
-          value: tileProvider ?? NetworkTileProvider(),
-        ),
+        Provider<TileProvider?>.value(value: tileProvider),
       ],
       child: ListenableBuilder(
         listenable: _preferences,

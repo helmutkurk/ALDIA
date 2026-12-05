@@ -3,7 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/config.dart';
+import '../../widgets/map_tiles.dart';
 import '../../core/strings.dart';
 import '../../services/connectivity_service.dart';
 import '../../services/location_service.dart';
@@ -100,11 +100,11 @@ class _LocationStepState extends State<LocationStep> {
                   onTap: (_, point) => c.setPosition(point),
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate: AppConfig.tileUrl,
-                    tileProvider: context.read<TileProvider>(),
-                    userAgentPackageName: AppConfig.userAgentPackage,
-                    errorTileCallback: (_, _, _) {
+                  MapTiles(
+                    onReload: () {
+                      if (mounted) setState(() => _tilesFailed = false);
+                    },
+                    onError: (_, _, _) {
                       if (!_tilesFailed && mounted) {
                         setState(() => _tilesFailed = true);
                       }
@@ -193,7 +193,8 @@ class _LocationStepState extends State<LocationStep> {
         ),
         if (c.locating) FlowNotice(S.of(context).locating),
         if (issue != null) FlowNotice(issue, kind: BannerKind.warning),
-        if (c.locationIssue == LocationIssue.deniedForever)
+        if (c.locationIssue == LocationIssue.deniedForever ||
+            c.locationIssue == LocationIssue.serviceOff)
           OutlinedButton(
             onPressed: c.openLocationSettings,
             child: Text(S.of(context).openSettings),
