@@ -14,7 +14,9 @@ def run(context: CheckContext) -> Check:
     country = next(
         (
             name
-            for name, (west, south, east, north) in COUNTRY_BOUNDS.items()
+            for name, (west, south, east, north) in (
+                COUNTRY_BOUNDS | context.settings.extra_bounds
+            ).items()
             if west <= context.report.longitude <= east
             and south <= context.report.latitude <= north
         ),

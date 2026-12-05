@@ -38,6 +38,7 @@ allows the API to send an image re-encoded from an upload of up to 8 MiB.
 | `EXPOSURE_MAX_CLIPPED_RATIO` | `0.95` | Maximum fraction of pixels <= 5 or >= 250. |
 | `SCREEN_MIN_CORRELATION` | `0.85` | Minimum local periodic correlation peak for a soft screen-photo hint. |
 | `VERIFIER_LOCAL_TZ` | `America/Guatemala` | IANA zone for EXIF times without OffsetTimeOriginal. |
+| `EXTRA_PLACE_BOUNDS` | empty | Extra envelopes for field tests outside GT/CO/MX, `NAME:west,south,east,north` separated by `;` (e.g. `DE:5.8,47.2,15.1,55.1`). Never set in production. |
 | `REDACTION_MODEL_DIR` | `/models/redaction` | Folder with the face and licence-plate models; required in model mode only (see "Model mode"). |
 
 Settings come from the process environment. No environment files are loaded.
