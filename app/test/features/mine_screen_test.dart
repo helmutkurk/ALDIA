@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:aldia_app/core/strings.dart';
+import 'package:aldia_app/services/photo_service.dart';
+import 'package:aldia_app/features/report/report_flow_screen.dart';
 import 'package:aldia_app/features/drafts/draft_record.dart';
 import 'package:aldia_app/features/mine/my_reports_screen.dart';
 import 'package:aldia_app/features/outbox/outbox_service.dart';
@@ -47,7 +50,7 @@ class _FailingOutbox extends FakeOutbox {
   Object? get persistenceError => error;
 
   @override
-  Future<void> retry() async {
+  Future<void> retry({bool force = false}) async {
     retries++;
     throw StateError('storage unavailable');
   }
@@ -68,7 +71,90 @@ class _DeliveringOutbox extends FakeOutbox {
   }
 }
 
+class _RepairOutbox extends FakeOutbox {
+  _RepairOutbox(super.entries, this.store, this.sourcePath);
+  final MemoryDraftStore store;
+  final String sourcePath;
+
+  @override
+  Future<void> remove(String id) async {
+    store.photos.remove(sourcePath);
+    await super.remove(id);
+  }
+}
+
 void main() {
+  testWidgets(
+    'a permanent upload failure can be edited without losing the queued photo',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const path = '/queue/photo.jpg';
+      final photo = CapturedPhoto(
+        bytes: Uint8List.fromList([1, 2, 3]),
+        filename: 'photo.jpg',
+        capturedAt: DateTime.utc(2026),
+      );
+      final store = MemoryDraftStore()..photos[path] = photo;
+      final record = _draft('q1').copyWith(
+        step: 'review',
+        locationConfirmed: true,
+        photoPath: path,
+        capturedAt: photo.capturedAt,
+        deliveryError: 'Toma otra foto.',
+      );
+      final outbox = _RepairOutbox([OutboxEntry(draft: record)], store, path);
+      addTearDown(outbox.dispose);
+      await tester.pumpWidget(
+        harness(
+          home: const MyReportsScreen(),
+          repository: repositoryWith(),
+          drafts: store,
+          outbox: outbox,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Toma otra foto.'), findsOneWidget);
+      expect(find.text(S.retryNow), findsNothing);
+      await tester.tap(find.text(S.edit));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReportFlowScreen), findsOneWidget);
+      expect(outbox.entries, isEmpty);
+      final restored = store.records['q1']!;
+      expect(restored.deliveryError, isNull);
+      expect(restored.photoPath, isNot(path));
+      expect(await store.readPhoto(restored), same(photo));
+    },
+  );
+
+  testWidgets(
+    'failed repair persistence keeps the queue and reports the storage error',
+    (tester) async {
+      final store = MemoryDraftStore()..saveError = StateError('disk full');
+      final outbox = FakeOutbox([
+        OutboxEntry(
+          draft: _draft('q1').copyWith(deliveryError: 'Revisa la foto.'),
+        ),
+      ]);
+      addTearDown(outbox.dispose);
+      await tester.pumpWidget(
+        harness(
+          home: const MyReportsScreen(),
+          repository: repositoryWith(),
+          drafts: store,
+          outbox: outbox,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.edit));
+      await tester.pumpAndSettle();
+      expect(outbox.entries, hasLength(1));
+      expect(find.text(S.storageError), findsOneWidget);
+      expect(find.byType(ReportFlowScreen), findsNothing);
+    },
+  );
+
   testWidgets('sent reports reload when the outbox delivers a queued report', (
     tester,
   ) async {

@@ -16,6 +16,7 @@ class DraftRecord {
     this.failedAttempts = 0,
     this.queueAttempts = 0,
     this.nextAttemptAt,
+    this.deliveryError,
   });
 
   factory DraftRecord.fromJson(Map<String, Object?> json) => DraftRecord(
@@ -35,6 +36,7 @@ class DraftRecord {
     failedAttempts: json['failed_attempts'] as int? ?? 0,
     queueAttempts: json['queue_attempts'] as int? ?? 0,
     nextAttemptAt: DateTime.tryParse(json['next_attempt_at'] as String? ?? ''),
+    deliveryError: json['delivery_error'] as String?,
   );
 
   final String id;
@@ -50,6 +52,7 @@ class DraftRecord {
   final DateTime createdAt;
   final int queueAttempts;
   final DateTime? nextAttemptAt;
+  final String? deliveryError;
 
   DraftRecord copyWith({
     String? id,
@@ -64,6 +67,7 @@ class DraftRecord {
     int? failedAttempts,
     int? queueAttempts,
     DateTime? nextAttemptAt,
+    String? deliveryError,
     bool clearPhoto = false,
     bool clearRetry = false,
   }) => DraftRecord(
@@ -80,6 +84,7 @@ class DraftRecord {
     createdAt: createdAt,
     queueAttempts: clearRetry ? 0 : queueAttempts ?? this.queueAttempts,
     nextAttemptAt: clearRetry ? null : nextAttemptAt ?? this.nextAttemptAt,
+    deliveryError: clearRetry ? null : deliveryError ?? this.deliveryError,
   );
 
   Map<String, Object?> toJson() => {
@@ -97,5 +102,6 @@ class DraftRecord {
     'created_at': createdAt.toUtc().toIso8601String(),
     'queue_attempts': queueAttempts,
     'next_attempt_at': nextAttemptAt?.toUtc().toIso8601String(),
+    'delivery_error': deliveryError,
   };
 }

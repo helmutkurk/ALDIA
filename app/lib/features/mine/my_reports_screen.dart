@@ -261,7 +261,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _queueRetrying = true);
     try {
-      await outbox.retry();
+      await outbox.retry(force: true);
     } catch (_) {
       if (mounted) {
         messenger.showSnackBar(
@@ -270,6 +270,36 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
       }
     } finally {
       if (mounted) setState(() => _queueRetrying = false);
+    }
+  }
+
+  Future<void> _editQueued(OutboxService outbox, OutboxEntry entry) async {
+    final store = context.read<DraftStore?>();
+    if (store == null || _pendingOperations.contains(entry.draft.id)) return;
+    final id = entry.draft.id;
+    setState(() => _pendingOperations.add(id));
+    try {
+      final photo = await store.readPhoto(entry.draft);
+      final path = photo == null ? null : await store.storePhoto(id, photo);
+      final draft = entry.draft.copyWith(
+        photoPath: path,
+        clearPhoto: photo == null,
+        clearRetry: true,
+      );
+      await store.save(draft);
+      await outbox.remove(id);
+      if (!mounted) return;
+      await _openFlow(draft);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.of(context).storageError)));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _pendingOperations.remove(id));
+        unawaited(_loadDrafts());
+      }
     }
   }
 
@@ -287,7 +317,12 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
           final queued = _favorites
               ? const <OutboxEntry>[]
               : outbox?.entries ?? const <OutboxEntry>[];
-          final drafts = _favorites ? const <DraftRecord>[] : _drafts;
+          final queuedIds = queued.map((entry) => entry.draft.id).toSet();
+          final drafts = _favorites
+              ? const <DraftRecord>[]
+              : _drafts
+                    .where((draft) => !queuedIds.contains(draft.id))
+                    .toList();
           return FutureBuilder<List<Report>>(
             future: _sent,
             builder: (context, snapshot) {
@@ -319,13 +354,27 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                     _LocalCard(
                       kind: _LocalKind.queued,
                       categoryId: entry.draft.categoryId,
-                      status: S.of(context).waitingNetwork,
-                      statusIcon: Icons.wifi_off,
-                      help: entry.missingPhoto
-                          ? S.of(context).missingPhoto
-                          : S.of(context).outboxWillRetry,
+                      status: entry.draft.deliveryError == null
+                          ? S.of(context).waitingNetwork
+                          : S.of(context).text('No se pudo enviar el reporte.'),
+                      statusIcon: entry.draft.deliveryError == null
+                          ? Icons.wifi_off
+                          : Icons.error_outline,
+                      help:
+                          entry.draft.deliveryError ??
+                          (entry.missingPhoto
+                              ? S.of(context).missingPhoto
+                              : S.of(context).outboxWillRetry),
                       actions: [
-                        if (!entry.missingPhoto)
+                        if (entry.draft.deliveryError != null)
+                          _CardAction(
+                            label: S.of(context).edit,
+                            onPressed:
+                                _pendingOperations.contains(entry.draft.id)
+                                ? null
+                                : () => _editQueued(outbox!, entry),
+                          )
+                        else if (!entry.missingPhoto)
                           _CardAction(
                             label: S.of(context).retryNow,
                             onPressed: _queueRetrying

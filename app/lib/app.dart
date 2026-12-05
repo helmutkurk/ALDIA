@@ -77,7 +77,7 @@ class _AldiaAppState extends State<AldiaApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // Resumes anything left in the outbox by a previous run.
-    unawaited(widget.outbox?.initialize());
+    unawaited(_resumeOutbox(initialize: true));
   }
 
   @override
@@ -94,7 +94,19 @@ class _AldiaAppState extends State<AldiaApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(widget.outbox?.retry());
+    if (state == AppLifecycleState.resumed) unawaited(_resumeOutbox());
+  }
+
+  Future<void> _resumeOutbox({bool initialize = false}) async {
+    try {
+      if (initialize) {
+        await widget.outbox?.initialize();
+      } else {
+        await widget.outbox?.retry();
+      }
+    } catch (_) {
+      // The durable outbox exposes persistenceError for the retry notice.
+    }
   }
 
   @override

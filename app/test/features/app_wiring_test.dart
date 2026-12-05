@@ -16,6 +16,17 @@ import '../support/offline_tiles.dart';
 import '../widgets/harness.dart';
 import 'report_flow_screen_test.dart' show tapText, advanceToReview;
 
+class _UnavailableOutbox extends FakeOutbox {
+  _UnavailableOutbox() : super([]);
+
+  @override
+  Future<void> initialize() async => throw StateError('storage unavailable');
+
+  @override
+  Future<void> retry({bool force = false}) async =>
+      throw StateError('storage unavailable');
+}
+
 class _Connectivity implements ConnectivityService {
   _Connectivity(this.isOnline);
   @override
@@ -89,6 +100,28 @@ Future<void> _openMine(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('outbox failures on startup and resume do not escape the app', (
+    tester,
+  ) async {
+    final outbox = _UnavailableOutbox();
+    addTearDown(outbox.dispose);
+    await tester.pumpWidget(
+      AldiaApp(
+        repository: repositoryWith(),
+        location: FakeLocation(null),
+        photos: FakePhotos(),
+        outbox: outbox,
+        tileProvider: OfflineTileProvider(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a draft saved by the wizard shows on Home and in My reports', (
     tester,
   ) async {
