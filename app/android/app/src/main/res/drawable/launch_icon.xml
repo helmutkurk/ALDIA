@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- AlDía mark (white A, coral check) for the Android 12+ splash screen.
+     Same geometry as documentation/brand/logo/aldia-app-icon-foreground.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
-    android:viewportWidth="100" android:viewportHeight="100">
-    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
-        android:pathData="M50,28.4 L71.6,71.6 L59.6,71.6 L54,58.8 L46,58.8 L40.4,71.6 L28.4,71.6 Z M50,42 L45.2,52.4 L54.8,52.4 Z" />
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="30" android:translateY="26"
+        android:scaleX="0.48" android:scaleY="0.48">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M0,100 L37,0 H61 L75,31 L62,45 L49,14 L20,100 Z M82,54 L100,100 H79 L68,69 Z" />
+        <path android:fillColor="#FF7A59"
+            android:pathData="M20,61 L29,52 L45,68 L91,20 L100,29 L45,87 Z" />
+    </group>
 </vector>
