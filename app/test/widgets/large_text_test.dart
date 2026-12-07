@@ -85,18 +85,18 @@ void main() {
     expect(previewCard.contains(attribution.topLeft), isTrue);
     expect(previewCard.contains(attribution.bottomRight), isTrue);
     await tester.scrollUntilVisible(
-      find.text('Explorar mi ciudad'),
+      find.text('Ver reportes cercanos'),
       -180,
       scrollable: landing,
     );
     // Center the action in the viewport. A fixed extra drag can now scroll
     // past it because the map preview extends Inicio below the action.
     await Scrollable.ensureVisible(
-      tester.element(find.text('Explorar mi ciudad')),
+      tester.element(find.text('Ver reportes cercanos')),
       alignment: 0.5,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await tester.tap(find.text('Ver reportes cercanos'));
     await tester.pumpAndSettle();
     expect(find.text('Corresponde a otra entidad'), findsOneWidget);
 

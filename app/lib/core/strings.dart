@@ -32,7 +32,7 @@ class S {
   ];
   static const onboardingBodies = [
     'Desde Inicio puedes reportar un problema, explorar tu ciudad o continuar un borrador. Tu participación ayuda al municipio a conocer lo que pasa en las calles.',
-    'En Inicio, toca «Explorar mi ciudad» para ver los reportes en el mapa o en una lista. Filtra por categoría o estado y sigue un problema cercano para evitar reportarlo de nuevo.',
+    'En Inicio, toca «Ver reportes cercanos» para abrir el mapa o la lista de reportes. Filtra por categoría o estado y sigue un problema cercano para evitar reportarlo de nuevo.',
     'Usa Reportar para enviar un bache, una banqueta en mal estado o un poste de luz dañado con su ubicación. Toma una foto nueva desde un lugar seguro, con buena luz y el problema visible. No se aceptan fotos de la galería ni de personas. Así ayudas al municipio a localizar el problema.',
     'En Mis reportes puedes continuar borradores, consultar envíos pendientes y seguir el estado de los reportes enviados o que sigues. Dar seguimiento ayuda a conocer los avances en tu ciudad.',
     'En Avisos aparecen los cambios de estado detectados al actualizar tus reportes en este dispositivo. Abre esta sección y toca «Actualizar avisos» para consultar avances; todavía no hay notificaciones push.',
@@ -731,7 +731,6 @@ const Map<String, String> englishStrings = {
   "Reporta problemas de tu calle con una foto verificada.":
       "Report street problems with a verified photo.",
   "Reportar un problema": "Report a problem",
-  "Explorar mi ciudad": "Explore my city",
   "reportes resueltos": "resolved reports",
   "Reportes resueltos: dato no disponible":
       "Resolved reports: data unavailable",
@@ -817,7 +816,7 @@ const Map<String, String> englishStrings = {
   "No se pudo guardar la preferencia. Inténtalo de nuevo.":
       "Could not save your preference. Try again.",
   "Desde Inicio puedes reportar un problema, explorar tu ciudad o continuar un borrador. Tu participación ayuda al municipio a conocer lo que pasa en las calles.": "From Home you can report a problem, explore your city or continue a draft. Your participation helps the municipality understand what happens on the streets.",
-  "En Inicio, toca «Explorar mi ciudad» para ver los reportes en el mapa o en una lista. Filtra por categoría o estado y sigue un problema cercano para evitar reportarlo de nuevo.": "On Home, tap “Explore my city” to see reports on a map or in a list. Filter by category or status and follow a nearby problem to avoid reporting it again.",
+  "En Inicio, toca «Ver reportes cercanos» para abrir el mapa o la lista de reportes. Filtra por categoría o estado y sigue un problema cercano para evitar reportarlo de nuevo.": "On Home, tap “View nearby reports” to open the map or the list of reports. Filter by category or status and follow a nearby problem to avoid reporting it again.",
   "Usa Reportar para enviar un bache, una banqueta en mal estado o un poste de luz dañado con su ubicación. Toma una foto nueva desde un lugar seguro, con buena luz y el problema visible. No se aceptan fotos de la galería ni de personas. Así ayudas al municipio a localizar el problema.": "Use Report to send a pothole, damaged sidewalk or broken streetlight with its location. Take a new photo from a safe place, with good light and the problem visible. Gallery photos and photos of people are not accepted. This helps the municipality locate the problem.",
   "En Mis reportes puedes continuar borradores, consultar envíos pendientes y seguir el estado de los reportes enviados o que sigues. Dar seguimiento ayuda a conocer los avances en tu ciudad.": "In My reports you can continue drafts, check pending submissions and track reports you submitted or follow. Following reports helps you see progress in your city.",
   "En Avisos aparecen los cambios de estado detectados al actualizar tus reportes en este dispositivo. Abre esta sección y toca «Actualizar avisos» para consultar avances; todavía no hay notificaciones push.": "Notices shows status changes found when refreshing your reports on this device. Open this section and tap “Refresh notices” to check progress; push notifications are not available yet.",

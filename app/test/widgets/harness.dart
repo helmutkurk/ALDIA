@@ -13,6 +13,7 @@ import 'package:aldia_app/services/connectivity_service.dart';
 import 'package:aldia_app/services/location_service.dart';
 import 'package:aldia_app/services/geocoder_service.dart';
 import 'package:aldia_app/services/photo_service.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:aldia_app/core/strings.dart';
@@ -190,3 +191,12 @@ Widget harness({
     home: home,
   ),
 );
+
+/// Opens Explorar from Inicio through the map preview card, the only entry
+/// point since the «Explorar mi ciudad» button was removed (CC-TASK-114).
+Future<void> openExplore(WidgetTester tester) async {
+  final preview = find.text('Ver reportes cercanos');
+  await tester.ensureVisible(preview);
+  await tester.pumpAndSettle();
+  await tester.tap(preview);
+}

@@ -162,12 +162,12 @@ class _HomeScreenState extends State<HomeScreen> {
           // All tabs, Inicio included: light header from the theme
           // (decision 15, Figma), matching Inicio's white hero.
           : AppBar(
-              title: Text(switch (_tab) {
-                HomeTab.home => S.of(context).appName,
-                HomeTab.notices => S.of(context).text('Avisos'),
-                HomeTab.mine => S.of(context).myReports,
-                _ => S.of(context).text('Perfil'),
-              }),
+              title: switch (_tab) {
+                HomeTab.home => const _Wordmark(),
+                HomeTab.notices => Text(S.of(context).text('Avisos')),
+                HomeTab.mine => Text(S.of(context).myReports),
+                _ => Text(S.of(context).text('Perfil')),
+              },
               actions: [
                 if (_tab == HomeTab.home)
                   IconButton(
@@ -240,4 +240,22 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+/// AlDía wordmark at the top left of Inicio, in the app bar title slot.
+/// Fixed size (368:116) so the bar does not jump while the image loads; read
+/// as «AlDía» by screen readers. 102 px wide is below the brand guide's 112 px
+/// minimum, chosen on purpose for a lighter app bar.
+class _Wordmark extends StatelessWidget {
+  const _Wordmark();
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    Theme.of(context).brightness == Brightness.dark
+        ? 'assets/brand/aldia-wordmark-on-dark.png'
+        : 'assets/brand/aldia-wordmark-on-light.png',
+    width: 102,
+    height: 32,
+    semanticLabel: S.of(context).appName,
+  );
 }
