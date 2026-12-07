@@ -29,7 +29,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     final map = tester.state(find.byType(MapView));
     await tester.tap(find.text('Perfil'));
@@ -51,7 +51,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     expect(clusters.calls, greaterThan(0));
     expect(find.text('7'), findsOneWidget);
@@ -76,7 +76,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
 
     expect(find.byType(StatusMapPin), findsOneWidget);
@@ -99,7 +99,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('7'));
@@ -132,7 +132,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Explorar mi ciudad'));
+      await openExplore(tester);
       await tester.pumpAndSettle();
       expect(find.text(S.mapFallback), findsOneWidget);
       expect(find.text('En revisión'), findsOneWidget);
@@ -202,7 +202,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     final before = clusters.calls;
 
@@ -248,7 +248,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     expect(find.byType(StatusMapPin), findsNothing, reason: 'clusters first');
 
@@ -282,7 +282,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     expect(find.text(S.mapCapped(100)), findsOneWidget);
 
@@ -315,7 +315,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     expect(find.byType(AppBar), findsNothing);
     expect(find.byTooltip(S.backToHome), findsOneWidget);
@@ -327,7 +327,7 @@ void main() {
 
     await tester.tap(find.byTooltip(S.backToHome));
     await tester.pumpAndSettle();
-    expect(find.text('Explorar mi ciudad'), findsOneWidget);
+    expect(find.text('Ver reportes cercanos'), findsOneWidget);
   });
 
   testWidgets('list alternative shows reports and the empty state', (
@@ -340,7 +340,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lista'));
     await tester.pumpAndSettle();

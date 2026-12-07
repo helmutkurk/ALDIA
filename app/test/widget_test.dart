@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'support/fakes.dart';
 import 'support/offline_tiles.dart';
+import 'widgets/harness.dart';
 
 void main() {
   testWidgets('home shows the app name, the report button and the list view', (
@@ -21,10 +22,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(S.appName), findsOneWidget);
+    expect(find.bySemanticsLabel(S.appName), findsOneWidget);
     expect(find.text(S.newReport), findsOneWidget);
 
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lista'));
     await tester.pumpAndSettle();

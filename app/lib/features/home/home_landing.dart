@@ -80,26 +80,6 @@ class Landing extends StatelessWidget {
                 icon: const Icon(Icons.add_a_photo_outlined, size: 24),
                 label: Text(S.of(context).text('Reportar un problema')),
               ),
-              const SizedBox(height: AldiaSpace.s),
-              OutlinedButton.icon(
-                style:
-                    OutlinedButton.styleFrom(
-                      minimumSize: const Size(AldiaSpace.target, 56),
-                      backgroundColor: Colors.transparent,
-                      foregroundColor: scheme.primary,
-                      side: BorderSide(color: scheme.primary),
-                    ).copyWith(
-                      side: WidgetStateProperty.resolveWith((states) {
-                        return BorderSide(
-                          color: scheme.primary,
-                          width: states.contains(WidgetState.focused) ? 2 : 1,
-                        );
-                      }),
-                    ),
-                onPressed: onExplore,
-                icon: const Icon(Icons.explore_outlined),
-                label: Text(S.of(context).text('Explorar mi ciudad')),
-              ),
               const SizedBox(height: AldiaSpace.l),
               HomeMapPreview(key: ValueKey(reloadToken), onExplore: onExplore),
               const SizedBox(height: AldiaSpace.xxl),

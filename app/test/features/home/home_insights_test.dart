@@ -74,6 +74,41 @@ void main() {
     expect(info, findsOneWidget);
   });
 
+  for (final (theme, asset) in [
+    (buildTheme(), 'assets/brand/aldia-wordmark-on-light.png'),
+    (buildDarkTheme(), 'assets/brand/aldia-wordmark-on-dark.png'),
+  ]) {
+    testWidgets(
+      'Inicio shows the AlDía wordmark in the app bar for ${theme.brightness.name} '
+      'and opens Explorar only from the map preview',
+      (tester) async {
+        await tester.pumpWidget(
+          harness(
+            home: const HomeScreen(),
+            repository: repositoryWith(),
+            theme: theme,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final logo = find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName == asset,
+        );
+        expect(logo, findsOneWidget);
+        expect(
+          find.descendant(of: find.byType(AppBar), matching: logo),
+          findsOneWidget,
+        );
+        expect(tester.widget<Image>(logo).semanticLabel, S.appName);
+        expect(find.byIcon(Icons.location_city_outlined), findsOneWidget);
+        expect(find.text('Explorar mi ciudad'), findsNothing);
+        expect(find.text('Ver reportes cercanos'), findsOneWidget);
+      },
+    );
+  }
+
   testWidgets('tapping the map card opens the existing Explorar map', (
     tester,
   ) async {
