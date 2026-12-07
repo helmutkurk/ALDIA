@@ -25,6 +25,14 @@ services:
       VERIFIER_MODE: ${VERIFIER_MODE:-stub}
       MAX_AGE_SECONDS: ${MAX_AGE_SECONDS:-600}
       VERIFIER_LOCAL_TZ: ${VERIFIER_LOCAL_TZ:-America/Guatemala}
+      # Model mode (VERIFIER_MODE=model): Google embeddings, faces and plates hidden first.
+      # The key comes from the git-ignored .env only; it is ignored in heuristic mode.
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-google}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      REDACTION_MODEL_DIR: /models/redaction
+    volumes:
+      # Fill with backend/verifier/training/download_redaction_models.sh (not in the repo).
+      - ${REDACTION_MODEL_HOST_DIR:-./.local/redaction-models}:/models/redaction:ro
     expose:
       - "8001"
 

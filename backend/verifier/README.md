@@ -97,14 +97,15 @@ are embedded in one vector space; each label scores its best cosine similarity.
 The check passes when the reported category is among the best `EMBEDDING_TOP_K`
 labels and reaches `EMBEDDING_MIN_SIMILARITY`.
 
-Providers (`app/embeddings/`, plain `httpx`, no SDK):
+Providers (`app/embeddings/`, plain `httpx`, no SDK). **Google is the primary provider and the
+default** (team decision 2026-12-03); Amazon stays selectable with `EMBEDDING_PROVIDER=amazon`:
 
 | `EMBEDDING_PROVIDER` | Model | Key variable | Account requirement |
 | --- | --- | --- | --- |
 | `google` | `gemini-embedding-2` via the Gemini API (`x-goog-api-key`) | `GEMINI_API_KEY` | Paid tier only (Cloud Billing on the key's project). Never run model mode on a free-tier key: Google may use free-tier inputs to improve its products. |
 | `amazon` | `amazon.nova-2-multimodal-embeddings-v1:0` via Bedrock InvokeModel (Bearer API key) | `AWS_BEARER_TOKEN_BEDROCK` | Paid AWS account with Bedrock access; per AWS, Bedrock does not use inputs to train models. |
 
-Startup fails without provider or key, without the redaction models (below),
+Startup fails without the provider's key, without the redaction models (below),
 and when the category texts cannot be embedded. During `/verify`, a provider failure answers `503 classifier_unavailable`;
 the API then keeps the report pending. The provider receives a re-encoded JPEG
 of at most 512 px without metadata, never coordinates or notes. Keys are

@@ -3,6 +3,11 @@
 Proposed by Lorenz (backend, verifier) for the team meeting. Status: **built, measured on a small public
 photo set, not yet approved for citizen photos** (privacy, see below).
 
+**Update 2026-12-03:** the team chose **Google (Gemini Embedding 2) as the primary provider**; it is now the
+default of `EMBEDDING_PROVIDER`. Amazon remains built and selectable with `EMBEDDING_PROVIDER=amazon`, but is no
+longer the comparison target for the pilot. There is no automatic failover between providers. Model mode itself
+stays opt-in, and the privacy points below are still open.
+
 ## Problem
 
 The verifier checked image, place, freshness, sharpness, exposure, EXIF and screen hints, but not whether the
@@ -22,7 +27,8 @@ Zero-shot classification with a multimodal embedding model, behind the existing 
   - **Google** Gemini Embedding 2 through the Gemini API (plain API key). Google Cloud Vision itself has no
     embeddings, and Vertex AI needs OAuth; the older `multimodalembedding@001` only reads 32 English tokens.
   - **Amazon** Nova 2 Multimodal Embeddings through Bedrock with an API key.
-- Heuristic mode with the stub stays the default; model mode is opt-in.
+- Heuristic mode with the stub stays the default; model mode is opt-in. Within model mode Google is the
+  default provider (2026-12-03).
 
 Inspiration: SeeClickFix and FixMyStreet verify reports by people (moderation, staff triage), not by image
 analysis; their backends are closed (SeeClickFix) or AGPL-based (FixMyStreet), so only flows were taken.
@@ -68,6 +74,6 @@ Amazon: not measured yet; the new AWS account was still in verification (HTTP 40
 2. **Costs.** Google: about 258 tokens per image at 0.45 USD per million tokens (preview price), roughly
    0.0001 USD per photo. Amazon: around 0.14 USD per million tokens, image price not published.
 3. **Test set.** 30–50 photos per category from Guatemala, taken by the team with consent, then fix
-   `EMBEDDING_MIN_SIMILARITY` per provider and compare Google with Amazon on the same set.
+   `EMBEDDING_MIN_SIMILARITY` for Google on that set (comparing Amazon is optional since Google is primary).
 4. **Failure policy.** A rejected category currently fails the whole verification. Alternative: route
    `category_mismatch` to manual review instead of rejecting (as the reference products do with people).

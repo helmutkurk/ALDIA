@@ -164,9 +164,9 @@ def test_model_mode_rejects_the_other_providers_key() -> None:
         )
 
 
-def test_model_mode_requires_a_provider() -> None:
-    with pytest.raises(ValidationError, match="EMBEDDING_PROVIDER"):
-        Settings.model_validate({"verifier_mode": "model", "gemini_api_key": KEY})
+def test_google_is_the_default_provider() -> None:
+    config = Settings.model_validate({"verifier_mode": "model", "gemini_api_key": KEY})
+    assert config.embedding_provider == "google"
 
 
 @pytest.mark.parametrize("provider", ["openai", "Amazon", ""])

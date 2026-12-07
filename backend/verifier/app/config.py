@@ -68,7 +68,8 @@ class Settings(BaseSettings):
         return self
 
     # Model mode: zero-shot category check with an external embedding provider.
-    embedding_provider: Literal["amazon", "google"] | None = None
+    # Google is the team's primary provider (2026-12-03); Amazon stays selectable.
+    embedding_provider: Literal["amazon", "google"] = "google"
     embedding_model: str | None = Field(default=None, pattern=r"^[A-Za-z0-9.:_-]+$")
     embedding_region: str = Field(default="us-east-1", pattern=r"^[a-z0-9-]+$")
     embedding_dimension: int = Field(default=1024, ge=128, le=3072)
@@ -100,8 +101,6 @@ class Settings(BaseSettings):
     def model_mode_is_configured(self) -> Self:
         if self.verifier_mode != "model":
             return self
-        if self.embedding_provider is None:
-            raise ValueError("VERIFIER_MODE=model requires EMBEDDING_PROVIDER")
         key = (
             self.aws_bearer_token_bedrock
             if self.embedding_provider == "amazon"
