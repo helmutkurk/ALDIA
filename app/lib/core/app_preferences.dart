@@ -16,13 +16,26 @@ class AppPreferences extends ChangeNotifier {
       'en' => 'en',
       _ => 'system',
     };
+    _locationPromptDone = preferences?.getBool(locationPromptKey) ?? false;
   }
 
   static const themeKey = 'appearance';
   static const languageKey = 'language';
+  static const locationPromptKey = 'location_prompt_done';
   final SharedPreferences? _preferences;
   late ThemeMode _themeMode;
   late String _language;
+  late bool _locationPromptDone;
+
+  /// The open-time location prompt was answered (or is not needed); it is
+  /// never shown again. Later requests happen in Explorar and the report flow.
+  bool get locationPromptDone => _locationPromptDone;
+
+  Future<void> markLocationPromptDone() async {
+    _locationPromptDone = true;
+    // A failed save only means the prompt may show once more.
+    await _preferences?.setBool(locationPromptKey, true);
+  }
 
   ThemeMode get themeMode => _themeMode;
   String get language => _language;

@@ -15,6 +15,10 @@ No reference assets, copy or code are included.
   to Guatemala City. Its pins and daily count share the preview's visible bounding box. The count uses
   `GET /api/reports` with `created_from`/`created_to` for today's Guatemala date (UTC-6) and the response's full `total`;
   unavailable totals stay hidden. The info button explains Reportar, Explorar and Mis reportes.
+- On the first open without location permission (after the guide and «Novedades»), a sheet **Usa tu ubicación** explains
+  why AlDía uses it. **Continuar** opens the system permission and recenters the Inicio preview; **Ahora no** closes it.
+  Either answer is stored on the device and the sheet never returns; later requests stay in Explorar and the report flow.
+  With permission already granted or blocked, no sheet is shown.
 - Successful delivery gets one 560 ms icon pulse and a success haptic. Reduced motion keeps the static icon and haptic;
   queued, followed, saved and verifier-rejected results do not play the delivery animation. Points, discounts and a
   daily hint are not implemented; there is no points system.
