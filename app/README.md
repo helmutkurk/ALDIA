@@ -58,7 +58,8 @@ No reference assets, copy or code are included.
   have a **Lista | Mapa** switch remembered on the device; **Favoritos** shows device-local follows, including
   other citizens' reports, in either view. State changes in own reports add an accessible dot to the bottom
   destination until Mis reportes opens. Changed reports retain **Actualizado** during that visit, until their
-  detail opens or the citizen leaves the tab. This uses states observed by the existing refresh/detail requests;
+  detail opens or the citizen leaves the tab. In the list they come first, newest first otherwise, and keep that
+  place for the whole visit. This uses states observed by the existing refresh/detail requests;
   there is no push, background polling or server-side follow synchronization.
 
 Citizen wording for all 11 states stays in `lib/core/citizen_states.dart`; v0.1 responses derive it from verifier status

@@ -172,6 +172,76 @@ void main() {
     },
   );
 
+  test('changedFirst lists changed reports first and keeps each order', () {
+    Report report(String id) => Report.fromJson(stateJson('nuevo', id: id));
+    final reports = [report(mainId), report(detailId), report('c')];
+    expect(changedFirst(reports, {'c', detailId}).map((r) => r.id), [
+      detailId,
+      'c',
+      mainId,
+    ]);
+    expect(changedFirst(reports, const {}).map((r) => r.id), [
+      mainId,
+      detailId,
+      'c',
+    ]);
+  });
+
+  testWidgets('a report whose state changed moves to the top for the visit', (
+    tester,
+  ) async {
+    _phone(tester);
+    // mainId is newer, so it is listed first until detailId changes state.
+    final reports = {
+      mainId: stateJson(
+        'nuevo',
+        id: mainId,
+        extra: const {'created_at': '2026-11-20T09:00:00Z'},
+      ),
+      detailId: stateJson('nuevo'),
+    };
+    final repository = repositoryWith(byId: reports);
+    await tester.pumpWidget(
+      harness(home: const HomeScreen(), repository: repository),
+    );
+    await tester.pumpAndSettle();
+    Finder tile(String id) => find.byWidgetPredicate(
+      (widget) => widget is ReportTile && widget.report.id == id,
+    );
+    bool listedFirst(String id, String other) =>
+        tester.getTopLeft(tile(id)).dy < tester.getTopLeft(tile(other)).dy;
+
+    await tester.tap(find.text(S.myReports));
+    await tester.pumpAndSettle();
+    expect(listedFirst(mainId, detailId), isTrue);
+    await tester.tap(find.text('Inicio'));
+    await tester.pumpAndSettle();
+
+    reports[detailId] = stateJson('en_proceso');
+    await repository.get(detailId);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.myReports));
+    await tester.pumpAndSettle();
+    expect(listedFirst(detailId, mainId), isTrue);
+    expect(find.text(S.mineUpdated), findsOneWidget);
+
+    // Opening it clears the marker but keeps its place for this visit.
+    await tester.tap(tile(detailId));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReportDetailScreen), findsOneWidget);
+    Navigator.of(tester.element(find.byType(ReportDetailScreen))).pop();
+    await tester.pumpAndSettle();
+    expect(find.text(S.mineUpdated), findsNothing);
+    expect(listedFirst(detailId, mainId), isTrue);
+
+    // A new visit is back to newest first.
+    await tester.tap(find.text('Inicio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.myReports));
+    await tester.pumpAndSettle();
+    expect(listedFirst(mainId, detailId), isTrue);
+  });
+
   testWidgets('status summary keeps the word and token dot in both themes', (
     tester,
   ) async {
