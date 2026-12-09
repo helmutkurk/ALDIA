@@ -522,7 +522,7 @@ and the `category` codes above are new. Decision and measurements:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `EMBEDDING_PROVIDER` | none | `google` (Gemini Embedding 2, Gemini API) or `amazon` (Nova 2 Multimodal Embeddings, Bedrock). Required in model mode. |
+| `EMBEDDING_PROVIDER` | `google` | `google` (Gemini Embedding 2, Gemini API; primary provider) or `amazon` (Nova 2 Multimodal Embeddings, Bedrock; alternative). |
 | `GEMINI_API_KEY` / `AWS_BEARER_TOKEN_BEDROCK` | none | Key of the chosen provider, from the process environment only; never logged or returned. |
 | `EMBEDDING_MODEL` | provider default | `gemini-embedding-2` or `amazon.nova-2-multimodal-embeddings-v1:0`. |
 | `EMBEDDING_REGION` | `us-east-1` | Bedrock region (Amazon only). |
