@@ -26,7 +26,7 @@ mise install                     # pinned Node, Python, uv, Flutter (.mise.toml)
 cp .env.example .env             # then set POSTGRES_PASSWORD (local only, never committed)
 make up                          # db + verifier + api + portal in Docker
 # portal http://localhost:8080 · API docs http://localhost:8000/docs
-make check                       # lint and tests for all four areas
+make check                       # lint and tests for all five areas
 ```
 
 For the public website and pitch, follow the [website quick start](website/README.md#run-locally).
