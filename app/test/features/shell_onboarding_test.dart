@@ -57,7 +57,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lista'));
     await tester.pumpAndSettle();
@@ -70,7 +70,7 @@ void main() {
       harness(home: const HomeScreen(), repository: repositoryWith()),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lista'));
     await tester.pumpAndSettle();
@@ -206,7 +206,7 @@ void main() {
     await tester.pumpAndSettle();
     final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
     expect(bar.animationDuration, Duration.zero);
-    await tester.tap(find.text('Explorar mi ciudad'));
+    await openExplore(tester);
     await tester.pumpAndSettle();
     // Mapa / Lista switch instantly: one frame after the tap the list shows.
     await tester.tap(find.text('Lista'));
