@@ -14,6 +14,12 @@ The product: citizens send verified photo reports of street problems, and munici
 Written "AlDía" in all user-facing text; "Aldia" or `aldia` only in code, folder and package names.
 _Avoid_: Ciudad Check, CiudadCheck (old names)
 
+**Mark** and **wordmark**:
+The two forms of the AlDía logo. The **mark** is the open A with the coral check, for icons and small places. The
+**wordmark** is the full **AlDía.** lettering, for headers and footers. Files and size rules:
+[brand logo](documentation/brand/logo/README.md).
+_Avoid_: icon (that is the app or tab icon), symbol
+
 **Citizen** (`citizen`, UI *ciudadano*):
 A person who uses the app to send or follow reports. A citizen may be anonymous or signed in with a phone code.
 _Avoid_: user (ambiguous with staff), worker, reporter, client
@@ -81,7 +87,16 @@ An open report older than the SLA of its category.
 **Verifier** (UI *verificador*):
 The internal service that checks each photo before the report is accepted. It checks usability and consistency, not
 truth: a passed report is not proof of a real problem.
-_Avoid_: validator, AI, model (the model does not exist yet)
+_Avoid_: validator, AI
+
+**Heuristic mode** and **model mode** (`VERIFIER_MODE`):
+The two ways the verifier runs. **Heuristic mode** is the default: local checks only, and the category is not
+recognized from the photo. **Model mode** is optional: it also checks the category by comparing the photo with
+examples through an outside embedding provider. Say "model mode", not "the AI".
+
+**Redaction**:
+In model mode, hiding faces and licence plates in a copy of the photo before that copy leaves the server.
+_Avoid_: blurring, anonymization (redaction lowers the risk; it does not make the photo anonymous)
 
 **Check** (`check`):
 One named test of the verifier or the API, with a pass or fail and a reason (`image`, `place`, `freshness`,
@@ -100,7 +115,8 @@ _Avoid_: state (that is the case state)
 
 **Verified**:
 A report whose verification status is `verified`. Only use it for photos, never for phone numbers (see **Phone
-verification**).
+verification**). Only verified reports reach the portal, the public map and every public list; the citizen still sees
+their own reports in the app.
 
 **Verifier rejection** (`rechazado_verificador`, UI *Falta ajustar la foto*):
 A report whose photo failed a hard check. The citizen can fix it and send it again.
@@ -113,8 +129,8 @@ A supervisor's decision that moves a verifier rejection to `nuevo`, with an inte
 The API's check that rejects a new photo that is almost the same as a report of the same category close by.
 
 **Nearby reports** (UI *¿Es este tu reporte?*):
-Open reports of the same category near a point, shown to the citizen before sending, so they can follow one instead of
-sending a copy.
+Open reports of the same category near a point, so a citizen can follow one instead of sending a copy. The API offers
+them; the app does not show them before sending yet (planned).
 
 **Manual review** (UI *revisión manual*):
 A future path in which a person checks a photo that the verifier rejected many times. Not built yet.
@@ -152,8 +168,10 @@ A message from staff to citizens, shown on the report.
 **Internal note** (`internal_note`):
 A message only staff can read.
 
-**Assignee** (`assignee`):
-The staff member responsible for a report now.
+**Assignee** (`assignee`, UI *Departamento o cuadrilla*):
+Who handles a report now: a municipal department (for example Obras Públicas) or a crew. Free text; the portal
+suggests departments by category.
+_Avoid_: owner, responsible
 
 **Duplicate** (`duplicado`, `duplicate_of`, UI *Ya está reportado*):
 A case state set by staff: the report describes the same problem as another report, the **main report**.
@@ -163,7 +181,8 @@ _Avoid_: using "duplicate" alone; say **duplicate check** or **duplicate (state)
 A supervisor's transition from a resolved or closed report back to `en_revision`.
 
 **Hide** (`oculto`, UI *No disponible*):
-A supervisor's moderation that removes a report from public views. Unhide restores the previous state.
+A supervisor's moderation that removes a report from public views and from the portal's lists. Unhide restores the
+previous state.
 
 ### Two vocabularies for one state
 
@@ -230,9 +249,10 @@ The screen after sending that shows the verifier's verdict and what to do next.
 A report the citizen has not finished. It lives only on the device.
 _Avoid_: pending report
 
-**Outbox** (UI *Por enviar*):
-Finished reports that wait on the device for network. The app sends them again by itself.
-_Avoid_: queue (the portal's triage queue), pending
+**Outbox** (UI *Sin enviar*, *Esperando conexión*, *Reenviar ahora*):
+Finished reports that wait on the device for network. The app sends them again by itself; the citizen can also send
+them at once.
+_Avoid_: queue (the portal's triage queue), pending, Por enviar (old UI word)
 
 **Idempotency key**:
 The one id a report keeps on the device from draft to sent, so that a retry never makes a second report.
@@ -245,11 +265,30 @@ _Avoid_: favorite, like, subscribe
 A message in Avisos that a report the citizen owns or follows changed state. Not a push notification.
 _Avoid_: notification, alert
 
-**Explorar** (UI *Explorar mi ciudad*):
-The full-screen map and list of public reports, opened from Inicio. Details in the [app glossary](app/GLOSSARY.md).
+**Updated** (UI *Actualizado*):
+The marker on a citizen's own report in Mis reportes whose state changed since their last visit. It goes away when
+the citizen opens that report.
+_Avoid_: new, unread
 
-**Onboarding**:
-The three slides on first run.
+**Favoritos**:
+The Mis reportes filter that lists the reports the citizen follows. Only a filter label: the action stays **Follow**.
+
+**Map preview** (UI *Ver reportes cercanos*):
+The small, still map on Inicio with the nearby reports and the line *Hoy se reportó…* about today's reports. Tapping it
+opens Explorar.
+
+**Explorar** (UI *Explorar*):
+The full-screen map and list of public reports, opened from the map preview on Inicio. Details in the
+[app glossary](app/GLOSSARY.md).
+
+**Onboarding** (UI *Guía de AlDía*, *Ver la guía de nuevo*):
+The guide on first run: one page for each tab, then a page about privacy. The citizen can open it again from the info
+button on Inicio or from Perfil.
+_Avoid_: tutorial (only for a future guide that points at the screen itself)
+
+**What's new** (UI *Novedades*):
+A short message that shows once, on the first open after an app update, with what changed.
+_Avoid_: changelog (in UI text), release notes
 
 ## Portal
 
@@ -260,10 +299,15 @@ _Avoid_: dashboard (that is one page), web app, admin panel
 **Mapa**:
 The portal's public map and list of reports.
 
+**Zone** (UI *Zona*):
+One of the numbered zones of Guatemala City, used as a map filter in the portal. Reports have no zone field: the filter
+uses the area of the zone on the map.
+_Avoid_: district, neighborhood
+
 **Report page**:
 The public page of one report with photo, state and timeline. Shared links open it.
 
-**Panel** (`stats`):
+**Panel** (`stats`, UI *Panel de reportes*):
 The portal's statistics page for the municipality.
 _Avoid_: dashboard in UI text
 
@@ -271,7 +315,8 @@ _Avoid_: dashboard in UI text
 The portal after a staff member signs in: transitions, notes, assignment and the triage queue are available.
 
 **Triage queue** (`queue`, UI *Triaje*, *Bandeja de revisión*):
-The staff list of reports that wait for a first decision: new reports with no assignee, and verifier rejections.
+The staff list of verified reports that wait for a decision, in two tabs: **Por revisar** (`review`, state `nuevo`)
+and **En revisión** (`in_review`, state `en_revision`). Verifier rejections are not in it.
 _Avoid_: inbox, backlog
 
 **Pin**:
@@ -285,6 +330,11 @@ One map mark that stands for several close reports, with their count.
 **Open311**:
 A read-only view of verified reports in the Open311 GeoReport v2 standard, for municipal IT systems. In it, a category
 is called a **service** and a report a **service request**; use those words only there.
+
+**Appearance** and **language** (UI *Apariencia*, *Idioma*):
+The display settings of the app and the portal. Appearance is *Sistema*, *Claro* or *Oscuro*; language is *Sistema*,
+*Español* or *English*. *Sistema* follows the device. They change only labels and colors, never the data: notes
+written by citizens and staff stay as written.
 
 **CSV export**:
 The download of filtered reports as a spreadsheet file, without personal data.

@@ -7,8 +7,8 @@ adds Explorar detail.
 
 ## Explorar
 
-**Explorar** - The full-screen map of nearby reports, opened from Inicio with "Explorar mi ciudad". It has two modes,
-**Mapa** and **Lista**, under the same floating controls.
+**Explorar** - The full-screen map of nearby reports, opened from the map preview on Inicio ("Ver reportes
+cercanos"). It has two modes, **Mapa** and **Lista**, under the same floating controls.
 
 **Explorar query** (`ExploreQuery`) - The filters, the visible map area and the Mapa/Lista mode that together decide
 which reports Explorar shows. Mapa and Lista always show the same result set.
