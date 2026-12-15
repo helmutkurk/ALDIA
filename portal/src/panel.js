@@ -126,8 +126,18 @@ export function createPanel(
     ZONES.map(({ id }) => ({ id, label: ui.zoneName(id) })),
     mainFilters,
   );
+  // Period select instead of the "include older reports" checkbox (UI audit A6): it says
+  // what the default window is and sits in the row with the other filters.
+  const period = select(
+    'include_old',
+    ui.periodFilter,
+    ui.periodDefault,
+    [{ id: 'true', label: ui.periodAll }],
+    mainFilters,
+  );
   mainFilters.prepend(group.parentElement);
   const controls = {
+    include_old: period,
     category,
     resolution,
     state_group: group,
@@ -139,19 +149,14 @@ export function createPanel(
     ['created_from', ui.from, 'date'],
     ['created_to', ui.to, 'date'],
     ['assignee', ui.assignee, 'text'],
-    ['include_old', ui.includeOldLong, 'checkbox'],
   ]) {
-    const labelNode = element(
-      'label',
-      name === 'include_old' ? 'filter-field filter-check' : 'filter-field',
-      label,
-    );
+    const labelNode = element('label', 'filter-field', label);
     const input = element('input');
     input.type = type;
     input.name = name;
     if (name === 'assignee') input.maxLength = 60;
     labelNode.append(input);
-    (name === 'include_old' ? mainFilters : moreBody).append(labelNode);
+    moreBody.append(labelNode);
     controls[name] = input;
   }
   const chips = element('div', 'filter-chips');
@@ -246,7 +251,7 @@ export function createPanel(
               : key === 'sort'
                 ? ui.sorts[value]
                 : key === 'include_old'
-                  ? ui.includeOld
+                  ? ui.periodAll
                   : key === 'zone'
                     ? ui.zoneName(value)
                     : value;
@@ -328,7 +333,12 @@ export function createPanel(
         if (!previousButtons.has(report.id))
           button.addEventListener('click', () => onSelect(report.id));
         buttons.set(report.id, button);
-        const link = element('a', 'detail-link', t.viewReport);
+        // Icon link under the thumbnail: the whole card already selects the report, so the
+        // text link no longer repeats on every row (UI audit A4).
+        const link = element('a', 'detail-link detail-link--icon');
+        link.setAttribute('aria-label', t.viewReport);
+        link.title = t.viewReport;
+        link.append(openIcon());
         link.href = filtersHash(
           `#/reports/${report.id}`,
           getScope?.() ?? state.filters,
@@ -354,4 +364,18 @@ export function createPanel(
       root.replaceChildren();
     },
   };
+}
+
+/** "Open in full page" glyph (Material "open_in_new"), decorative. */
+function openIcon() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute(
+    'd',
+    'M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+  );
+  svg.append(path);
+  return svg;
 }

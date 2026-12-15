@@ -3,6 +3,7 @@ import { createPhoto } from './photo.js';
 import { categoryLabel } from './categories.js';
 import { reportState, chipLabel, STATE_GROUPS } from './states.js';
 import { formatDate, t } from './i18n.js';
+import { dueChip } from './report-extras.js';
 
 /** Shared report details for the side card, popups and report page. All API fields remain text nodes.
  * @param {import('./api.js').Report} report
@@ -23,6 +24,8 @@ export function createReportDetails(report, photoOptions = {}) {
     ),
     link,
   );
+  const due = dueChip(report);
+  if (due) link.before(due);
   details.append(createPhoto(report, photoOptions));
   const date = element('p', 'captured-date', `${t.capturedAt}: `);
   const time = document.createElement('time');

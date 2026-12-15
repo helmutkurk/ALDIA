@@ -150,6 +150,7 @@ def cluster_of(rows: list[Report]) -> Cluster:
         lon=sum(r.longitude for r in rows) / len(rows),
         count=len(rows),
         ids=[r.id for r in rows[:5]],
+        pending=sum(STATE_GROUPS[r.state] in ("open", "in_work") for r in rows),
     )
 
 
@@ -159,8 +160,9 @@ def cluster_of(rows: list[Report]) -> Cluster:
 def clusters(
     filters: Annotated[ClusterFilters, Query()], session: SessionDep
 ) -> ClustersOut:
-    # Anchor the grid globally so panning does not move cell boundaries.
-    cell_size = 360.0 / (2 ** (filters.zoom + 4))
+    # Anchor the grid globally so panning does not move cell boundaries. Cells are about
+    # 50 px wide on screen, so a city view still shows where reports are.
+    cell_size = 360.0 / (2 ** (filters.zoom + 5))
     cells: dict[tuple[float, float] | tuple[UUID], list[Report]] = {}
     total = 0
     for report in session.scalars(report_query(filters).order_by(Report.id)):

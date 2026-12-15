@@ -2,121 +2,26 @@ import { intlLocale, formatNumber } from './locale.js';
 import { categoryLabel } from './categories.js';
 import { element } from './dom.js';
 import { t, ui } from './i18n.js';
+import { GROUP_COLORS, SHOWN_GROUPS } from './states.js';
 
+// Statistics cards in plain language for municipal staff (Isabel, 2026-12-15): no medians,
+// percentiles or sample sizes on screen. The API still returns them; the CSV keeps the detail.
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const one = new Intl.NumberFormat(intlLocale, {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
 const whole = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 0 });
 const s = ui.stats;
 
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
+const safe = (value) => (Number.isSafeInteger(value) ? value : 0);
 const count = (value) =>
   Number.isSafeInteger(value) ? whole.format(value) : t.dash.unavailable;
-const hours = (value) =>
-  finite(value) ? `${whole.format(value)} h` : t.dash.unavailable;
-const days = (value) =>
-  finite(value) ? `${one.format(value / 24)} d` : t.dash.unavailable;
 const percent = (value) =>
-  finite(value) ? `${one.format(value * 100)} %` : t.dash.unavailable;
-
-/** Signed change against the previous period, or null when either side is missing.
- * @param {'count'|'rate'|'days'|'hours'} kind */
-function change(now, before, kind) {
-  if (!finite(now) || !finite(before)) return null;
-  const diff = now - before;
-  const sign = diff > 0 ? '+' : diff < 0 ? '−' : '±';
-  const size = Math.abs(diff);
-  if (kind === 'count')
-    return before > 0
-      ? { diff, text: `${sign}${whole.format((size / before) * 100)} %` }
-      : null;
-  if (kind === 'rate')
-    return { diff, text: `${sign}${one.format(size * 100)} pts` };
-  if (kind === 'days')
-    return { diff, text: `${sign}${one.format(size / 24)} d` };
-  return { diff, text: `${sign}${whole.format(size)} h` };
-}
-
-/** One KPI card: label, value, change vs. the previous period and the sample size. */
-function kpi(label, value, delta, better, n) {
-  const card = element('article', 'stat-kpi');
-  card.append(
-    element('span', 'stat-kpi-label', label),
-    element('span', 'stat-kpi-value', value),
-  );
-  const foot = element('span', 'stat-kpi-foot');
-  if (delta) {
-    const tone =
-      delta.diff === 0 || !better
-        ? 'flat'
-        : delta.diff > 0 === (better === 'up')
-          ? 'good'
-          : 'bad';
-    foot.append(
-      element('span', `stat-delta stat-delta--${tone}`, delta.text),
-      document.createTextNode(` ${s.vsPrevious}`),
-    );
-  } else foot.append(document.createTextNode(s.noComparison));
-  if (Number.isSafeInteger(n))
-    foot.append(element('span', 'stat-kpi-n', ` · ${t.dash.sample(n)}`));
-  card.append(foot);
-  return card;
-}
-
-/** @param {object} stats @param {object|null} previous @param {boolean} compare */
-export function kpiCards(stats, previous, compare) {
-  const section = element('section', 'stat-kpis');
-  section.setAttribute('aria-label', t.dash.kpiStrip);
-  const p = compare ? previous : null;
-  const denominator =
-    stats.recibidos -
-    (stats.by_state?.duplicado ?? 0) -
-    (stats.by_state?.fuera_de_competencia ?? 0);
-  section.append(
-    kpi(
-      t.dash.recibidos,
-      count(stats.recibidos),
-      p && change(stats.recibidos, p.recibidos, 'count'),
-      null,
-    ),
-    kpi(
-      t.dash.tasa_resolucion,
-      percent(stats.tasa_resolucion),
-      p && change(stats.tasa_resolucion, p.tasa_resolucion, 'rate'),
-      'up',
-      Number.isSafeInteger(stats.tasa_resolucion_n)
-        ? stats.tasa_resolucion_n
-        : Math.max(0, denominator),
-    ),
-    kpi(
-      s.medianRepair,
-      days(stats.resolucion_horas?.median),
-      p &&
-        change(
-          stats.resolucion_horas?.median,
-          p.resolucion_horas?.median,
-          'days',
-        ),
-      'down',
-      stats.resolucion_horas?.n,
-    ),
-    kpi(
-      s.firstResponse,
-      hours(stats.primera_respuesta_horas?.median),
-      p &&
-        change(
-          stats.primera_respuesta_horas?.median,
-          p.primera_respuesta_horas?.median,
-          'hours',
-        ),
-      'down',
-      stats.primera_respuesta_horas?.n,
-    ),
-  );
-  return section;
-}
+  finite(value) ? `${whole.format(value * 100)} %` : t.dash.unavailable;
+/** Hours as whole days, the unit staff plan repairs in. */
+export const daysText = (hours) => {
+  if (!finite(hours)) return t.dash.unavailable;
+  if (hours < 24) return s.underOneDay;
+  return s.days(Math.round(hours / 24));
+};
 
 const svgNode = (tag, attrs = {}) => {
   const node = document.createElementNS(SVG_NS, tag);
@@ -124,6 +29,235 @@ const svgNode = (tag, attrs = {}) => {
     node.setAttribute(name, String(value));
   return node;
 };
+
+/** One KPI card. `foot` is a short sentence; `tone` colours it (good, bad or flat). */
+function kpi(label, value, foot, { tone = 'flat', help, alert = false } = {}) {
+  const card = element('article', `stat-kpi${alert ? ' stat-kpi--alert' : ''}`);
+  const name = element('span', 'stat-kpi-label', label);
+  if (help) card.title = help;
+  card.append(name, element('span', 'stat-kpi-value', value));
+  const footer = element('span', 'stat-kpi-foot');
+  if (foot)
+    footer.append(
+      tone === 'flat'
+        ? document.createTextNode(foot)
+        : element('span', `stat-delta stat-delta--${tone}`, foot),
+    );
+  card.append(footer);
+  if (help) card.append(element('span', 'stat-kpi-help', help));
+  return card;
+}
+
+/** "25 % more than the previous 30 days": a count compared with the previous period. */
+function countChange(now, before, period) {
+  if (!Number.isSafeInteger(now) || !Number.isSafeInteger(before)) return null;
+  const label = s.previousPeriod[period];
+  if (now === before || before === 0)
+    return now === before ? s.same(label) : null;
+  const amount = `${whole.format((Math.abs(now - before) / before) * 100)} %`;
+  return now > before ? s.more(amount, label) : s.less(amount, label);
+}
+
+/** "Before: 9 days", marked better or worse; `lowerIsBetter` for times. */
+function compared(now, before, text, lowerIsBetter) {
+  if (!finite(now) || !finite(before)) return { foot: null, tone: 'flat' };
+  const shown = text(before);
+  if (shown === text(now)) return { foot: s.before(shown), tone: 'flat' };
+  const better = lowerIsBetter ? now < before : now > before;
+  return {
+    foot: `${better ? s.better : s.worse} · ${s.before(shown)}`,
+    tone: better ? 'good' : 'bad',
+  };
+}
+
+/** The four numbers that matter most.
+ * @param {object} stats @param {object|null} previous @param {'30'|'90'|null} period */
+/** "¿Qué significa cada número?" in plain words, under the KPI cards (UI audit A11). */
+export function explainCard() {
+  const box = element('details', 'stat-explain');
+  box.append(element('summary', '', s.explainTitle));
+  const list = element('dl');
+  for (const [term, text] of s.explain)
+    list.append(element('dt', '', term), element('dd', '', text));
+  box.append(list);
+  return box;
+}
+
+export function kpiCards(stats, previous, period) {
+  const section = element('section', 'stat-kpis');
+  section.setAttribute('aria-label', t.dash.kpiStrip);
+  const p = period ? previous : null;
+  const received = countChange(stats.recibidos, p?.recibidos, period);
+  const resolved = compared(
+    stats.tasa_resolucion,
+    p?.tasa_resolucion,
+    percent,
+    false,
+  );
+  const repair = compared(
+    stats.resolucion_horas?.median,
+    p?.resolucion_horas?.median,
+    daysText,
+    true,
+  );
+  const late = safe(stats.antiguedad_abiertos?.['>30']);
+  const open = Object.values(stats.antiguedad_abiertos ?? {}).reduce(
+    (sum, value) => sum + safe(value),
+    0,
+  );
+  const resolvedBase = Number.isSafeInteger(stats.tasa_resolucion_n)
+    ? stats.tasa_resolucion_n
+    : null;
+  section.append(
+    kpi(
+      s.received,
+      count(stats.recibidos),
+      period ? (received ?? s.noComparison) : s.noComparison,
+    ),
+    kpi(
+      s.resolvedShare,
+      percent(stats.tasa_resolucion),
+      resolved.foot ??
+        (resolvedBase === null
+          ? s.noComparison
+          : s.resolvedOf(safe(stats.resueltos), resolvedBase)),
+      { tone: resolved.tone },
+    ),
+    kpi(s.repairTime, daysText(stats.resolucion_horas?.median), repair.foot, {
+      tone: repair.tone,
+      help: s.repairTimeHelp,
+    }),
+    kpi(s.waitingLong, count(late), s.waitingOf(open), { alert: late > 0 }),
+  );
+  return section;
+}
+
+const cardShell = (cls, title, sub) => {
+  const card = element('article', `stat-card ${cls}`);
+  const head = element('div', 'stat-card-head');
+  const titles = element('div');
+  titles.append(element('h2', '', title));
+  if (sub) titles.append(element('p', 'stat-card-sub', sub));
+  head.append(titles);
+  card.append(head);
+  return { card, head };
+};
+
+/** Pie (donut) chart with a legend that carries every number as text and links to the list.
+ * @param {{cls: string, title: string, sub: string, keepZero?: boolean, slices: {label: string, value: number, color: string, patch: object}[]}} spec
+ * @param {(text: string, patch: object) => HTMLAnchorElement} listLink */
+export function donutCard(
+  { cls, title, sub, slices, keepZero = false },
+  listLink,
+) {
+  const { card } = cardShell(`stat-donut ${cls}`, title, sub);
+  const shown = slices.filter((slice) => slice.value > 0);
+  const total = shown.reduce((sum, slice) => sum + slice.value, 0);
+  if (!total) {
+    card.append(element('p', 'muted', s.noData));
+    return card;
+  }
+  const body = element('div', 'stat-donut-body');
+  const figure = element('div', 'stat-donut-figure');
+  const svg = svgNode('svg', {
+    viewBox: '0 0 120 120',
+    class: 'stat-donut-chart',
+    'aria-hidden': 'true',
+  });
+  const radius = 46;
+  const length = 2 * Math.PI * radius;
+  svg.append(
+    svgNode('circle', { cx: 60, cy: 60, r: radius, class: 'stat-donut-track' }),
+  );
+  let offset = 0;
+  for (const slice of shown) {
+    const part = (slice.value / total) * length;
+    const arc = svgNode('circle', {
+      cx: 60,
+      cy: 60,
+      r: radius,
+      class: 'stat-donut-slice',
+      // A small gap between slices keeps neighbours apart without relying on colour.
+      'stroke-dasharray': `${Math.max(0, part - (shown.length > 1 ? 1.5 : 0)).toFixed(2)} ${length.toFixed(2)}`,
+      'stroke-dashoffset': (-offset).toFixed(2),
+      transform: 'rotate(-90 60 60)',
+    });
+    arc.style.stroke = slice.color;
+    svg.append(arc);
+    offset += part;
+  }
+  const center = element('div', 'stat-donut-center');
+  center.append(
+    element('span', 'stat-donut-total', count(total)),
+    element('span', 'stat-donut-unit', s.total),
+  );
+  figure.append(svg, center);
+  const legend = element('ul', 'stat-donut-legend');
+  for (const slice of keepZero ? slices : shown) {
+    const share = `${whole.format((slice.value / total) * 100)} %`;
+    const item = element('li');
+    const swatch = element('span', 'stat-donut-swatch');
+    swatch.style.background = slice.color;
+    swatch.setAttribute('aria-hidden', 'true');
+    const link = listLink(slice.label, slice.patch);
+    link.className = 'stat-donut-name';
+    link.setAttribute(
+      'aria-label',
+      s.sliceLabel(slice.label, slice.value, share),
+    );
+    item.append(
+      swatch,
+      link,
+      element('span', 'stat-donut-value', count(slice.value)),
+      element('span', 'stat-donut-share', share),
+    );
+    legend.append(item);
+  }
+  body.append(figure, legend);
+  card.append(body);
+  return card;
+}
+
+/** Reports by state group (open, in progress, resolved, closed). */
+export function statusDonut(stats, visibleGroups, listLink) {
+  const groups = SHOWN_GROUPS.filter((id) => visibleGroups.includes(id));
+  return donutCard(
+    {
+      cls: 'stat-status',
+      keepZero: true,
+      title: s.statusTitle,
+      sub: s.statusSub,
+      slices: groups.map((id) => ({
+        label: ui.groups[id],
+        value: safe(stats.by_state_group?.[id]),
+        color: GROUP_COLORS[id],
+        patch: { state_group: id },
+      })),
+    },
+    listLink,
+  );
+}
+
+/** Reports by category, largest first. */
+export function typesDonut(stats, listLink) {
+  const rows = Array.isArray(stats.por_categoria)
+    ? stats.por_categoria.map((row) => [row.category, row.total])
+    : Object.entries(stats.by_category ?? {});
+  const slices = rows
+    .map(([category, total]) => ({ category, value: safe(total) }))
+    .sort((a, b) => b.value - a.value)
+    .map(({ category, value }, index) => ({
+      label: categoryLabel(category),
+      value,
+      color: `var(--chart-${(index % 6) + 1})`,
+      patch: { category },
+    }));
+  return donutCard(
+    { cls: 'stat-types', title: s.typesTitle, sub: s.typesSub, slices },
+    listLink,
+  );
+}
+
 /** "2026-W47" becomes "S47"; anything else is shown as plain text, never parsed as markup. */
 const weekLabel = (week) => {
   const match = /^\d{4}-W(\d{2})$/.exec(String(week));
@@ -155,8 +289,8 @@ export function trendCard(stats) {
   main.append(head);
   const weeks = (Array.isArray(stats.weekly) ? stats.weekly : []).map((w) => ({
     week: w.week,
-    recibidos: Number.isSafeInteger(w.recibidos) ? w.recibidos : 0,
-    resueltos: Number.isSafeInteger(w.resueltos) ? w.resueltos : 0,
+    recibidos: safe(w.recibidos),
+    resueltos: safe(w.resueltos),
   }));
   if (weeks.length < 2) main.append(element('p', 'muted', t.dash.noWeeks));
   else {
@@ -278,125 +412,48 @@ export function trendCard(stats) {
   return card;
 }
 
-const cardShell = (cls, title, sub) => {
-  const card = element('article', `stat-card ${cls}`);
-  const head = element('div', 'stat-card-head');
-  const titles = element('div');
-  titles.append(element('h2', '', title));
-  if (sub) titles.append(element('p', 'stat-card-sub', sub));
-  head.append(titles);
-  card.append(head);
-  return { card, head };
-};
 const bar = (cls, width) => {
   const node = element('span', cls);
   node.style.width = `${Math.max(0, Math.min(100, width)).toFixed(1)}%`;
   return node;
 };
 
-/** Median repair time per category (bar) with the p90 marker. */
+/** Typical repair time per category, in days, slowest first. */
 export function repairCard(rows) {
   const { card } = cardShell('stat-repair', s.repairTitle, s.repairSub);
-  const usable = (rows ?? []).filter((row) =>
-    Number.isSafeInteger(row.n_resueltos),
+  const usable = (rows ?? []).filter(
+    (row) => safe(row.n_resueltos) > 0 && finite(row.mediana_reparacion_horas),
   );
-  const max = Math.max(
-    1,
-    ...usable.map((row) =>
-      Math.max(
-        finite(row.p90_reparacion_horas) ? row.p90_reparacion_horas : 0,
-        finite(row.mediana_reparacion_horas) ? row.mediana_reparacion_horas : 0,
-      ),
-    ),
-  );
-  if (!usable.some((row) => row.n_resueltos > 0)) {
+  if (!usable.length) {
     card.append(element('p', 'muted', s.noRepairs));
     return card;
   }
+  usable.sort(
+    (a, b) => b.mediana_reparacion_horas - a.mediana_reparacion_horas,
+  );
+  const max = Math.max(1, ...usable.map((row) => row.mediana_reparacion_horas));
   const list = element('ul', 'stat-rows');
   for (const row of usable) {
     const item = element('li', 'stat-row');
-    const name = element('span', 'stat-row-label', categoryLabel(row.category));
-    name.append(
-      element('span', 'stat-row-n', ` · ${formatNumber(row.n_resueltos)}`),
-    );
     const track = element('span', 'stat-track');
     track.setAttribute('aria-hidden', 'true');
-    if (finite(row.mediana_reparacion_horas))
-      track.append(bar('stat-bar', (row.mediana_reparacion_horas / max) * 100));
-    if (finite(row.p90_reparacion_horas)) {
-      const marker = element('span', 'stat-p90');
-      marker.style.left = `${Math.min(100, (row.p90_reparacion_horas / max) * 100).toFixed(1)}%`;
-      track.append(marker);
-    }
-    const value = element(
-      'span',
-      'stat-row-value',
-      days(row.mediana_reparacion_horas),
+    track.append(bar('stat-bar', (row.mediana_reparacion_horas / max) * 100));
+    item.append(
+      element('span', 'stat-row-label', categoryLabel(row.category)),
+      track,
+      element('span', 'stat-row-value', daysText(row.mediana_reparacion_horas)),
     );
-    value.title = `p90 ${days(row.p90_reparacion_horas)}`;
-    item.append(name, track, value);
     list.append(item);
   }
   card.append(list);
   return card;
 }
 
-/** Reports per category, stacked by current state. @param {(text: string, patch: object) => HTMLAnchorElement} listLink */
-export function frequencyCard(rows, listLink) {
-  const { card, head } = cardShell(
-    'stat-frequency',
-    s.frequencyTitle,
-    s.frequencySub,
-  );
-  const legend = element('div', 'stat-legend');
-  for (const key of ['resueltos', 'abiertos', 'cerrados']) {
-    const item = element('span');
-    const swatch = element('span', `stat-swatch stat-swatch--${key}`);
-    swatch.setAttribute('aria-hidden', 'true');
-    item.append(swatch, document.createTextNode(t.dash.categoryBuckets[key]));
-    legend.append(item);
-  }
-  head.append(legend);
-  const sorted = (rows ?? [])
-    .filter((row) => Number.isSafeInteger(row.total) && row.total > 0)
-    .sort((a, b) => b.total - a.total)
-    .slice(0, 6);
-  if (!sorted.length) {
-    card.append(element('p', 'muted', t.dash.noCategories));
-    return card;
-  }
-  const max = Math.max(...sorted.map((row) => row.total));
-  const list = element('ul', 'stat-rows');
-  for (const row of sorted) {
-    const item = element('li', 'stat-row');
-    const name = listLink(categoryLabel(row.category), {
-      category: row.category,
-    });
-    name.className = 'stat-row-label';
-    const stack = element('span', 'stat-stack');
-    stack.setAttribute('aria-hidden', 'true');
-    for (const key of ['resueltos', 'abiertos', 'cerrados']) {
-      const value = Number.isSafeInteger(row[key]) ? row[key] : 0;
-      if (value > 0)
-        stack.append(bar(`stat-seg stat-seg--${key}`, (value / max) * 100));
-    }
-    const total = element('span', 'stat-row-value', count(row.total));
-    total.title = t.dash.frequencyDescription(categoryLabel(row.category), row);
-    item.append(name, stack, total);
-    list.append(item);
-  }
-  card.append(list);
-  return card;
-}
-
-/** Open reports by days since verification; more than 30 days is highlighted. */
+/** Open reports by days without a resolution; more than 30 days is highlighted. */
 export function agesCard(ages = {}) {
   const { card } = cardShell('stat-ages age-buckets', s.agesTitle, s.agesSub);
   const buckets = ['0-2', '3-7', '8-30', '>30'];
-  const values = buckets.map((id) =>
-    Number.isSafeInteger(ages[id]) ? ages[id] : 0,
-  );
+  const values = buckets.map((id) => safe(ages[id]));
   const max = Math.max(1, ...values);
   // All-zero buckets get a compact chart instead of a tall empty area.
   const chart = element(
@@ -414,64 +471,12 @@ export function agesCard(ages = {}) {
     item.append(
       element('span', 'stat-column-value', formatNumber(values[index])),
       column,
-      element('span', 'stat-column-label', `${id} ${t.dash.days}`),
+      element('span', 'stat-column-label', s.ageLabels[id]),
     );
     chart.append(item);
   });
   card.append(chart);
   if (values[3] > 0)
     card.append(element('p', 'stat-alert', s.agesLate(values[3])));
-  return card;
-}
-
-/** Median and p90 for first response and repair, plus the share within the deadline. */
-export function timesCard(stats) {
-  const { card } = cardShell('stat-times', s.timesTitle, s.timesSub);
-  const list = element('ul', 'stat-time-list');
-  const row = (label, desc, median, p90, n) => {
-    const item = element('li', 'stat-time');
-    const name = element('span', 'stat-time-name');
-    name.append(
-      element('span', 'stat-time-label', label),
-      element('span', 'stat-time-desc', desc),
-    );
-    const first = element('span', 'stat-time-cell');
-    first.append(
-      element('span', 'stat-time-value', median.value),
-      element('span', 'stat-time-unit', median.unit),
-    );
-    const second = element('span', 'stat-time-cell');
-    second.append(
-      element('span', 'stat-time-value stat-time-value--muted', p90.value),
-      element(
-        'span',
-        'stat-time-unit',
-        n === undefined ? p90.unit : `${p90.unit} · n ${count(n)}`,
-      ),
-    );
-    item.append(name, first, second);
-    list.append(item);
-  };
-  row(
-    s.firstResponse,
-    s.firstResponseDesc,
-    { value: hours(stats.primera_respuesta_horas?.median), unit: s.median },
-    { value: hours(stats.primera_respuesta_horas?.p90), unit: 'p90' },
-    stats.primera_respuesta_horas?.n,
-  );
-  row(
-    s.repair,
-    s.repairDesc,
-    { value: hours(stats.resolucion_horas?.median), unit: s.median },
-    { value: hours(stats.resolucion_horas?.p90), unit: 'p90' },
-    stats.resolucion_horas?.n,
-  );
-  row(
-    s.withinDeadline,
-    s.withinDeadlineDesc,
-    { value: percent(stats.sla_cumplido), unit: s.share },
-    { value: count(stats.vencidos), unit: t.dash.vencidos.toLowerCase() },
-  );
-  card.append(list);
   return card;
 }

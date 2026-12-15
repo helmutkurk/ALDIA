@@ -129,7 +129,7 @@ it('serializes every filter safely, paginates on server and restores filters fro
   assignee.value = '<svg onload=bad>';
   assignee.dispatchEvent(new window.Event('change', { bubbles: true }));
   const old = panelElement.querySelector('[name=include_old]');
-  old.checked = true;
+  old.value = 'true';
   old.dispatchEvent(new window.Event('change', { bubbles: true }));
   await vi.advanceTimersByTimeAsync(300);
   expect(window.location.hash).toContain('state=nuevo');

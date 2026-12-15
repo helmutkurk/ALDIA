@@ -531,11 +531,17 @@ describe('triage report detail', () => {
       'no_procede',
       'duplicado',
     ]);
+    // Operators choose from the department list (no free text, A8).
     const assignee = detail.querySelector('[name="assignee"]');
-    expect(assignee.placeholder).toBe('Alumbrado Público');
-    expect(
-      detail.querySelector(`#${assignee.getAttribute('list')}`),
-    ).not.toBeNull();
+    expect(assignee.tagName).toBe('SELECT');
+    expect([...assignee.options].map((option) => option.textContent)).toEqual([
+      'Sin asignar',
+      'Obras Públicas',
+      'Alumbrado Público',
+      'EMPAGUA (agua y drenajes)',
+      'Limpieza y Ornato',
+      'Movilidad y Accesibilidad',
+    ]);
     detail.querySelector('.assign-suggest').click();
     expect(assignee.value).toBe('Alumbrado Público');
     expect(

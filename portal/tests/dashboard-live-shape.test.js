@@ -73,15 +73,15 @@ it('renders the real-shaped snapshot through the API validator with the mockup c
     (node) => node.textContent,
   );
   expect(values[0]).toBe('66');
-  expect(values[1]).toBe('42.6 %');
+  expect(values[1]).toBe('43 %');
   expect(root.querySelectorAll('.stat-trend polyline')).toHaveLength(2);
-  expect(root.querySelector('.stat-times').textContent).toContain('76.9 %');
-  expect(root.querySelector('.stat-times').textContent).toContain('12');
-  expect(root.querySelectorAll('.stat-frequency .stat-row')).toHaveLength(6);
+  expect(
+    root.querySelectorAll('.stat-types .stat-donut-legend li'),
+  ).toHaveLength(6);
   expect(
     root.querySelector('.stat-repair .stat-row-value').textContent,
-  ).toMatch(/ d$/);
+  ).toMatch(/día/);
   expect(root.querySelector('.csv-link').textContent).toBe('Descargar CSV');
   expect(document.activeElement).toBe(root.querySelector('h1[tabindex="-1"]'));
-  expect(fetchImpl).toHaveBeenCalledTimes(2); // Cross-tab queries remain deferred.
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
 });

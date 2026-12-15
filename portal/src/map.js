@@ -205,9 +205,13 @@ export function createReportMap(
         )
           continue;
         const bubble = document.createElement('span');
-        bubble.className = 'cluster-count';
+        // Orange while any report in the group is unresolved, green when all are done (A3).
+        const done = cluster.pending === 0;
+        bubble.className = `cluster-count${done ? ' cluster-count--done' : ''}`;
         bubble.textContent = formatNumber(cluster.count);
-        const label = ui.cluster(cluster.count);
+        const label = Number.isSafeInteger(cluster.pending)
+          ? ui.clusterPending(cluster.count, cluster.pending)
+          : ui.cluster(cluster.count);
         const marker = L.marker([cluster.lat, cluster.lon], {
           icon: L.divIcon({
             html: bubble,

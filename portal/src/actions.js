@@ -90,23 +90,44 @@ export function createStaffActions(
   }
   const assignment = element('form', 'assignment-form');
   const assignLabel = element('label', '', ui.assignTo);
-  const assignee = element('input');
-  assignee.name = 'assignee';
-  assignee.maxLength = 60;
-  assignee.value = report.assignee ?? '';
-  assignee.autocomplete = 'off';
-  // Department suggestions; any other crew or person can still be typed.
-  const departments = element('datalist');
-  departments.id = `departments-${report.id}`;
-  for (const name of DEPARTMENTS) {
-    const option = element('option');
-    option.value = name;
-    departments.append(option);
-  }
-  assignee.setAttribute('list', departments.id);
   const suggestion = suggestedDepartment(report.category);
-  if (suggestion) assignee.placeholder = suggestion;
-  assignLabel.append(assignee, departments);
+  // Operators and supervisors pick a department from the list, so a typo never creates a
+  // "new" department (UI audit A8). Admins keep free text for crews and people.
+  const freeText = staff.getRole?.() === 'admin';
+  const assignee = freeText
+    ? element('input')
+    : document.createElement('select');
+  assignee.name = 'assignee';
+  if (freeText) {
+    assignee.maxLength = 60;
+    assignee.value = report.assignee ?? '';
+    assignee.autocomplete = 'off';
+    const departments = element('datalist');
+    departments.id = `departments-${report.id}`;
+    for (const name of DEPARTMENTS) {
+      const option = element('option');
+      option.value = name;
+      departments.append(option);
+    }
+    assignee.setAttribute('list', departments.id);
+    if (suggestion) assignee.placeholder = suggestion;
+    assignLabel.append(assignee, departments);
+  } else {
+    const names = [...DEPARTMENTS];
+    // Keep an assignee typed earlier by an admin selectable as it is.
+    if (report.assignee && !names.includes(report.assignee))
+      names.push(report.assignee);
+    for (const [value, label] of [
+      ['', ui.unassigned],
+      ...names.map((name) => [name, name]),
+    ]) {
+      const option = element('option', '', label);
+      option.value = value;
+      assignee.append(option);
+    }
+    assignee.value = report.assignee ?? '';
+    assignLabel.append(assignee);
+  }
   const assign = element('button', '', ui.assign);
   assign.type = 'submit';
   assignment.append(assignLabel);

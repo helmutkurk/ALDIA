@@ -165,8 +165,8 @@ def test_one_report_clusters_carry_pin_fields(client: TestClient) -> None:
     alone = add(
         client, category="street_light", state="en_proceso", lat=14.1, lon=-90.9
     )
-    for _ in range(3):
-        add(client, lat=14.6, lon=-90.5)
+    for state in ("nuevo", "en_proceso", "resuelto"):
+        add(client, state=state, lat=14.6, lon=-90.5)
     body = client.get(
         "/api/reports/clusters", params={"bbox": BBOX, "zoom": "10"}
     ).json()
@@ -177,7 +177,8 @@ def test_one_report_clusters_carry_pin_fields(client: TestClient) -> None:
     assert single["category"] == "street_light"
     assert single["state"] == "en_proceso"
     assert single["state_group"] == "in_work"
-    assert set(group) == {"lat", "lon", "count", "ids"}
+    assert set(group) == {"lat", "lon", "count", "ids", "pending"}
+    assert group["pending"] == 2
 
 
 def test_single_report_zoom_clusters_all_carry_pin_fields(client: TestClient) -> None:
@@ -222,3 +223,20 @@ def test_migration_backfills_note_search(
         command.downgrade(config, "0005")
     finally:
         engine.dispose()
+
+
+def test_unresolved_reports_carry_a_due_date(client: TestClient) -> None:
+    """due_at = verification + category SLA while open or in work (portal audit A10)."""
+    drain = add(client, category="open_drain", state="en_proceso")
+    fixed = add(client, category="open_drain", state="resuelto")
+    items = {
+        item["id"]: item
+        for item in client.get("/api/reports", params={"bbox": BBOX}).json()["items"]
+    }
+    verified = datetime.fromisoformat(items[drain]["verified_at"])
+    due = datetime.fromisoformat(items[drain]["due_at"])
+    assert due - verified == timedelta(hours=72)
+    assert items[fixed]["due_at"] is None
+    assert (
+        client.get(f"/api/reports/{drain}").json()["due_at"] == items[drain]["due_at"]
+    )

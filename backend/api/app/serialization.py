@@ -1,9 +1,10 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Literal, cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.categories import SLA_HOURS
 from app.models import Report, ReportEvent
 from app.schemas import EventOut, ReportOut, Resolution, Status, Verification
 from app.state_machine import STATE_GROUPS, State, StateGroup
@@ -14,6 +15,15 @@ LiteralRole = Literal["system", "operator", "supervisor", "admin"]
 def utc(value: datetime) -> datetime:
     # SQLite drops timezone metadata; production Postgres preserves it.
     return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+def due_at(report: Report) -> datetime | None:
+    """Verification time plus the category SLA, only while the report is unresolved."""
+    if report.verified_at is None or report.category not in SLA_HOURS:
+        return None
+    if STATE_GROUPS[report.state] not in ("open", "in_work"):
+        return None
+    return utc(report.verified_at) + timedelta(hours=SLA_HOURS[report.category])
 
 
 def serialize(report: Report) -> ReportOut:
@@ -39,6 +49,7 @@ def serialize(report: Report) -> ReportOut:
         duplicate_of=report.duplicate_of,
         public_note=report.public_note,
         citizen_alias=report.citizen_alias,
+        due_at=due_at(report),
         verification=Verification.model_validate(report.verification)
         if report.verification is not None
         else None,

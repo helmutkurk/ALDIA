@@ -57,7 +57,7 @@ it('summarizes the map area and blanks values it cannot trust', () => {
   kpis.render({
     abiertos: 22,
     resueltos: 26,
-    by_state_group: { in_work: 4 },
+    by_state_group: { open: 18, in_work: 4 },
     resolucion_horas: { median: 216 },
     weekly: [
       { recibidos: 3, resueltos: 1 },
@@ -67,7 +67,8 @@ it('summarizes the map area and blanks values it cannot trust', () => {
   const values = [...root.querySelectorAll('.map-kpi-value')].map(
     (node) => node.textContent,
   );
-  expect(values).toEqual(['22', '4', '26', '9.0 d']);
+  // Open and in-work are separate numbers, never counted twice.
+  expect(values).toEqual(['18', '4', '26', '9 días']);
   expect(root.querySelectorAll('.kpi-spark polyline')).toHaveLength(2);
   kpis.render({ abiertos: '<b>x</b>', resolucion_horas: { median: null } });
   expect(

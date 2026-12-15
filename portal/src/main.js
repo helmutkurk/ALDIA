@@ -26,6 +26,8 @@ import { createLanding } from './landing.js';
 import { createMapEmptyNotice } from './map-empty.js';
 import { locale } from './locale.js';
 
+const PUBLIC_KEY = 'aldia-public-map';
+
 document.documentElement.lang = locale;
 document.title = `${t.appName} · ${t.portalTitle}`;
 
@@ -211,6 +213,17 @@ export function createPortal({
   // First screen: staff sign-in, or continue to the public map without an account.
   // "Iniciar sesión" and "Cerrar sesión" in the sidebar bring it back.
   let landing = null;
+  /** Read or set the "continue without an account" choice for this tab. */
+  function rememberPublic(value) {
+    try {
+      if (value === undefined)
+        return window.sessionStorage.getItem(PUBLIC_KEY) === '1';
+      window.sessionStorage.setItem(PUBLIC_KEY, '1');
+    } catch {
+      // Storage blocked: the landing simply shows again.
+    }
+    return false;
+  }
   function openLanding() {
     if (!landingElement || landing?.isOpen()) return;
     landingElement.hidden = false;
@@ -218,7 +231,10 @@ export function createPortal({
       api,
       staff,
       hide: [headerElement, workspaceElement?.parentElement].filter(Boolean),
-      onClose() {
+      onClose(reason) {
+        // Remember "public map" for this browser tab, so a reload or a language change does
+        // not cover the map again (UI audit 2026-12-15, A1). Sign-in stays one click away.
+        if (reason === 'public') rememberPublic(true);
         map.invalidateSize?.();
         headerElement
           ?.querySelector('a, button')
@@ -226,7 +242,7 @@ export function createPortal({
       },
     });
   }
-  openLanding();
+  if (!rememberPublic()) openLanding();
   let loggingOut = false;
   async function logout() {
     if (loggingOut) return;
@@ -387,8 +403,21 @@ export function createPortal({
   else scheduleLoad();
   header?.setUser(staff.getUser?.() ?? null);
   let hadStaff = Boolean(staff.getRole?.() || staff.getToken?.());
+  /** Staff start on the work that waits longest: open reports, oldest first (UI audit A2).
+   * Only when the map has no filters of its own; the public keeps "most recent". */
+  function staffWorkView() {
+    const { bbox, ...parsed } = parseFilters(window.location.hash);
+    if (parseRoute(window.location.hash).name !== 'map') return;
+    if (Object.keys(parsed).length) return;
+    window.history.replaceState(
+      null,
+      '',
+      filtersHash('#/', { bbox, state_group: 'open', sort: 'oldest' }),
+    );
+  }
   const unsubscribeStaff = staff.subscribe(() => {
     const authenticated = Boolean(staff.getRole?.() || staff.getToken?.());
+    if (!hadStaff && authenticated) staffWorkView();
     if (hadStaff && !authenticated) {
       // A deliberate logout returns to the first screen; an expired session asks to sign in again.
       if (loggingOut && landingElement) openLanding();

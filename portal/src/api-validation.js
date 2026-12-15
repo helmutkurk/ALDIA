@@ -36,6 +36,7 @@ export function isReport(value) {
       'resolved_at',
       'closed_at',
       'assigned_at',
+      'due_at',
     ].every(
       (key) =>
         value[key] === undefined ||
@@ -210,6 +211,10 @@ export function isClusterPage(body) {
         Math.abs(c.lon) <= 180 &&
         Number.isSafeInteger(c.count) &&
         c.count > 0 &&
+        (c.pending === undefined ||
+          (Number.isSafeInteger(c.pending) &&
+            c.pending >= 0 &&
+            c.pending <= c.count)) &&
         (c.ids === undefined ||
           (Array.isArray(c.ids) && c.ids.every((id) => uuidPattern.test(id)))),
     ),

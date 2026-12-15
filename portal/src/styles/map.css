@@ -329,3 +329,9 @@
   stroke-width: 2.5;
   stroke-dasharray: 6 5;
 }
+
+/* Clusters with no unresolved report (UI audit 2026-12-15, A3). */
+.cluster-count--done {
+  background: var(--state-resolved);
+  color: var(--on-state);
+}

@@ -151,7 +151,7 @@ describe('statistics page (mockup layout)', () => {
     const previous = municipalStats({
       recibidos: 16,
       tasa_resolucion: 0.25,
-      resolucion_horas: { median: 36, p90: 60, mean: 40, n: 4 },
+      resolucion_horas: { median: 72, p90: 90, mean: 80, n: 4 },
       primera_respuesta_horas: { median: 2, p90: 6, n: 10 },
     });
     const api = {
@@ -179,18 +179,27 @@ describe('statistics page (mockup layout)', () => {
       include_old: true,
     });
     const values = kpis(root);
-    expect(values.Recibidos[0]).toBe('20');
-    expect(values.Recibidos[1]).toContain('+25 %');
-    expect(values['Tasa de resolución'][0]).toBe('31.3 %');
-    expect(values['Tasa de resolución'][1]).toContain('+6.3 pts');
-    expect(values['Tasa de resolución'][1]).toContain('n = 16');
-    expect(values['Mediana de reparación'][0]).toBe('0.5 d');
-    expect(values['Mediana de reparación'][1]).toContain('−1.0 d');
+    expect(values['Reportes recibidos']).toEqual([
+      '20',
+      '25 % más que los 30 días anteriores',
+    ]);
+    expect(values['Reportes resueltos']).toEqual([
+      '31 %',
+      'Mejor que antes · Antes: 25 %',
+    ]);
+    expect(values['Tiempo de reparación']).toEqual([
+      'Menos de 1 día',
+      'Mejor que antes · Antes: 3 días',
+    ]);
     expect(
       root.querySelector('.stat-kpi:nth-child(3) .stat-delta').className,
     ).toContain('good');
-    expect(values['Primera respuesta'][0]).toBe('2 h');
-    expect(values['Primera respuesta'][1]).toContain('±0 h');
+    expect(values['Esperan más de 30 días']).toEqual([
+      '1',
+      'de 8 reportes sin resolver',
+    ]);
+    // Plain language only: no statistics jargon on the page.
+    expect(root.textContent).not.toMatch(/mediana|p90|n = |pts/i);
     expect(root.querySelector('[aria-pressed="true"]').textContent).toBe(
       '30 días',
     );
@@ -215,7 +224,9 @@ describe('statistics page (mockup layout)', () => {
       { include_old: true },
       { signal: expect.any(AbortSignal) },
     );
-    expect(kpis(root).Recibidos[1]).toContain('Sin periodo de comparación');
+    expect(kpis(root)['Reportes recibidos'][1]).toBe(
+      'Sin comparación con otro periodo',
+    );
     expect(root.querySelector('[download]').href).not.toContain('created_from');
     button('90 días').click();
     await flushAll();
@@ -258,7 +269,7 @@ describe('statistics page (mockup layout)', () => {
       ...filters,
       delimiter: 'semicolon',
     });
-    const link = root.querySelector('.stat-frequency a');
+    const link = root.querySelector('.stat-types a');
     const params = new URLSearchParams(link.hash.split('?')[1]);
     expect(params.get('category')).toBe('pothole');
     expect(params.get('assignee')).toBe('<img src=x>');
@@ -315,17 +326,14 @@ describe('statistics page (mockup layout)', () => {
       'No hay semanas con datos',
     );
     expect(root.querySelector('.stat-trend svg')).toBeNull();
-    expect(kpis(root)['Tasa de resolución'][0]).toBe('Sin datos');
-    expect(kpis(root)['Mediana de reparación'][0]).toBe('Sin datos');
+    expect(kpis(root)['Reportes resueltos'][0]).toBe('Sin datos');
+    expect(kpis(root)['Tiempo de reparación'][0]).toBe('Sin datos');
     expect(root.querySelector('.stat-repair').textContent).toContain(
       'Todavía no hay reportes resueltos',
     );
-    expect(root.querySelector('.stat-times').textContent).toContain(
-      'Sin datos',
-    );
   });
 
-  it('renders repair bars with p90 markers, stacked frequency, ages and attention times', async () => {
+  it('draws status and problem-type pies with linked legends, repair days and waiting times', async () => {
     const root = document.createElement('section');
     const api = {
       getStats: vi
@@ -333,66 +341,74 @@ describe('statistics page (mockup layout)', () => {
         .mockResolvedValue(municipalStats({ por_categoria: categories })),
       getCsvUrl: vi.fn(() => '/api/reports.csv'),
     };
-    page = createDashboard(root, { api, filters: {}, now });
+    page = createDashboard(root, { api, filters: { assignee: 'A' }, now });
     await flushAll();
-    const repair = root.querySelector('.stat-repair');
-    expect(repair.querySelectorAll('.stat-bar')).toHaveLength(1);
-    expect(repair.querySelector('.stat-p90').style.left).toBe('100%');
-    expect(repair.querySelector('.stat-row-value').textContent).toBe('0.3 d');
-    const frequency = root.querySelectorAll('.stat-frequency .stat-row');
-    expect(frequency).toHaveLength(2);
-    expect(frequency[0].querySelectorAll('.stat-seg')).toHaveLength(3);
-    expect(frequency[0].querySelector('.stat-row-value').textContent).toBe('8');
+    const legend = (selector) =>
+      [...root.querySelectorAll(`${selector} .stat-donut-legend li`)].map(
+        (item) => item.textContent,
+      );
+    expect(legend('.stat-status')).toEqual([
+      'Abiertos420 %',
+      'En trabajo420 %',
+      'Resueltos525 %',
+      'Cerrados735 %',
+    ]);
+    expect(
+      root.querySelectorAll('.stat-status .stat-donut-slice'),
+    ).toHaveLength(4);
+    expect(
+      root.querySelector('.stat-status .stat-donut-total').textContent,
+    ).toBe('20');
+    const open = root.querySelector('.stat-status a');
+    const params = new URLSearchParams(open.hash.split('?')[1]);
+    expect(params.get('state_group')).toBe('open');
+    expect(params.get('assignee')).toBe('A');
+    expect(open.getAttribute('aria-label')).toBe('Abiertos: 4 (20 %)');
+    expect(legend('.stat-types')).toEqual([
+      'Bache889 %',
+      'Tragante abierto111 %',
+    ]);
+    const repair = root.querySelectorAll('.stat-repair .stat-row');
+    expect(repair).toHaveLength(1);
+    expect(repair[0].querySelector('.stat-row-value').textContent).toBe(
+      'Menos de 1 día',
+    );
+    expect(root.querySelector('.stat-repair .stat-p90')).toBeNull();
     const ages = root.querySelector('.stat-ages');
     expect(
       [...ages.querySelectorAll('.stat-column-value')].map(
         (node) => node.textContent,
       ),
     ).toEqual(['2', '3', '2', '1']);
+    expect(ages.textContent).toContain('Más de 30 días');
     expect(ages.querySelector('.stat-column-bar--late')).not.toBeNull();
-    expect(ages.textContent).toContain('1 caso lleva más de 30 días abierto.');
-    const times = root.querySelector('.stat-times').textContent;
-    expect(times).toContain('12 h');
-    expect(times).toContain('48 h');
-    expect(times).toContain('80.0 %');
-    expect(times).toContain('n 5');
-    expect(root.querySelector('.stat-zone-note').textContent).toContain(
-      'desglose por zona',
+    expect(ages.textContent).toContain(
+      '1 reporte lleva más de 30 días sin resolver.',
     );
+    expect(root.querySelector('.stat-kpi--alert')).not.toBeNull();
+    expect(
+      root.querySelector('.stat-times, .category-group-detail'),
+    ).toBeNull();
   });
 
-  it('loads actual joint category/group counts only when the table is opened', async () => {
+  it('shows an empty pie message instead of an empty chart', async () => {
     const root = document.createElement('section');
     const api = {
-      getStats: vi.fn(async (query) =>
-        municipalStats({
-          by_state_group: query.category === 'pothole' ? { open: 7 } : {},
-        }),
-      ),
+      getStats: vi
+        .fn()
+        .mockResolvedValue(
+          municipalStats({ by_state_group: {}, by_category: {} }),
+        ),
       getCsvUrl: vi.fn(() => '/api/reports.csv'),
     };
-    page = createDashboard(root, {
-      api,
-      filters: { assignee: 'Cuadrilla A' },
-      now,
-    });
+    page = createDashboard(root, { api, filters: {}, now });
     await flushAll();
-    expect(api.getStats).toHaveBeenCalledTimes(2);
-    const details = root.querySelector('.category-group-detail');
-    details.open = true;
-    details.dispatchEvent(new window.Event('toggle'));
-    await flushAll();
-    expect(api.getStats).toHaveBeenCalledTimes(8);
-    expect(api.getStats.mock.calls[2][0]).toMatchObject({
-      assignee: 'Cuadrilla A',
-      ...last30.current,
-    });
-    const rows = [...root.querySelectorAll('.category-groups tbody tr')];
-    const pothole = rows.find(
-      (row) => row.querySelector('th').textContent === 'Bache',
-    );
-    // No "Pendiente" column any more: "Abiertos" is the first count.
-    expect(pothole.querySelectorAll('td')[0].textContent).toBe('7');
+    for (const selector of ['.stat-status', '.stat-types']) {
+      expect(root.querySelector(`${selector} svg`)).toBeNull();
+      expect(root.querySelector(selector).textContent).toContain(
+        'No hay reportes en este periodo.',
+      );
+    }
   });
 
   it('still renders when the comparison request fails', async () => {
@@ -407,7 +423,10 @@ describe('statistics page (mockup layout)', () => {
     page = createDashboard(root, { api, filters: {}, now });
     await flushAll();
     expect(root.querySelector('[role="alert"]')).toBeNull();
-    expect(kpis(root).Recibidos).toEqual(['20', 'Sin periodo de comparación']);
+    expect(kpis(root)['Reportes recibidos']).toEqual([
+      '20',
+      'Sin comparación con otro periodo',
+    ]);
   });
 
   it('ignores late statistics after disposal', async () => {

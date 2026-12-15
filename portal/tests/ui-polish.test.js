@@ -41,9 +41,9 @@ it('reserves square thumbnails, two note lines, selection and large touch target
     'var(--accent)',
   );
   expect(rule(source, '.report-button:hover')).toContain('background:');
-  expect(rule(source, '.report-list .detail-link')).toContain(
-    'min-height: 44px',
-  );
+  expect(
+    rule(css('redesign'), '.report-list .detail-link.detail-link--icon'),
+  ).toContain('height: 44px');
   expect(rule(source, '.report-button')).toContain('min-height: 96px');
 });
 

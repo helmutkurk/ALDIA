@@ -511,8 +511,20 @@ Additive to v0.1–v0.5; requested by the app (Explorar). Older clients are not 
 ### Pin fields on one-report clusters
 
 - In `GET /api/reports/clusters`, every cluster with `count == 1` also carries `category`, `state` and `state_group`
-  of its report (always the case from zoom 15, where each item is one report). Clusters with `count > 1` keep exactly
-  `lat`, `lon`, `count`, `ids`.
+  of its report (always the case from zoom 15, where each item is one report). Clusters with `count > 1` carry
+  `lat`, `lon`, `count`, `ids` and `pending`.
+
+### Unresolved work in clusters and a finer grid (2026-12-15)
+
+- Clusters with `count > 1` also carry `pending`: how many of their reports are open or in work (state groups `open`
+  and `in_work`). The portal colours a cluster by it.
+- The grid cell is now 360 / 2^(zoom+5) degrees (about 300 m at zoom 12), so a city view shows where reports are.
+
+### Due date on unresolved reports (2026-12-15)
+
+- Every report item (list, detail, queue) carries `due_at`: `verified_at` plus the category's `sla_hours`
+  (`GET /api/categories`) while the report is open or in work; `null` once it is resolved or closed, or when it has no
+  `verified_at`. The portal shows "Vencido" or "Vence en N días" from it.
 
 ## Verifier model mode (embedding category check)
 

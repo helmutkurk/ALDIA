@@ -4,15 +4,15 @@ import { RESOLUTIONS, STATUSES, t, ui } from './i18n.js';
 import { element } from './dom.js';
 import { SHOWN_GROUPS } from './states.js';
 import { filtersHash } from './filters.js';
-import { categoryTable } from './dashboard-distribution.js';
 import { createCsvExport } from './csv-export.js';
 import {
   agesCard,
-  frequencyCard,
   kpiCards,
+  explainCard,
   repairCard,
-  timesCard,
+  statusDonut,
   trendCard,
+  typesDonut,
 } from './dashboard-panel.js';
 
 // Pending and hidden reports never reach the portal, so they have no column.
@@ -147,62 +147,6 @@ export function createDashboard(
     return section;
   }
 
-  function crossTab(stats, signal, isCurrent, requestScope) {
-    const card = element('article', 'stat-card stat-cross');
-    const head = element('div', 'stat-card-head');
-    const heading = element('div');
-    heading.append(
-      element('h2', '', ui.stats.crossTitle),
-      element('p', 'stat-card-sub', ui.stats.crossSub),
-    );
-    head.append(heading);
-    const details = element('details', 'category-group-detail');
-    const cross = element('div');
-    details.append(element('summary', '', t.dash.seeTable), cross);
-    card.append(
-      head,
-      details,
-      element('p', 'muted stat-zone-note', t.dash.zoneLimits),
-    );
-    let loaded = false;
-    async function loadRows() {
-      const categories = requestScope.category
-        ? CATEGORIES.filter(({ id }) => id === requestScope.category)
-        : CATEGORIES;
-      try {
-        const rows = await Promise.all(
-          categories.map(async (category) => ({
-            category,
-            stats: requestScope.category
-              ? stats
-              : await api.getStats(
-                  { ...requestScope, category: category.id },
-                  { signal },
-                ),
-          })),
-        );
-        if (!isCurrent()) return;
-        cross.replaceChildren(categoryTable(rows, visibleGroups, listLink));
-      } catch (error) {
-        if (!isCurrent() || error.name === 'AbortError') return;
-        const retry = element('button', 'retry-button', t.retry);
-        retry.type = 'button';
-        retry.addEventListener('click', loadRows);
-        cross.replaceChildren(
-          element('p', 'error-message', t.dash.crossError),
-          retry,
-        );
-      }
-    }
-    details.addEventListener('toggle', () => {
-      if (isCurrent() && details.open && !loaded) {
-        loaded = true;
-        loadRows();
-      }
-    });
-    return card;
-  }
-
   async function load() {
     controller?.abort();
     controller = new AbortController();
@@ -263,20 +207,23 @@ export function createDashboard(
         );
       } else {
         total.classList.add('sr-only');
-        const grid = element('section', 'stat-grid-cards');
-        grid.append(
+        const shares = element('section', 'stat-grid-cards');
+        shares.append(
+          statusDonut(stats, visibleGroups, listLink),
+          typesDonut(stats, listLink),
+        );
+        const times = element('section', 'stat-grid-cards');
+        times.append(
           repairCard(stats.por_categoria),
-          frequencyCard(stats.por_categoria ?? fromTop(stats), listLink),
           agesCard(stats.antiguedad_abiertos),
-          timesCard(stats),
-          crossTab(stats, signal, isCurrent, requestScope),
         );
         body.replaceChildren(
           total,
-          kpiCards(stats, previous, Boolean(previousScope)),
+          kpiCards(stats, previous, previousScope ? period : null),
+          explainCard(),
+          shares,
           trendCard(stats),
-          grid,
-          element('p', 'stat-note', t.dash.metricsNote),
+          times,
         );
       }
       title.focus({ preventScroll: true });
@@ -304,12 +251,4 @@ export function createDashboard(
       root.removeAttribute('aria-busy');
     },
   };
-}
-
-/** Older v0.2 responses have no per-category states: show totals only. */
-function fromTop(stats) {
-  return Object.entries(stats.by_category ?? {}).map(([category, total]) => ({
-    category,
-    total,
-  }));
 }

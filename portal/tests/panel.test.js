@@ -79,13 +79,7 @@ describe('list layout', () => {
     const main = [...root.querySelectorAll('.filters-main label')].map(
       (node) => node.textContent,
     );
-    expect(main).toEqual([
-      'Estado',
-      'Categoría',
-      'Ordenar',
-      'Zona',
-      'Incluir reportes antiguos',
-    ]);
+    expect(main).toEqual(['Estado', 'Categoría', 'Ordenar', 'Zona', 'Periodo']);
     expect(
       root.querySelector(
         '.filters-more #state-filter, .filters-more #status-filter',

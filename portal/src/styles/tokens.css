@@ -37,6 +37,13 @@
   --state-resolved: #17735a;
   --state-closed: #6b7280;
   --state-pending: #ffffff;
+  /* Category chart palette (statistics pies): distinct hues, also apart in lightness. */
+  --chart-1: #2a6fa8;
+  --chart-2: #e8743b;
+  --chart-3: #1b998b;
+  --chart-4: #8e5ab5;
+  --chart-5: #b8901c;
+  --chart-6: #d1495b;
   --on-state: #ffffff;
   --success: #17735a;
   --danger: #b91c1c;
@@ -116,6 +123,12 @@
   --state-resolved: #4db38a;
   --state-closed: #9ca3af;
   --state-pending: #1b2329;
+  --chart-1: #7db8e6;
+  --chart-2: #ff9a6b;
+  --chart-3: #4cc3b3;
+  --chart-4: #b993d6;
+  --chart-5: #e3c35a;
+  --chart-6: #ef7b8c;
   --on-state: #0b2a40;
   --success: #4db38a;
   --danger: #f2a5a5;

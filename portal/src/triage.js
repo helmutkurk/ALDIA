@@ -5,6 +5,8 @@ import { filtersHash } from './filters.js';
 import { categoryLabel } from './categories.js';
 import { createPhoto } from './photo.js';
 import { createReportDetails } from './report-details.js';
+import { DEPARTMENTS } from './departments.js';
+import { dueChip } from './report-extras.js';
 import {
   legalNextStates,
   noteRequirement,
@@ -75,6 +77,8 @@ export function createTriage(
   let controller;
   let generation = 0;
   let actions = [];
+  /** Rows selected for a bulk action (UI audit A7), by report id. */
+  const selected = new Map();
   root.classList.add('page--triage');
   const head = element('header', 'triage-head');
   const titles = element('div', 'triage-titles');
@@ -124,6 +128,126 @@ export function createTriage(
     notice.replaceChildren(...parts, close);
     notice.hidden = false;
   };
+  // Bulk bar: assign or move every selected report at once (UI audit A7).
+  const bulk = element('div', 'triage-bulk');
+  bulk.setAttribute('role', 'region');
+  bulk.setAttribute('aria-label', ui.bulkTitle);
+  bulk.hidden = true;
+  const bulkCount = element('span', 'triage-bulk-count');
+  bulkCount.setAttribute('aria-live', 'polite');
+  const bulkAssign = document.createElement('select');
+  bulkAssign.setAttribute('aria-label', ui.assignTo);
+  for (const [value, label] of [
+    ['', ui.bulkChooseDepartment],
+    ...DEPARTMENTS.map((name) => [name, name]),
+  ]) {
+    const option = element('option', '', label);
+    option.value = value;
+    bulkAssign.append(option);
+  }
+  const bulkAssignButton = element('button', '', ui.assign);
+  bulkAssignButton.type = 'button';
+  const bulkReview = element('button', 'triage-bulk-review', ui.queueQuick);
+  bulkReview.type = 'button';
+  const bulkClear = element('button', 'triage-bulk-clear', ui.bulkClear);
+  bulkClear.type = 'button';
+  bulk.append(bulkCount, bulkAssign, bulkAssignButton, bulkReview, bulkClear);
+  const renderBulk = () => {
+    bulk.hidden = selected.size === 0;
+    bulkCount.textContent = ui.bulkSelected(selected.size);
+    bulkReview.hidden = tab !== 'review';
+    for (const box of root.querySelectorAll('.queue-select input'))
+      box.checked = selected.has(box.value);
+  };
+  /** Run one request per selected report, then report how many worked. */
+  async function runBulk(perform, button) {
+    const reports = [...selected.values()];
+    if (!reports.length) return;
+    button.disabled = true;
+    let done = 0;
+    for (const report of reports) {
+      try {
+        await perform(report);
+        done++;
+      } catch {
+        // Counted below; the report stays selected so it can be retried.
+        continue;
+      }
+      selected.delete(report.id);
+    }
+    button.disabled = false;
+    showNotice(ui.bulkDone(done, reports.length - done));
+    onChanged();
+    load();
+  }
+  bulkAssignButton.addEventListener('click', () => {
+    if (!bulkAssign.value) {
+      bulkAssign.focus();
+      return;
+    }
+    runBulk(
+      (report) => api.assign(report.id, bulkAssign.value),
+      bulkAssignButton,
+    );
+  });
+  bulkReview.addEventListener('click', () =>
+    runBulk(
+      (report) => api.transition(report.id, { to: 'en_revision' }),
+      bulkReview,
+    ),
+  );
+  bulkClear.addEventListener('click', () => {
+    selected.clear();
+    renderBulk();
+  });
+  // Keyboard shortcuts for the queue; "?" shows them (UI audit A7).
+  const help = element('details', 'triage-shortcuts');
+  help.append(element('summary', '', ui.shortcutsTitle));
+  const helpList = element('dl');
+  for (const [key, text] of ui.shortcuts)
+    helpList.append(element('dt', '', key), element('dd', '', text));
+  help.append(helpList);
+  const rowLinks = () => [...root.querySelectorAll('.queue-row .queue-title')];
+  const onShortcut = (event) => {
+    if (
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    )
+      return;
+    const target = /** @type {HTMLElement} */ (event.target);
+    if (target.closest('input, select, textarea, [contenteditable="true"]'))
+      return;
+    const links = rowLinks();
+    const index = links.findIndex((link) =>
+      link.closest('.queue-row')?.contains(document.activeElement),
+    );
+    const row = links[index]?.closest('.queue-row');
+    const key = event.key.toLowerCase();
+    if (key === 'j' || key === 'k') {
+      if (!links.length) return;
+      const next =
+        index < 0
+          ? 0
+          : Math.min(
+              links.length - 1,
+              Math.max(0, index + (key === 'j' ? 1 : -1)),
+            );
+      links[next].focus();
+    } else if (key === 'x' && row) {
+      row.querySelector('.queue-select input')?.click();
+    } else if (key === 'a' && row) {
+      row.querySelector('.queue-assign select, .queue-assign input')?.focus();
+    } else if (key === 'r' && row) {
+      row.querySelector('.queue-quick')?.click();
+    } else if (event.key === '?') {
+      help.open = !help.open;
+      if (help.open) help.querySelector('summary').focus();
+    } else return;
+    event.preventDefault();
+  };
+  root.addEventListener('keydown', onShortcut);
   // "Por revisar" = new and unassigned; "En revisión" = already moved with "Pasar a revisión".
   // Full report beside the queue: photo, note, data, state change and assignment.
   const detail = element('aside', 'triage-detail');
@@ -230,6 +354,7 @@ export function createTriage(
   const TABS = ['review', 'in_review'];
   const counts = { review: null, in_review: null };
   const select = (id) => {
+    if (id !== tab) selected.clear();
     tab = id;
     offset = 0;
     load();
@@ -285,6 +410,24 @@ export function createTriage(
     });
     const info = element('div', 'queue-summary');
     item.dataset.id = report.id;
+    const pick = element('label', 'queue-select');
+    const box = element('input');
+    box.type = 'checkbox';
+    box.value = report.id;
+    box.checked = selected.has(report.id);
+    box.setAttribute(
+      'aria-label',
+      ui.bulkPick(
+        categoryLabel(report.category),
+        formatDate(report.created_at),
+      ),
+    );
+    box.addEventListener('change', () => {
+      if (box.checked) selected.set(report.id, report);
+      else selected.delete(report.id);
+      renderBulk();
+    });
+    pick.append(box);
     const link = element('a', 'queue-title', categoryLabel(report.category));
     link.href = filtersHash(`#/reports/${report.id}`, filters);
     link.setAttribute('aria-controls', detail.id);
@@ -318,6 +461,8 @@ export function createTriage(
           : t.unknownDate,
       ),
     );
+    const due = dueChip(report);
+    if (due) age.append(due);
     const assignCell = element('div', 'queue-assign');
     const actionCell = element('div', 'queue-actions');
     const more = element('details', 'queue-more');
@@ -375,7 +520,15 @@ export function createTriage(
       actionCell.append(quick, quickStatus);
     }
     actionCell.append(more);
-    item.append(photo, info, age, verdict(report), assignCell, actionCell);
+    item.append(
+      pick,
+      photo,
+      info,
+      age,
+      verdict(report),
+      assignCell,
+      actionCell,
+    );
     return item;
   }
 
@@ -386,8 +539,9 @@ export function createTriage(
     const current = ++generation;
     actions.forEach((action) => action.destroy());
     actions = [];
-    root.replaceChildren(head, notice, body);
+    root.replaceChildren(head, notice, bulk, body, help);
     renderTabs();
+    renderBulk();
     sub.textContent = tab === 'in_review' ? ui.triageSubInReview : ui.triageSub;
     content.setAttribute('aria-labelledby', `queue-${tab}`);
     if (!(staff?.getRole?.() || staff?.getToken())) {
@@ -475,6 +629,7 @@ export function createTriage(
       generation++;
       document.removeEventListener('pointerdown', closeMore);
       root.removeEventListener('keydown', closeMore);
+      root.removeEventListener('keydown', onShortcut);
       controller?.abort();
       detailController?.abort();
       detailActions?.destroy();

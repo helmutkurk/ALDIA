@@ -257,7 +257,7 @@ def test_clusters_bbox_edges_and_cap(client: TestClient) -> None:
     base = {"lat", "lon", "count", "ids"}
     pin = {"category", "state", "state_group"}
     assert all(
-        set(cluster) == (base | pin if cluster["count"] == 1 else base)
+        set(cluster) == (base | pin if cluster["count"] == 1 else base | {"pending"})
         for cluster in low["clusters"]
     )
 

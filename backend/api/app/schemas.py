@@ -151,6 +151,9 @@ class ReportOut(StrictModel):
     duplicate_of: UUID | None
     public_note: str | None
     citizen_alias: str | None = None
+    # Target date for unresolved reports: verification + the category's SLA hours. None
+    # once the report is resolved or closed (portal UI audit 2026-12-15, A10).
+    due_at: AwareDatetime | None = None
     events: list[EventOut] = Field(default_factory=list)
 
 
@@ -319,6 +322,9 @@ class Cluster(StrictModel):
     category: str | None = None
     state: State | None = None
     state_group: StateGroup | None = None
+    # Only on groups (count > 1): reports still open or in work, so the map can
+    # show where unresolved work is (portal UI audit 2026-12-15, A3).
+    pending: int | None = None
 
 
 class ClustersOut(StrictModel):

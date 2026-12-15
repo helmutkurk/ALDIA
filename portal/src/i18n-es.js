@@ -284,6 +284,9 @@ export const ui = Object.freeze({
   },
   includeOld: 'Incluir antiguos',
   includeOldLong: 'Incluir reportes antiguos',
+  periodFilter: 'Periodo',
+  periodDefault: 'Últimos 90 días',
+  periodAll: 'Todo el historial',
   statusFilter: 'Estado',
   moreFilters: 'Más filtros',
   zoneFilter: 'Zona',
@@ -296,7 +299,7 @@ export const ui = Object.freeze({
   kpiOpen: 'Abiertos',
   kpiWork: 'En trabajo',
   kpiResolved: 'Resueltos',
-  kpiMedian: 'Mediana de reparación',
+  kpiMedian: 'Tiempo de reparación',
   landing: {
     headline: 'Los problemas de la calle, verificados y en un solo mapa.',
     sub: 'Cada reporte llega con foto en vivo y ubicación comprobada. Su equipo prioriza, asigna y cierra con prueba.',
@@ -333,6 +336,8 @@ export const ui = Object.freeze({
   mapToggle: 'Mostrar u ocultar mapa',
   selected: 'Reporte seleccionado',
   cluster: (n) => `${formatNumber(n)} reportes; acercar para verlos`,
+  clusterPending: (n, pending) =>
+    `${formatNumber(n)} reportes, ${formatNumber(pending)} sin resolver; acercar para verlos`,
   clusterReports: (n) => `Reportes del grupo (${formatNumber(n)})`,
   clusterLimited:
     'El servidor solo identifica hasta cinco reportes del grupo. La lista de la zona permite continuar la consulta.',
@@ -406,6 +411,41 @@ export const ui = Object.freeze({
     pending: 'Verificación pendiente',
   }),
   queueQuick: 'Pasar a revisión',
+  dueLate: (days) =>
+    days === 0
+      ? 'Vencido hoy'
+      : days === 1
+        ? 'Vencido hace 1 día'
+        : `Vencido hace ${formatNumber(days)} días`,
+  dueToday: 'Vence hoy',
+  dueSoon: (days) =>
+    days === 1 ? 'Vence en 1 día' : `Vence en ${formatNumber(days)} días`,
+  dueAt: 'Plazo',
+  history: 'Historial',
+  historyReceived: 'Recibido y verificado',
+  bulkTitle: 'Acciones para los reportes seleccionados',
+  bulkSelected: (n) =>
+    n === 1
+      ? '1 reporte seleccionado'
+      : `${formatNumber(n)} reportes seleccionados`,
+  bulkChooseDepartment: 'Elegir departamento',
+  bulkClear: 'Quitar selección',
+  bulkPick: (category, date) => `Seleccionar ${category} del ${date}`,
+  bulkDone: (done, failed) =>
+    failed
+      ? `${formatNumber(done)} actualizados; ${formatNumber(failed)} no se pudieron cambiar y siguen seleccionados.`
+      : done === 1
+        ? '1 reporte actualizado.'
+        : `${formatNumber(done)} reportes actualizados.`,
+  shortcutsTitle: 'Atajos de teclado (?)',
+  shortcuts: Object.freeze([
+    ['J / K', 'Siguiente / anterior reporte'],
+    ['Enter', 'Abrir el reporte al lado'],
+    ['X', 'Seleccionar el reporte'],
+    ['A', 'Ir a «Asignado a»'],
+    ['R', 'Pasar a revisión'],
+    ['?', 'Mostrar u ocultar esta ayuda'],
+  ]),
   queueQuickBusy: 'Pasando…',
   queueMoved: (title, state, tab) =>
     tab
@@ -416,41 +456,81 @@ export const ui = Object.freeze({
   closeNotice: 'Cerrar aviso',
   stats: Object.freeze({
     title: 'Estadísticas',
-    scope: 'Zona visible en el mapa · filtros actuales · hora de Guatemala',
+    scope: 'Reportes de la zona del mapa y los filtros actuales',
     period: 'Periodo',
     periods: Object.freeze({ 30: '30 días', 90: '90 días', all: 'Todo' }),
-    vsPrevious: 'vs. periodo anterior',
-    noComparison: 'Sin periodo de comparación',
-    medianRepair: 'Mediana de reparación',
-    firstResponse: 'Primera respuesta',
-    firstResponseDesc:
-      'De la verificación al primer cambio de estado o nota pública',
-    repair: 'Reparación',
-    repairDesc: 'De la verificación a resuelto',
-    withinDeadline: 'Dentro del plazo',
-    withinDeadlineDesc:
-      'Resueltos a tiempo · vencidos: abiertos fuera de plazo',
-    median: 'mediana',
-    share: 'de los resueltos',
-    trendSub: 'Si la línea de recibidos va arriba, los pendientes crecen.',
+    previousPeriod: Object.freeze({
+      30: 'los 30 días anteriores',
+      90: 'los 90 días anteriores',
+    }),
+    noComparison: 'Sin comparación con otro periodo',
+    more: (amount, period) => `${amount} más que ${period}`,
+    less: (amount, period) => `${amount} menos que ${period}`,
+    same: (period) => `Igual que ${period}`,
+    before: (value) => `Antes: ${value}`,
+    better: 'Mejor que antes',
+    worse: 'Peor que antes',
+    received: 'Reportes recibidos',
+    resolvedShare: 'Reportes resueltos',
+    resolvedOf: (done, all) =>
+      `${formatNumber(done)} de ${formatNumber(all)} reportes`,
+    repairTime: 'Tiempo de reparación',
+    repairTimeHelp:
+      'Tiempo habitual: la mitad de los reportes se repara en este tiempo o menos.',
+    waitingLong: 'Esperan más de 30 días',
+    explainTitle: '¿Qué significa cada número?',
+    explain: Object.freeze([
+      [
+        'Reportes recibidos',
+        'Fotos verificadas que llegaron en el periodo y la zona elegidos.',
+      ],
+      [
+        'Reportes resueltos',
+        'De los recibidos, cuántos ya están resueltos o cerrados.',
+      ],
+      [
+        'Tiempo de reparación',
+        'Días desde que se recibe un reporte hasta que se resuelve. La mitad se repara en ese tiempo o menos.',
+      ],
+      [
+        'Esperan más de 30 días',
+        'Reportes sin resolver que llevan más de un mes esperando.',
+      ],
+      [
+        'Vencido',
+        'El reporte pasó el plazo de su tipo (por ejemplo 3 días para un tragante abierto).',
+      ],
+    ]),
+    waitingOf: (open) => `de ${formatNumber(open)} reportes sin resolver`,
+    days: (value) => (value === 1 ? '1 día' : `${formatNumber(value)} días`),
+    underOneDay: 'Menos de 1 día',
+    statusTitle: 'Estado de los reportes',
+    statusSub: '¿Cuántos están abiertos, en trabajo o resueltos?',
+    typesTitle: 'Tipos de problema',
+    typesSub: '¿Qué problemas reportan más los vecinos?',
+    sliceLabel: (label, value, share) =>
+      `${label}: ${formatNumber(value)} (${share})`,
+    total: 'reportes',
+    noData: 'No hay reportes en este periodo.',
+    trendSub:
+      'Si la línea de recibidos va por encima, se acumulan reportes sin resolver.',
     receivedInPeriod: 'recibidos en el periodo',
     resolvedInPeriod: 'resueltos en el periodo',
-    rejectedInPeriod: 'rechazados por el verificador',
-    repairTitle: 'Tiempo de reparación por problema',
-    repairSub: 'Barra = mediana · línea = p90 (9 de cada 10 casos)',
+    repairTitle: 'Días para reparar cada problema',
+    repairSub: 'Tiempo habitual desde que llega el reporte hasta que se repara',
     noRepairs: 'Todavía no hay reportes resueltos en este periodo.',
-    frequencyTitle: 'Problemas más frecuentes',
-    frequencySub: 'Reportes por tipo y su estado actual',
-    agesTitle: 'Antigüedad de los abiertos',
-    agesSub: 'Días desde que se verificó la foto',
+    agesTitle: '¿Cuánto llevan esperando los reportes sin resolver?',
+    agesSub: 'Abiertos y en trabajo, según los días que llevan esperando',
+    ageLabels: Object.freeze({
+      '0-2': '0 a 2 días',
+      '3-7': '3 a 7 días',
+      '8-30': '8 a 30 días',
+      '>30': 'Más de 30 días',
+    }),
     agesLate: (n) =>
       n === 1
-        ? '1 caso lleva más de 30 días abierto.'
-        : `${formatNumber(n)} casos llevan más de 30 días abiertos.`,
-    timesTitle: 'Tiempos de atención',
-    timesSub: 'Mediana y p90 en horas · n = casos con ambas fechas',
-    crossTitle: 'Por problema y estado',
-    crossSub: 'Cuántos reportes de cada tipo hay en cada grupo de estado',
+        ? '1 reporte lleva más de 30 días sin resolver.'
+        : `${formatNumber(n)} reportes llevan más de 30 días sin resolver.`,
   }),
   queueMore: 'Más',
   queueEmptyReview: 'Todo al día. No hay reportes pendientes de revisión.',

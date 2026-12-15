@@ -8,6 +8,7 @@ import { createPhoto } from './photo.js';
 import { categoryLabel } from './categories.js';
 import { ui, staffError, formatDate, t } from './i18n.js';
 import { formatCoordinate } from './locale.js';
+import { historyList } from './report-extras.js';
 
 /** Standalone, cancellable report view. Report strings are never interpreted as HTML.
  * @param {HTMLElement} root
@@ -117,8 +118,8 @@ export function createReportPage(
         ],
       ])
         metadata.append(element('dt', '', label), element('dd', '', value));
-      // No status history: the portal only receives verified photos, so the
-      // verifier steps and staff moderation trail are not shown (UI_AUDIT 33).
+      // Short public history (UI audit A9): municipal steps only, no verifier steps,
+      // staff names or internal notes.
       const controls = element('section', 'staff-actions');
       actions = createStaffActions(controls, {
         report,
@@ -132,7 +133,7 @@ export function createReportPage(
       const evidence = element('div', 'report-evidence');
       evidence.append(details, metadata);
       const handling = element('div', 'report-handling');
-      handling.append(controls);
+      handling.append(historyList(report), controls);
       const layout = element('div', 'report-layout');
       layout.append(evidence, handling);
       root.replaceChildren(back, navigation, layout, location);

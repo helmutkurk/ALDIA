@@ -37,12 +37,20 @@ export function watchTheme(onChange = () => {}) {
   const storage = (event) => {
     if (event.key === THEME_KEY || event.key === null) sync();
   };
+  // Paper is white: print in the light theme, then restore (UI audit A12).
+  const beforePrint = () => {
+    document.documentElement.dataset.theme = 'light';
+  };
   media?.addEventListener('change', apply);
+  window.addEventListener('beforeprint', beforePrint);
+  window.addEventListener('afterprint', apply);
   window.addEventListener('storage', storage);
   window.addEventListener('aldia-theme-change', sync);
   apply();
   return () => {
     media?.removeEventListener('change', apply);
+    window.removeEventListener('beforeprint', beforePrint);
+    window.removeEventListener('afterprint', apply);
     window.removeEventListener('storage', storage);
     window.removeEventListener('aldia-theme-change', sync);
   };
