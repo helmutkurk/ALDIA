@@ -49,6 +49,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   // Keep the visit's highlights after clearing the navigation badge. Opening
   // a detail or leaving the tab acknowledges the corresponding visual marker.
   final _updatedIds = <String>{};
+  // Reports whose state changed are listed first for the whole visit, even
+  // after opening one clears its «Actualizado» marker, so the list does not
+  // reshuffle under the person's finger. Cleared when leaving the tab.
+  final _changedFirstIds = <String>{};
   bool _draftsLoading = true;
   bool _draftsFailed = false;
   int _draftLoadGeneration = 0;
@@ -89,7 +93,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   @override
   void didUpdateWidget(MyReportsScreen old) {
     super.didUpdateWidget(old);
-    if (!widget.active) _updatedIds.clear();
+    if (!widget.active) {
+      _updatedIds.clear();
+      _changedFirstIds.clear();
+    }
     if ((!old.active && widget.active) ||
         old.reloadToken != widget.reloadToken) {
       _reloadSent();
@@ -104,6 +111,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     await Future<void>.value();
     if (mounted && widget.active && generation == _sentLoadGeneration) {
       _updatedIds.addAll(repository.local.changedOwnIds);
+      _changedFirstIds.addAll(repository.local.changedOwnIds);
       try {
         await repository.local.markMineOpened();
       } catch (_) {
@@ -113,6 +121,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     final reports = await repository.mine();
     if (mounted && widget.active && generation == _sentLoadGeneration) {
       _updatedIds.addAll(repository.local.changedOwnIds);
+      _changedFirstIds.addAll(repository.local.changedOwnIds);
       try {
         await repository.local.markMineSeen(reports);
       } catch (_) {
@@ -518,7 +527,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                       ),
                     )
                   else
-                    for (final report in sent)
+                    for (final report in changedFirst(sent, _changedFirstIds))
                       Padding(
                         padding: const EdgeInsets.only(bottom: AldiaSpace.s),
                         child: ReportTile(
@@ -811,3 +820,10 @@ class _EmptyState extends StatelessWidget {
     onAction: onStart,
   );
 }
+
+/// [reports] with those in [changedIds] first; both groups keep their order.
+@visibleForTesting
+List<Report> changedFirst(List<Report> reports, Set<String> changedIds) => [
+  ...reports.where((report) => changedIds.contains(report.id)),
+  ...reports.where((report) => !changedIds.contains(report.id)),
+];
