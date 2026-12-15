@@ -22,6 +22,7 @@ import 'explore_query.dart';
 import 'explore_reports.dart';
 import 'home_landing.dart';
 import 'home_navigation.dart';
+import 'location_prompt.dart';
 
 /// Nearby reports as a map or a list, with filters and the report button.
 class HomeScreen extends StatefulWidget {
@@ -44,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _mineToken = 0;
 
   DraftRecord? _draft;
+  int _locationToken = 0;
 
   @override
   void initState() {
@@ -57,8 +59,18 @@ class _HomeScreenState extends State<HomeScreen> {
     unawaited(_loadDraft());
     unawaited(_observeMine());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(showChangelogIfNeeded(context, widget.changelog));
+      if (mounted) unawaited(_openPrompts());
     });
+  }
+
+  /// One at a time: «Novedades» first, then the location prompt.
+  Future<void> _openPrompts() async {
+    await showChangelogIfNeeded(context, widget.changelog);
+    if (!mounted) return;
+    if (await showLocationPromptIfNeeded(context) && mounted) {
+      // Recenter the Inicio map preview on the new position.
+      setState(() => _locationToken++);
+    }
   }
 
   @override
@@ -131,7 +143,8 @@ class _HomeScreenState extends State<HomeScreen> {
               )
             : Landing(
                 resolved: _resolved,
-                reloadToken: _mineToken,
+                // Both only grow, so the sum changes whenever either does.
+                reloadToken: _mineToken + _locationToken,
                 onExplore: () => setState(() => _exploring = true),
                 onReport: _startReport,
               ),

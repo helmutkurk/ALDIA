@@ -26,8 +26,18 @@ abstract interface class LocationDiagnostics {
   Future<void> openSettings();
 }
 
+/// Reads the permission state without showing the system dialog.
+abstract interface class LocationPermissionCheck {
+  /// True when the app has no permission yet but may still ask for it.
+  Future<bool> canAskPermission();
+}
+
 class GeolocatorLocationService
-    implements LocationService, LocationDiagnostics, LastKnownLocation {
+    implements
+        LocationService,
+        LocationDiagnostics,
+        LastKnownLocation,
+        LocationPermissionCheck {
   const GeolocatorLocationService();
 
   @override
@@ -44,6 +54,15 @@ class GeolocatorLocationService
 
   @override
   Future<LatLng?> currentPosition() async => (await locate()).position;
+
+  @override
+  Future<bool> canAskPermission() async {
+    try {
+      return await Geolocator.checkPermission() == LocationPermission.denied;
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   Future<void> openSettings() async {
