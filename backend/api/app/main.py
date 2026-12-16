@@ -1,6 +1,7 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from uuid import uuid4
 
 import httpx
 from fastapi import FastAPI, Request
@@ -11,7 +12,7 @@ from starlette.exceptions import HTTPException
 from app.config import Settings
 from app.db import Database
 from app.dependencies import Services
-from app.logging_config import configure_logging
+from app.logging_config import configure_logging, safe_exception_fields
 from app.middleware import (
     SECURITY_HEADERS,
     SecurityMiddleware,
@@ -163,11 +164,22 @@ def create_app(
 
     @app.exception_handler(Exception)
     async def internal_error(request: Request, _exc: Exception) -> JSONResponse:
-        logger.error("API request failed")
+        request_id = str(uuid4())
+        logger.error(
+            "API request failed",
+            extra={
+                "request_fields": {
+                    "route": getattr(request.scope.get("route"), "path", "unmatched"),
+                    "request_id": request_id,
+                    **safe_exception_fields(type(_exc), _exc.__traceback__),
+                }
+            },
+        )
         # Starlette's outer error handler sits outside the CORS middleware.
         # Add allowed-origin headers here so browsers can read the error envelope.
         origin = request.headers.get("origin")
         headers: dict[str, str] = dict(SECURITY_HEADERS)
+        headers["X-Request-ID"] = request_id
         if origin is not None:
             if origin in config.allowed_origins:
                 headers.update(

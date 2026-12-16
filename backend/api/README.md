@@ -109,6 +109,10 @@ server commands disable access logs because query strings can include a bbox;
 configure reverse proxies to avoid logging coordinates as well.
 Application records are JSON lines; request records include only method, route
 template, status and elapsed milliseconds, without IP, raw URL, body or identity.
+Unexpected errors also log a generated request ID, exception type and traceback
+code locations only, without exception messages, source lines or local values.
+The 500 response includes that ID in `X-Request-ID`. A Uvicorn logger filter
+removes raw exceptions before server handlers format or propagate their records.
 All responses carry `nosniff`, `no-referrer` and restrictive API Permissions-Policy
 headers; supplied server commands disable the Uvicorn server banner.
 Public report/login POSTs share the configurable in-memory per-IP budget above;
