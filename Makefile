@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 COMPOSE ?= docker compose
 
-.PHONY: help up down logs ps check api-check verifier-check portal-check app-check portal-dev api-dev verifier-dev app-run
+.PHONY: help up down logs ps check api-check verifier-check portal-check website-check app-check portal-dev api-dev verifier-dev app-run
 
 help: ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -18,7 +18,7 @@ logs: ## Follow the stack logs
 ps: ## Show running services
 	$(COMPOSE) ps
 
-check: api-check verifier-check portal-check app-check ## Lint and test everything
+check: api-check verifier-check portal-check website-check app-check ## Lint and test everything
 
 api-check: ## Lint and test backend/api
 	$(MAKE) -C backend/api lint test
@@ -28,6 +28,9 @@ verifier-check: ## Lint and test backend/verifier
 
 portal-check: ## Lint, format check, test and build the portal
 	cd portal && npm run check
+
+website-check: ## Lint, format check, test and build the website
+	cd website && npm run check
 
 app-check: ## Analyze and test the Flutter app
 	cd app && mise exec -- flutter analyze && mise exec -- flutter test
