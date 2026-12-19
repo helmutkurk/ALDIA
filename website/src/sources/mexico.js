@@ -8,7 +8,7 @@ export const mexicoSources = [
       value: '257,214',
       label: 'baches atendidos de octubre de 2024 a agosto de 2025',
     },
-    note: 'El apartado «Programa Bachetón» informa 257 mil 214 baches atendidos en 217 vialidades, del 5 de octubre de 2024 al 30 de agosto de 2025. Es actividad reportada para ese periodo, no el total de un año calendario, un inventario de baches pendientes ni una medición de durabilidad. No se desagrega entre 2024 y 2025 ni se calcula un promedio mensual.',
+    note: 'El apartado «Programa Bachetón» informa 257 mil 214 baches atendidos del 5 de octubre de 2024 al 30 de agosto de 2025. Es actividad reportada para ese periodo, no el total de un año calendario, un inventario de baches pendientes ni una medición de durabilidad. No se desagrega entre 2024 y 2025 ni se calcula un promedio mensual.',
   },
   {
     title: 'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 476–477',

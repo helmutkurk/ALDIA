@@ -449,8 +449,8 @@ export default {
   'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 262–263':
     'Mexico City Government — First Report 2024–2025, pp. 262–263',
   'Programa Bachetón en Ciudad de México': 'Bachetón program in Mexico City',
-  'El apartado «Programa Bachetón» informa 257 mil 214 baches atendidos en 217 vialidades, del 5 de octubre de 2024 al 30 de agosto de 2025. Es actividad reportada para ese periodo, no el total de un año calendario, un inventario de baches pendientes ni una medición de durabilidad. No se desagrega entre 2024 y 2025 ni se calcula un promedio mensual.':
-    'The Bachetón section reports 257,214 potholes addressed on 217 roads, from October 5, 2024 to August 30, 2025. This is reported activity for that period, not a calendar-year total, an inventory of outstanding potholes or a durability measure. It is not broken down between 2024 and 2025, and no monthly average is calculated.',
+  'El apartado «Programa Bachetón» informa 257 mil 214 baches atendidos del 5 de octubre de 2024 al 30 de agosto de 2025. Es actividad reportada para ese periodo, no el total de un año calendario, un inventario de baches pendientes ni una medición de durabilidad. No se desagrega entre 2024 y 2025 ni se calcula un promedio mensual.':
+    'The Bachetón section reports 257,214 potholes addressed from October 5, 2024 to August 30, 2025. This is reported activity for that period, not a calendar-year total, an inventory of outstanding potholes or a durability measure. It is not broken down between 2024 and 2025, and no monthly average is calculated.',
   'baches atendidos de octubre de 2024 a agosto de 2025':
     'potholes addressed from October 2024 to August 2025',
   'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 476–477':
