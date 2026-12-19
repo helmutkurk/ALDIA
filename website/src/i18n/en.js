@@ -5,7 +5,7 @@ export default {
   'Descargar la app': 'Get the app',
   'Portal municipal': 'Municipal portal',
   'Sigamos la conversación': "Let's talk",
-  '¿Su municipalidad': 'Would your municipality',
+  '¿Su {government}': 'Would your municipality',
   'quiere probar AlDía?': 'like to try AlDía?',
   'Estamos construyendo una forma de conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.':
     'We are building a way to connect citizen evidence with municipal work. Learn about the project and discuss a trial with us.',
@@ -110,8 +110,8 @@ export default {
     'Read the status, even without color.',
   '«Verificado» significa que pasó las comprobaciones disponibles. No prueba la autenticidad de la escena ni sustituye una inspección técnica.':
     '“Verified” means the report passed the available checks. It does not prove the scene is authentic or replace a technical inspection.',
-  'Para municipalidades': 'For municipalities',
-  'El trabajo tiene': 'Every task has',
+  'Para {governments}': 'For municipalities',
+  'El trabajo de su {government} tiene': 'Every task has',
   'responsable e historial.': 'an owner and a history.',
   'El portal reúne distintos problemas urbanos para que su equipo decida qué atender, a quién asignarlo y cómo comunicar el avance.':
     'The portal brings different urban problems together so your team can choose what to address, who to assign, and how to share progress.',
@@ -302,7 +302,7 @@ export default {
   Menú: 'Menu',
   Problema: 'Problem',
   Solución: 'Solution',
-  Municipalidades: 'Municipalities',
+  '{governmentPlural}': 'Municipalities',
   Equipo: 'Team',
   'Ciudad por definir': 'City to be confirmed',
   'Borrador regional': 'Regional draft',
@@ -390,4 +390,94 @@ export default {
     'Reviewing the location and evidence helps explain the problem before intervention. This story is illustrative.',
   'Historia ilustrativa de Guatemala. Las cifras y las normas de esta edición corresponden a Bogotá y Colombia.':
     'Illustrative story set in Guatemala. Figures and laws in this edition refer to Bogotá and Colombia.',
+
+  // Public-space categories and editions — Codex, 2026-12-19.
+  'Reportes del espacio público': 'Public space reports',
+  'Problemas del espacio público. Una foto para empezar.':
+    'Public space problems. Start with a photo.',
+  'Baches, banquetas, tragantes sin tapa, alumbrado dañado, grafiti y accesibilidad: envía una foto con ubicación y sigue el estado del reporte. AlDía está en desarrollo; la verificación usa comprobaciones heurísticas.':
+    'Potholes, sidewalks, open drains, broken street lighting, graffiti and accessibility: send a photo with its location and follow the report status. AlDía is in development; verification uses heuristic checks.',
+  'Un ejemplo: un bache': 'One example: a pothole',
+  'De una rampa dañada al alumbrado {placeIndefinite}: queremos conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.':
+    'From a damaged ramp to neighborhood lighting: we want to connect citizen evidence with municipal work. Explore the project and talk to us about a trial.',
+  'Banquetas en mal estado, tragantes sin tapa o rampas dañadas necesitan atención. Recibir el reporte, comprobarlo y saber qué pasó después son trabajos distintos.':
+    'A broken sidewalk, an open drain or a damaged ramp needs attention. Receiving a report, checking it and knowing what happened next are different tasks.',
+  'AlDía conecta reportes de baches, banquetas, tragantes, alumbrado, grafiti y accesibilidad con el trabajo municipal: revisar la evidencia, organizar la atención y conservar las decisiones.':
+    'AlDía connects reports of potholes, sidewalks, drains, lighting, graffiti and accessibility with municipal work: reviewing evidence, organizing attention and keeping a record of decisions.',
+  'Reporta baches, banquetas, tragantes sin tapa, alumbrado dañado, grafiti o problemas de accesibilidad con foto, ubicación y categoría. Añade una descripción si hace falta y consulta el estado.':
+    'Report potholes, sidewalks, open drains, broken street lighting, graffiti or accessibility problems with a photo, location and category. Add a description if needed and check the status.',
+  'De los baches a las rampas y el alumbrado: el portal muestra los reportes en un mapa para que su equipo priorice la atención, cambie estados y publique avances.':
+    'From potholes to ramps and lighting: the portal shows reports on a map so your team can prioritize attention, change statuses and publish progress.',
+  'Imagen ilustrativa de Guatemala · Producto con datos de demostración':
+    'Guatemala illustration · Product with demonstration data',
+  'Edición regional': 'Regional edition',
+  borrador: 'draft',
+  'Ciudad de México': 'Mexico City',
+  '¿Qué puedes reportar?': 'What can you report?',
+  'Problemas cotidianos del espacio público, con foto y ubicación.':
+    'Everyday public space problems, with a photo and location.',
+  'Estas son las seis categorías que la app admite hoy.':
+    'These are the six categories the app supports today.',
+  Accesibilidad: 'Accessibility',
+  'Banqueta en mal estado': 'Damaged sidewalk',
+  Bache: 'Pothole',
+  Grafiti: 'Graffiti',
+  Tragante: 'Drain',
+  Lámpara: 'Street light',
+  Movilidad: 'Mobility',
+  'Espacio público': 'Public space',
+  Servicios: 'Services',
+  'Rampa dañada en el cruce {placeOf}.':
+    'Damaged ramp at the neighborhood crossing.',
+  'Banqueta con losas rotas frente al parque.':
+    'Broken sidewalk slabs in front of the park.',
+  'Bache en la calle de acceso {placeTo}.':
+    'Pothole on the neighborhood access street.',
+  'Grafiti en el muro de un espacio público.':
+    'Graffiti on a wall in a public space.',
+  'Tragante sin tapa junto al cruce.':
+    'Drain with a missing cover beside the crossing.',
+  'Alumbrado apagado en la calle del parque.':
+    'Street lighting out on the street by the park.',
+  'Vista de Ciudad de Guatemala.': 'View of Guatemala City.',
+  'Historia ilustrativa de Guatemala; no documenta una intervención en esta ciudad.':
+    'Illustrative story from Guatemala; it does not document work in this city.',
+  'Reporta problemas del espacio público: baches, banquetas, tragantes, alumbrado, grafiti y accesibilidad. Fotos verificadas y seguimiento municipal.':
+    'Report public space problems: potholes, sidewalks, drains, lighting, graffiti and accessibility. Verified photos and municipal follow-up.',
+
+  // Optional Mexico source translations — Codex, 2026-12-19.
+  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 262–263':
+    'Mexico City Government — First Report 2024–2025, pp. 262–263',
+  'Programa Bachetón en Ciudad de México': 'Bachetón program in Mexico City',
+  'El apartado «Programa Bachetón» informa 257 mil 214 baches atendidos en 217 vialidades, del 5 de octubre de 2024 al 30 de agosto de 2025. Es actividad reportada para ese periodo, no el total de un año calendario, un inventario de baches pendientes ni una medición de durabilidad. No se desagrega entre 2024 y 2025 ni se calcula un promedio mensual.':
+    'The Bachetón section reports 257,214 potholes addressed on 217 roads, from October 5, 2024 to August 30, 2025. This is reported activity for that period, not a calendar-year total, an inventory of outstanding potholes or a durability measure. It is not broken down between 2024 and 2025, and no monthly average is calculated.',
+  'baches atendidos de octubre de 2024 a agosto de 2025':
+    'potholes addressed from October 2024 to August 2025',
+  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 476–477':
+    'Mexico City Government — First Report 2024–2025, pp. 476–477',
+  'Solicitudes ciudadanas en Ciudad de México':
+    'Citizen requests in Mexico City',
+  'El párrafo inmediatamente anterior a la gráfica 7.4 informa 724 mil solicitudes recibidas por el SUAC de octubre de 2024 a agosto de 2025. Se conserva la precisión publicada. Incluye distintos temas y canales: no cuenta solo baches, llamadas a 311, personas únicas ni reparaciones terminadas. No es un total anual. La cifra corresponde al texto general del SUAC, no a la suma de las categorías seleccionadas de la gráfica ni al apartado de App CDMX.':
+    'The paragraph immediately before chart 7.4 reports 724 thousand requests received by SUAC from October 2024 to August 2025. The published precision is retained. It includes different topics and channels: it does not count only potholes, calls to 311, unique people or completed repairs. It is not an annual total. The figure comes from the general SUAC text, not the sum of selected categories in the chart or the App CDMX section.',
+  'solicitudes SUAC de octubre de 2024 a agosto de 2025':
+    'SUAC requests from October 2024 to August 2025',
+  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 478–479':
+    'Mexico City Government — First Report 2024–2025, pp. 478–479',
+  'Mantenimiento del alumbrado público en Ciudad de México':
+    'Public lighting maintenance in Mexico City',
+  'En «Gobierno en territorio», el balance de servicios urbanos de octubre de 2024 a agosto de 2025 informa mantenimiento de 180 mil luminarias. Es mantenimiento reportado, no un conteo de luminarias averiadas, reparaciones verificadas individualmente o equipos nuevos; estos últimos se mencionan por separado. No es un total de año calendario ni un indicador de baches.':
+    'The Gobierno en territorio section reports maintenance of 180 thousand street lights in its urban services balance from October 2024 to August 2025. This is reported maintenance, not a count of broken lights, individually verified repairs or new equipment; new equipment is mentioned separately. It is not a calendar-year total or a pothole indicator.',
+  'luminarias con mantenimiento de octubre de 2024 a agosto de 2025':
+    'street lights maintained from October 2024 to August 2025',
+  'Congreso CDMX — Ley de Obras Públicas de la Ciudad de México, artículo 58':
+    'Mexico City Congress — Public Works Law of Mexico City, article 58',
+  'Garantías de obra pública bajo la ley local de Ciudad de México':
+    'Public works guarantees under Mexico City local law',
+  'La compilación del Congreso indica última reforma del 15 de marzo de 2024. El artículo 58 mantiene la responsabilidad del contratista por vicios ocultos y otras responsabilidades conforme al contrato, aun después de la recepción formal. Para obra y servicios relacionados establece garantía durante doce meses, constituida antes de la recepción, por el 10 % del monto total ejercido en la obra; permite conservar la garantía de cumplimiento ajustada a ese porcentaje bajo las condiciones del artículo. Son reglas de garantía contractual, no una cifra de reparaciones ni un cobro automático por una fotografía ciudadana. El artículo contempla reglas especiales para proyectos integrales, plantas industriales y equipos especializados; no se les atribuye aquí el plazo general.':
+    'The Congress compilation lists its latest amendment as March 15, 2024. Article 58 retains contractor liability for latent defects and other contractual responsibilities even after formal acceptance. For works and related services, it establishes a twelve-month guarantee, constituted before acceptance, for 10% of the total amount spent on the works; it allows the performance guarantee to be retained and adjusted to that percentage under the article’s conditions. These are contractual guarantee rules, not a repair count or an automatic charge triggered by a citizen photo. The article contains special rules for comprehensive projects, industrial plants and specialized equipment; the general term is not attributed to those cases.',
+  'Qué mide esta cifra': 'What this figure measures',
+  País: 'Country',
+  'Foto:': 'Photo:',
+  'vía Wikimedia Commons (recortada y redimensionada).':
+    'via Wikimedia Commons (cropped and resized).',
 };

@@ -5,7 +5,7 @@ export default {
   'Descargar la app': 'Descargar la app',
   'Portal municipal': 'Portal municipal',
   'Sigamos la conversación': 'Sigamos la conversación',
-  '¿Su municipalidad': '¿Su municipalidad',
+  '¿Su {government}': '¿Su {government}',
   'quiere probar AlDía?': 'quiere probar AlDía?',
   'Estamos construyendo una forma de conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.':
     'Estamos construyendo una forma de conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.',
@@ -110,8 +110,8 @@ export default {
     'El estado se lee, también sin color.',
   '«Verificado» significa que pasó las comprobaciones disponibles. No prueba la autenticidad de la escena ni sustituye una inspección técnica.':
     '«Verificado» significa que pasó las comprobaciones disponibles. No prueba la autenticidad de la escena ni sustituye una inspección técnica.',
-  'Para municipalidades': 'Para municipalidades',
-  'El trabajo tiene': 'El trabajo tiene',
+  'Para {governments}': 'Para {governments}',
+  'El trabajo de su {government} tiene': 'El trabajo de su {government} tiene',
   'responsable e historial.': 'responsable e historial.',
   'El portal reúne distintos problemas urbanos para que su equipo decida qué atender, a quién asignarlo y cómo comunicar el avance.':
     'El portal reúne distintos problemas urbanos para que su equipo decida qué atender, a quién asignarlo y cómo comunicar el avance.',
@@ -303,7 +303,7 @@ export default {
   Menú: 'Menú',
   Problema: 'Problema',
   Solución: 'Solución',
-  Municipalidades: 'Municipalidades',
+  '{governmentPlural}': '{governmentPlural}',
   Equipo: 'Equipo',
   'Ciudad por definir': 'Ciudad por definir',
   'Borrador regional': 'Borrador regional',
@@ -391,4 +391,93 @@ export default {
     'Revisar el lugar y la evidencia permite comprender el problema antes de intervenir. Esta historia es ilustrativa.',
   'Historia ilustrativa de Guatemala. Las cifras y las normas de esta edición corresponden a Bogotá y Colombia.':
     'Historia ilustrativa de Guatemala. Las cifras y las normas de esta edición corresponden a Bogotá y Colombia.',
+
+  // Public-space categories and editions — Codex, 2026-12-19.
+  'Reportes del espacio público': 'Reportes del espacio público',
+  'Problemas del espacio público. Una foto para empezar.':
+    'Problemas del espacio público. Una foto para empezar.',
+  'Baches, banquetas, tragantes sin tapa, alumbrado dañado, grafiti y accesibilidad: envía una foto con ubicación y sigue el estado del reporte. AlDía está en desarrollo; la verificación usa comprobaciones heurísticas.':
+    'Baches, banquetas, tragantes sin tapa, alumbrado dañado, grafiti y accesibilidad: envía una foto con ubicación y sigue el estado del reporte. AlDía está en desarrollo; la verificación usa comprobaciones heurísticas.',
+  'Un ejemplo: un bache': 'Un ejemplo: un bache',
+  'De una rampa dañada al alumbrado {placeIndefinite}: queremos conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.':
+    'De una rampa dañada al alumbrado {placeIndefinite}: queremos conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.',
+  'Banquetas en mal estado, tragantes sin tapa o rampas dañadas necesitan atención. Recibir el reporte, comprobarlo y saber qué pasó después son trabajos distintos.':
+    'Banquetas en mal estado, tragantes sin tapa o rampas dañadas necesitan atención. Recibir el reporte, comprobarlo y saber qué pasó después son trabajos distintos.',
+  'AlDía conecta reportes de baches, banquetas, tragantes, alumbrado, grafiti y accesibilidad con el trabajo municipal: revisar la evidencia, organizar la atención y conservar las decisiones.':
+    'AlDía conecta reportes de baches, banquetas, tragantes, alumbrado, grafiti y accesibilidad con el trabajo municipal: revisar la evidencia, organizar la atención y conservar las decisiones.',
+  'Reporta baches, banquetas, tragantes sin tapa, alumbrado dañado, grafiti o problemas de accesibilidad con foto, ubicación y categoría. Añade una descripción si hace falta y consulta el estado.':
+    'Reporta baches, banquetas, tragantes sin tapa, alumbrado dañado, grafiti o problemas de accesibilidad con foto, ubicación y categoría. Añade una descripción si hace falta y consulta el estado.',
+  'De los baches a las rampas y el alumbrado: el portal muestra los reportes en un mapa para que su equipo priorice la atención, cambie estados y publique avances.':
+    'De los baches a las rampas y el alumbrado: el portal muestra los reportes en un mapa para que su equipo priorice la atención, cambie estados y publique avances.',
+  'Imagen ilustrativa de Guatemala · Producto con datos de demostración':
+    'Imagen ilustrativa de Guatemala · Producto con datos de demostración',
+  'Edición regional': 'Edición regional',
+  borrador: 'borrador',
+  'Ciudad de México': 'Ciudad de México',
+  '¿Qué puedes reportar?': '¿Qué puedes reportar?',
+  'Problemas cotidianos del espacio público, con foto y ubicación.':
+    'Problemas cotidianos del espacio público, con foto y ubicación.',
+  'Estas son las seis categorías que la app admite hoy.':
+    'Estas son las seis categorías que la app admite hoy.',
+  Accesibilidad: 'Accesibilidad',
+  'Banqueta en mal estado': 'Banqueta en mal estado',
+  Bache: 'Bache',
+  Grafiti: 'Grafiti',
+  Tragante: 'Tragante',
+  Lámpara: 'Lámpara',
+  Movilidad: 'Movilidad',
+  'Espacio público': 'Espacio público',
+  Servicios: 'Servicios',
+  'Rampa dañada en el cruce {placeOf}.': 'Rampa dañada en el cruce {placeOf}.',
+  'Banqueta con losas rotas frente al parque.':
+    'Banqueta con losas rotas frente al parque.',
+  'Bache en la calle de acceso {placeTo}.':
+    'Bache en la calle de acceso {placeTo}.',
+  'Grafiti en el muro de un espacio público.':
+    'Grafiti en el muro de un espacio público.',
+  'Tragante sin tapa junto al cruce.': 'Tragante sin tapa junto al cruce.',
+  'Alumbrado apagado en la calle del parque.':
+    'Alumbrado apagado en la calle del parque.',
+  'Vista de Ciudad de Guatemala.': 'Vista de Ciudad de Guatemala.',
+  'Historia ilustrativa de Guatemala; no documenta una intervención en esta ciudad.':
+    'Historia ilustrativa de Guatemala; no documenta una intervención en esta ciudad.',
+  'Reporta problemas del espacio público: baches, banquetas, tragantes, alumbrado, grafiti y accesibilidad. Fotos verificadas y seguimiento municipal.':
+    'Reporta problemas del espacio público: baches, banquetas, tragantes, alumbrado, grafiti y accesibilidad. Fotos verificadas y seguimiento municipal.',
+
+  // Optional Mexico source translations — Codex, 2026-12-19.
+  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 262–263':
+    'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 262–263',
+  'Programa Bachetón en Ciudad de México':
+    'Programa Bachetón en Ciudad de México',
+  'El apartado «Programa Bachetón» informa 257 mil 214 baches atendidos en 217 vialidades, del 5 de octubre de 2024 al 30 de agosto de 2025. Es actividad reportada para ese periodo, no el total de un año calendario, un inventario de baches pendientes ni una medición de durabilidad. No se desagrega entre 2024 y 2025 ni se calcula un promedio mensual.':
+    'El apartado «Programa Bachetón» informa 257 mil 214 baches atendidos en 217 vialidades, del 5 de octubre de 2024 al 30 de agosto de 2025. Es actividad reportada para ese periodo, no el total de un año calendario, un inventario de baches pendientes ni una medición de durabilidad. No se desagrega entre 2024 y 2025 ni se calcula un promedio mensual.',
+  'baches atendidos de octubre de 2024 a agosto de 2025':
+    'baches atendidos de octubre de 2024 a agosto de 2025',
+  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 476–477':
+    'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 476–477',
+  'Solicitudes ciudadanas en Ciudad de México':
+    'Solicitudes ciudadanas en Ciudad de México',
+  'El párrafo inmediatamente anterior a la gráfica 7.4 informa 724 mil solicitudes recibidas por el SUAC de octubre de 2024 a agosto de 2025. Se conserva la precisión publicada. Incluye distintos temas y canales: no cuenta solo baches, llamadas a 311, personas únicas ni reparaciones terminadas. No es un total anual. La cifra corresponde al texto general del SUAC, no a la suma de las categorías seleccionadas de la gráfica ni al apartado de App CDMX.':
+    'El párrafo inmediatamente anterior a la gráfica 7.4 informa 724 mil solicitudes recibidas por el SUAC de octubre de 2024 a agosto de 2025. Se conserva la precisión publicada. Incluye distintos temas y canales: no cuenta solo baches, llamadas a 311, personas únicas ni reparaciones terminadas. No es un total anual. La cifra corresponde al texto general del SUAC, no a la suma de las categorías seleccionadas de la gráfica ni al apartado de App CDMX.',
+  'solicitudes SUAC de octubre de 2024 a agosto de 2025':
+    'solicitudes SUAC de octubre de 2024 a agosto de 2025',
+  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 478–479':
+    'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 478–479',
+  'Mantenimiento del alumbrado público en Ciudad de México':
+    'Mantenimiento del alumbrado público en Ciudad de México',
+  'En «Gobierno en territorio», el balance de servicios urbanos de octubre de 2024 a agosto de 2025 informa mantenimiento de 180 mil luminarias. Es mantenimiento reportado, no un conteo de luminarias averiadas, reparaciones verificadas individualmente o equipos nuevos; estos últimos se mencionan por separado. No es un total de año calendario ni un indicador de baches.':
+    'En «Gobierno en territorio», el balance de servicios urbanos de octubre de 2024 a agosto de 2025 informa mantenimiento de 180 mil luminarias. Es mantenimiento reportado, no un conteo de luminarias averiadas, reparaciones verificadas individualmente o equipos nuevos; estos últimos se mencionan por separado. No es un total de año calendario ni un indicador de baches.',
+  'luminarias con mantenimiento de octubre de 2024 a agosto de 2025':
+    'luminarias con mantenimiento de octubre de 2024 a agosto de 2025',
+  'Congreso CDMX — Ley de Obras Públicas de la Ciudad de México, artículo 58':
+    'Congreso CDMX — Ley de Obras Públicas de la Ciudad de México, artículo 58',
+  'Garantías de obra pública bajo la ley local de Ciudad de México':
+    'Garantías de obra pública bajo la ley local de Ciudad de México',
+  'La compilación del Congreso indica última reforma del 15 de marzo de 2024. El artículo 58 mantiene la responsabilidad del contratista por vicios ocultos y otras responsabilidades conforme al contrato, aun después de la recepción formal. Para obra y servicios relacionados establece garantía durante doce meses, constituida antes de la recepción, por el 10 % del monto total ejercido en la obra; permite conservar la garantía de cumplimiento ajustada a ese porcentaje bajo las condiciones del artículo. Son reglas de garantía contractual, no una cifra de reparaciones ni un cobro automático por una fotografía ciudadana. El artículo contempla reglas especiales para proyectos integrales, plantas industriales y equipos especializados; no se les atribuye aquí el plazo general.':
+    'La compilación del Congreso indica última reforma del 15 de marzo de 2024. El artículo 58 mantiene la responsabilidad del contratista por vicios ocultos y otras responsabilidades conforme al contrato, aun después de la recepción formal. Para obra y servicios relacionados establece garantía durante doce meses, constituida antes de la recepción, por el 10 % del monto total ejercido en la obra; permite conservar la garantía de cumplimiento ajustada a ese porcentaje bajo las condiciones del artículo. Son reglas de garantía contractual, no una cifra de reparaciones ni un cobro automático por una fotografía ciudadana. El artículo contempla reglas especiales para proyectos integrales, plantas industriales y equipos especializados; no se les atribuye aquí el plazo general.',
+  'Qué mide esta cifra': 'Qué mide esta cifra',
+  País: 'País',
+  'Foto:': 'Foto:',
+  'vía Wikimedia Commons (recortada y redimensionada).':
+    'vía Wikimedia Commons (recortada y redimensionada).',
 };

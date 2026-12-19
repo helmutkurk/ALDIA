@@ -1,7 +1,7 @@
 # Regional hero photos
 
-Paths: `co/hero.webp` and `mx/hero.webp`. Guatemala currently uses the existing
-AI illustration at `../k0-portada.webp`.
+Paths: `gt/hero.webp`, `co/hero.webp` and `mx/hero.webp` now exist. Each photograph
+has its source, license, attribution and alt text in the README beside it.
 
 Use a representative city view, landscape 16:9, at least 1600 × 900 pixels,
 WebP, preferably under 250 KB. Avoid identifiable people, plates and private
