@@ -453,22 +453,6 @@ export default {
     'El apartado «Programa Bachetón» informa 257 mil 214 baches atendidos del 5 de octubre de 2024 al 30 de agosto de 2025. Es actividad reportada para ese periodo, no el total de un año calendario, un inventario de baches pendientes ni una medición de durabilidad. No se desagrega entre 2024 y 2025 ni se calcula un promedio mensual.',
   'baches atendidos de octubre de 2024 a agosto de 2025':
     'baches atendidos de octubre de 2024 a agosto de 2025',
-  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 476–477':
-    'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 476–477',
-  'Solicitudes ciudadanas en Ciudad de México':
-    'Solicitudes ciudadanas en Ciudad de México',
-  'El párrafo inmediatamente anterior a la gráfica 7.4 informa 724 mil solicitudes recibidas por el SUAC de octubre de 2024 a agosto de 2025. Se conserva la precisión publicada. Incluye distintos temas y canales: no cuenta solo baches, llamadas a 311, personas únicas ni reparaciones terminadas. No es un total anual. La cifra corresponde al texto general del SUAC, no a la suma de las categorías seleccionadas de la gráfica ni al apartado de App CDMX.':
-    'El párrafo inmediatamente anterior a la gráfica 7.4 informa 724 mil solicitudes recibidas por el SUAC de octubre de 2024 a agosto de 2025. Se conserva la precisión publicada. Incluye distintos temas y canales: no cuenta solo baches, llamadas a 311, personas únicas ni reparaciones terminadas. No es un total anual. La cifra corresponde al texto general del SUAC, no a la suma de las categorías seleccionadas de la gráfica ni al apartado de App CDMX.',
-  'solicitudes SUAC de octubre de 2024 a agosto de 2025':
-    'solicitudes SUAC de octubre de 2024 a agosto de 2025',
-  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 478–479':
-    'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 478–479',
-  'Mantenimiento del alumbrado público en Ciudad de México':
-    'Mantenimiento del alumbrado público en Ciudad de México',
-  'En «Gobierno en territorio», el balance de servicios urbanos de octubre de 2024 a agosto de 2025 informa mantenimiento de 180 mil luminarias. Es mantenimiento reportado, no un conteo de luminarias averiadas, reparaciones verificadas individualmente o equipos nuevos; estos últimos se mencionan por separado. No es un total de año calendario ni un indicador de baches.':
-    'En «Gobierno en territorio», el balance de servicios urbanos de octubre de 2024 a agosto de 2025 informa mantenimiento de 180 mil luminarias. Es mantenimiento reportado, no un conteo de luminarias averiadas, reparaciones verificadas individualmente o equipos nuevos; estos últimos se mencionan por separado. No es un total de año calendario ni un indicador de baches.',
-  'luminarias con mantenimiento de octubre de 2024 a agosto de 2025':
-    'luminarias con mantenimiento de octubre de 2024 a agosto de 2025',
   'Congreso CDMX — Ley de Obras Públicas de la Ciudad de México, artículo 58':
     'Congreso CDMX — Ley de Obras Públicas de la Ciudad de México, artículo 58',
   'Garantías de obra pública bajo la ley local de Ciudad de México':

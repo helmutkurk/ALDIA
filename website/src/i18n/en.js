@@ -453,22 +453,6 @@ export default {
     'The Bachetón section reports 257,214 potholes addressed from October 5, 2024 to August 30, 2025. This is reported activity for that period, not a calendar-year total, an inventory of outstanding potholes or a durability measure. It is not broken down between 2024 and 2025, and no monthly average is calculated.',
   'baches atendidos de octubre de 2024 a agosto de 2025':
     'potholes addressed from October 2024 to August 2025',
-  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 476–477':
-    'Mexico City Government — First Report 2024–2025, pp. 476–477',
-  'Solicitudes ciudadanas en Ciudad de México':
-    'Citizen requests in Mexico City',
-  'El párrafo inmediatamente anterior a la gráfica 7.4 informa 724 mil solicitudes recibidas por el SUAC de octubre de 2024 a agosto de 2025. Se conserva la precisión publicada. Incluye distintos temas y canales: no cuenta solo baches, llamadas a 311, personas únicas ni reparaciones terminadas. No es un total anual. La cifra corresponde al texto general del SUAC, no a la suma de las categorías seleccionadas de la gráfica ni al apartado de App CDMX.':
-    'The paragraph immediately before chart 7.4 reports 724 thousand requests received by SUAC from October 2024 to August 2025. The published precision is retained. It includes different topics and channels: it does not count only potholes, calls to 311, unique people or completed repairs. It is not an annual total. The figure comes from the general SUAC text, not the sum of selected categories in the chart or the App CDMX section.',
-  'solicitudes SUAC de octubre de 2024 a agosto de 2025':
-    'SUAC requests from October 2024 to August 2025',
-  'Jefatura de Gobierno — Primer Informe 2024–2025, pp. 478–479':
-    'Mexico City Government — First Report 2024–2025, pp. 478–479',
-  'Mantenimiento del alumbrado público en Ciudad de México':
-    'Public lighting maintenance in Mexico City',
-  'En «Gobierno en territorio», el balance de servicios urbanos de octubre de 2024 a agosto de 2025 informa mantenimiento de 180 mil luminarias. Es mantenimiento reportado, no un conteo de luminarias averiadas, reparaciones verificadas individualmente o equipos nuevos; estos últimos se mencionan por separado. No es un total de año calendario ni un indicador de baches.':
-    'The Gobierno en territorio section reports maintenance of 180 thousand street lights in its urban services balance from October 2024 to August 2025. This is reported maintenance, not a count of broken lights, individually verified repairs or new equipment; new equipment is mentioned separately. It is not a calendar-year total or a pothole indicator.',
-  'luminarias con mantenimiento de octubre de 2024 a agosto de 2025':
-    'street lights maintained from October 2024 to August 2025',
   'Congreso CDMX — Ley de Obras Públicas de la Ciudad de México, artículo 58':
     'Mexico City Congress — Public Works Law of Mexico City, article 58',
   'Garantías de obra pública bajo la ley local de Ciudad de México':
