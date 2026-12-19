@@ -314,7 +314,7 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  if (!result) ...[
+                  if (!result && c.step != FlowStep.review) ...[
                     SummaryRow(controller: c),
                     const SizedBox(height: 24),
                   ],

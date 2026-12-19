@@ -124,6 +124,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(
+      find.text('Referencia: ${detailId.substring(0, 8).toUpperCase()}'),
+      findsOneWidget,
+    );
+    expect(find.textContaining(detailId), findsNothing);
     expect(find.text(S.timeline), findsOneWidget);
     expect(find.text('Cuadrilla asignada'), findsOneWidget);
     expect(find.textContaining('secret-staff-text'), findsNothing);
@@ -150,8 +155,11 @@ void main() {
     expect(find.text(S.duplicateOfTitle), findsOneWidget);
     await tester.tap(find.text(S.viewMainReport));
     await tester.pumpAndSettle();
-    expect(find.text(mainId, findRichText: true), findsNothing);
-    expect(find.textContaining(mainId), findsOneWidget);
+    expect(find.textContaining(mainId), findsNothing);
+    expect(
+      find.textContaining(mainId.substring(0, 8).toUpperCase()),
+      findsOneWidget,
+    );
   });
 
   testWidgets('nearby similar reports are hinted when not a duplicate', (

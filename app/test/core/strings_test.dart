@@ -64,6 +64,15 @@ void main() {
     expect(english.text('an unknown API value'), 'an unknown API value');
   });
 
+  test('citizen references are short and uppercase in both languages', () {
+    const id = 'abcdef12-3456-4789-8123-123456789abc';
+    expect(S.reference(id), 'Referencia: ABCDEF12');
+    expect(const LocalizedStrings('es').reference(id), 'Referencia: ABCDEF12');
+    expect(english.reference(id), 'Reference: ABCDEF12');
+    expect(S.reference('ab12'), 'Referencia: AB12');
+    expect(english.reference(''), 'Reference: ');
+  });
+
   group('S.age', () {
     final now = DateTime(2026, 12, 2, 12);
 
