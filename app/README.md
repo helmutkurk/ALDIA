@@ -222,6 +222,30 @@ Release signing never falls back to Android's debug key. `android/key.properties
 real signing files and credentials are ignored. No account or signing credential is needed for the debug APK or
 the unsigned iOS workflow.
 
+## Web preview
+
+A browser build of the same app, for technical testing from any phone (including iPhone) through a link. It is
+not a release target: store builds stay native. Build it with the API on the same origin, served under `/app/`:
+
+```bash
+make web API_BASE_URL=https://<host>/api PUBLIC_PORTAL_URL=https://<host>/
+```
+
+The output in `build/web` is static; serve it at `https://<host>/app/` next to the API (same origin, so no CORS
+change). `--no-web-resources-cdn` bundles the CanvasKit renderer instead of loading it from Google's CDN.
+
+Differences from the native app:
+
+- Drafts and the offline queue live in browser storage (`PreferencesDraftStore`), not in app files. Safari allows
+  about 5 MB per site, enough for a few photo drafts; a write that does not fit is handled like any failed save.
+  Clearing website data removes them.
+- The camera opens through the browser's file input. The picker re-encodes the photo at 1280 px, which drops EXIF;
+  the verifier accepts missing EXIF (`exif_missing`) and checks freshness against the capture time the app sends.
+- No native share sheet (the link is copied) and no haptics. The session uses browser secure storage, which needs
+  HTTPS or `localhost`.
+- Web icons in `web/icons/` are rendered from the Android launcher icon (navy background, A with check), not from
+  `scripts/generate_icons.py`.
+
 ## Checks
 
 ```bash
