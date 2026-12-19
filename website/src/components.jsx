@@ -104,7 +104,7 @@ export function SourceRef({ number, source = sources[number - 1] }) {
       href={source.url}
       aria-label={t('Fuente {number}: {title}', {
         number,
-        title: t(source.title),
+        title: t(source.title, {}, false),
       })}
     >
       [{number}]
@@ -115,7 +115,8 @@ export function SourceRef({ number, source = sources[number - 1] }) {
 export function Sources() {
   const { t } = useT();
   const site = useSite();
-  const references = site.sources.length ? site.sources : [sources[1]];
+  const references = site.sources;
+  if (!references.length) return null;
   return (
     <aside className="sources" aria-label={t('Fuentes públicas')}>
       <h2>{t('Fuentes y alcance de las cifras')}</h2>
@@ -125,14 +126,8 @@ export function Sources() {
             key={source.title}
             value={site.code !== 'gt' ? index + 1 : sources.indexOf(source) + 1}
           >
-            <a href={source.url}>{t(source.title)}</a>
-            <p>
-              {t(
-                site.sources.length
-                  ? source.note
-                  : 'Fuente de la historia ilustrativa de Guatemala; no aporta cifras para esta edición regional.',
-              )}
-            </p>
+            <a href={source.url}>{t(source.title, {}, false)}</a>
+            <p>{t(source.note, {}, false)}</p>
           </li>
         ))}
       </ol>
@@ -249,8 +244,13 @@ export function Story() {
   );
 }
 
+// Spanish sources write thousands as "724 mil"; English readers get 724,000.
+export function localizedMetricValue(value, language) {
+  return language === 'en' ? value.replace(/^(\d+) mil$/, '$1,000') : value;
+}
+
 export function Problem() {
-  const { t } = useT();
+  const { t, language } = useT();
   const site = useSite();
   return (
     <>
@@ -264,7 +264,7 @@ export function Problem() {
         </h2>
         <p>
           {t(
-            'Recibir una solicitud, comprobarla y saber qué pasó después son trabajos distintos.',
+            'Banquetas en mal estado, tragantes sin tapa o rampas dañadas necesitan atención. Recibir el reporte, comprobarlo y saber qué pasó después son trabajos distintos.',
           )}
         </p>
       </div>
@@ -285,19 +285,22 @@ export function Problem() {
                         : 'Atención ciudadana en Ciudad de Guatemala'),
                   )}
                 </p>
-                <strong>{source.metric.value}</strong>
-                <h3>{t(source.metric.label)}</h3>
-                <p>
-                  {t(source.note)}{' '}
-                  <SourceRef
-                    source={source}
-                    number={
-                      site.code !== 'gt'
-                        ? sourceIndex + 1
-                        : sources.indexOf(source) + 1
-                    }
-                  />
-                </p>
+                <strong>
+                  {localizedMetricValue(source.metric.value, language)}
+                </strong>
+                <h3>{t(source.metric.label, {}, false)}</h3>
+                <details>
+                  <summary>{t('Qué mide esta cifra')}</summary>
+                  <p>{t(source.note, {}, false)}</p>
+                </details>
+                <SourceRef
+                  source={source}
+                  number={
+                    site.code !== 'gt'
+                      ? sourceIndex + 1
+                      : sources.indexOf(source) + 1
+                  }
+                />
               </article>
             );
           })
@@ -316,7 +319,7 @@ export function Problem() {
         <h3>{t('El espacio que queremos cubrir')}</h3>
         <p>
           {t(
-            'AlDía busca conectar reportes de baches, luminarias, basura, tragantes y banquetas con el trabajo municipal: comprobar la evidencia disponible, asignar responsables y conservar las decisiones.',
+            'AlDía conecta reportes de baches, banquetas, tragantes, alumbrado, grafiti y accesibilidad con el trabajo municipal: revisar la evidencia, organizar la atención y conservar las decisiones.',
           )}
         </p>
         <p>
@@ -365,7 +368,7 @@ export function Solution() {
           <h3>{t('App ciudadana')}</h3>
           <p>
             {t(
-              'Reporta baches, luminarias, basura, tragantes o banquetas con foto, ubicación, categoría y una descripción opcional. Consulta el estado de tu reporte.',
+              'Reporta baches, banquetas, tragantes abiertos, alumbrado dañado, grafiti o problemas de accesibilidad con foto, ubicación y categoría. Añade una descripción si hace falta y consulta el estado.',
             )}
           </p>
           <a
@@ -482,14 +485,14 @@ export function Municipalities({ config }) {
   return (
     <div className="municipal-layout">
       <div>
-        <p className="kicker">{t('Para municipalidades')}</p>
+        <p className="kicker">{t('Para {governments}')}</p>
         <h2>
-          {t('El trabajo tiene')}{' '}
+          {t('El trabajo de su {government} tiene')}{' '}
           <span className="heading-muted">{t('responsable e historial.')}</span>
         </h2>
         <p>
           {t(
-            'El portal reúne distintos problemas urbanos para que su equipo decida qué atender, a quién asignarlo y cómo comunicar el avance.',
+            'De los baches a las rampas y el alumbrado: el portal muestra los reportes en un mapa para que su equipo priorice la atención, cambie estados y publique avances.',
           )}
         </p>
         <ConfigLink url={config.portal}>{t('Portal municipal')}</ConfigLink>

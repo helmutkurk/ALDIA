@@ -821,7 +821,7 @@ input[type='range'] {
 }
 .header-actions .button {
   padding-inline: 18px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 16px;
   font-size: 0.75rem;
   gap: 8px;
@@ -844,7 +844,6 @@ main:has(.home) {
   display: grid;
   color: #fff;
   min-height: min(100svh, 920px);
-  max-height: 920px;
   align-items: end;
   overflow: clip;
   background: #0b2a40;
@@ -864,8 +863,8 @@ main:has(.home) {
   z-index: -1;
   background: linear-gradient(
     180deg,
-    rgb(11 42 64 / 5%) 10%,
-    rgb(11 42 64 / 25%) 35%,
+    rgb(11 42 64 / 72%) 10%,
+    rgb(11 42 64 / 72%) 35%,
     rgb(6 23 35 / 90%) 100%
   );
 }
@@ -926,11 +925,14 @@ main:has(.home) {
   margin-top: 16px;
 }
 .hero-caption {
-  position: absolute;
+  position: relative;
+  order: 2;
+  padding: 12px 20px;
+  background: #0b2a40;
+  overflow-wrap: anywhere;
   font-size: 0.65rem;
   color: #fff;
-  right: max(24px, calc((100% - 1248px) / 2));
-  bottom: 16px;
+  max-width: 100%;
 }
 .hero-stage {
   position: relative;
@@ -1091,7 +1093,6 @@ main:has(.home) {
 .story-enhanced .story-visual {
   display: block;
   height: calc(100svh - 104px);
-  max-height: 920px;
   position: sticky;
   top: 104px;
   z-index: -1;
@@ -1192,7 +1193,7 @@ main:has(.home) {
   width: min(460px, 44%);
   padding: 36px;
   border-radius: 20px;
-  background: rgb(255 255 255 / 62%);
+  background: rgb(255 255 255 / 94%);
   border: 1px solid rgb(255 255 255 / 40%);
   backdrop-filter: blur(20px) saturate(150%);
   box-shadow: 0 20px 60px rgb(11 42 64 / 16%);
@@ -2004,7 +2005,8 @@ main:has(.home) {
     font-size: 0.82rem;
   }
   .hero .actions {
-    flex-wrap: nowrap;
+    flex-direction: column;
+    align-items: stretch;
   }
   .hero .actions > * {
     flex: 1;
@@ -2023,10 +2025,7 @@ main:has(.home) {
     margin-top: 8px;
   }
   .hero-caption {
-    left: 20px;
-    right: 20px;
-    bottom: 14px;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
   .story-section {
     padding-bottom: 0;
@@ -2204,7 +2203,7 @@ main:has(.home) {
     margin-bottom: 12px;
   }
   .hero-story-link {
-    min-height: 40px;
+    min-height: 44px;
     margin-top: 4px;
   }
 }
@@ -2381,7 +2380,7 @@ main:has(.home) {
 @media (max-width: 480px) {
   .site-header .wordmark picture,
   .site-header .wordmark img {
-    width: 88px;
+    width: 112px;
   }
 }
 
@@ -2392,5 +2391,206 @@ main:has(.home) {
   }
   .menu-label {
     display: none;
+  }
+}
+
+/* Country editions and contrast corrections — Codex, 2026-12-19. */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.category-card {
+  min-width: 0;
+}
+.category-card svg {
+  color: var(--primary-dark);
+  margin-bottom: 20px;
+}
+.category-card .category-group {
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.category-card h3 {
+  overflow-wrap: anywhere;
+}
+.site-footer .edition-switch {
+  grid-column: 1 / -1;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.edition-switch .footer-label {
+  flex-basis: 100%;
+}
+.edition-switch a[aria-current] {
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+}
+.source-ref {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  vertical-align: middle;
+}
+.bento-app p {
+  color: #fff;
+}
+.hero-copy .button.outline {
+  background: #0b2a40;
+}
+.story-enhanced .story-card :focus-visible {
+  outline-color: #235e8f;
+}
+p,
+.legal-page li {
+  overflow-wrap: anywhere;
+}
+.legal-page p,
+.legal-page li,
+.technology-details p {
+  max-width: 72ch;
+}
+@media (max-width: 1000px) {
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .category-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero .actions .button {
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-enhanced .story-card {
+    background: var(--background);
+    color: var(--text);
+  }
+  .story-enhanced .phase,
+  .story-enhanced .source-ref {
+    color: var(--primary-dark);
+  }
+  .story-enhanced .story-card :focus-visible {
+    outline-color: var(--primary-dark);
+  }
+}
+
+/* Review refinements — Codex, 2026-12-19. */
+.category-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--primary-container);
+  color: var(--on-container);
+  margin-bottom: 16px;
+}
+.category-icon svg {
+  color: inherit;
+  margin: 0;
+}
+.metrics details {
+  color: #fff;
+  font-size: 0.9rem;
+}
+.metrics summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.edition-switch-desktop,
+.edition-switch-mobile {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.edition-switch .edition-label {
+  margin: 0 4px 0 0;
+  font-size: 0.75rem;
+}
+.edition-switch-desktop a,
+.edition-switch-mobile a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 0.75rem;
+  text-underline-offset: 4px;
+}
+.edition-switch-mobile {
+  display: none;
+}
+@media (max-width: 1250px) {
+  .edition-switch-desktop {
+    display: none;
+  }
+  .navigation-open .edition-switch-mobile {
+    display: flex;
+    width: 100%;
+  }
+  .edition-switch-mobile a {
+    min-width: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .categories-section {
+    padding-block: 48px;
+  }
+  .category-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .category-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+  }
+  .category-icon {
+    flex: 0 0 56px;
+    height: 56px;
+    margin: 0;
+  }
+  .category-copy {
+    min-width: 0;
+  }
+  .category-card .category-group {
+    font-size: 0.7rem;
+    margin-bottom: 2px;
+  }
+  .category-card h3 {
+    font-size: 1rem;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .category-card .category-example {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+/* Three regional figures sit on one row on wide screens. */
+@media (min-width: 1100px) {
+  .metrics:has(> article:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

@@ -1,5 +1,12 @@
 import { LanguageProvider, useT } from './i18n.jsx';
-import { SiteProvider, selectSite, useSite, hasSitePhoto } from './sites.js';
+import {
+  SiteProvider,
+  selectSite,
+  useSite,
+  hasSitePhoto,
+  sites,
+  regionalPhotoCredits,
+} from './sites.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { readConfig } from './config.js';
 import { team, teamPhotos } from './content.js';
@@ -17,13 +24,14 @@ import {
 } from './components.jsx';
 import Legal, { legalTitles } from './Legal.jsx';
 import Technology from './Technology.jsx';
+import Categories from './Categories.jsx';
 
 const navigation = [
   ['Historia', 'historia'],
   ['Problema', 'problema'],
   ['Solución', 'solucion'],
   ['Tecnología', 'tecnologia'],
-  ['Municipalidades', 'municipalidades'],
+  ['{governmentPlural}', 'municipalidades'],
   ['Equipo', 'equipo'],
 ];
 
@@ -92,6 +100,7 @@ function Header({ config }) {
               {t(label)}
             </a>
           ))}
+          <EditionSwitcher variant="mobile" />
           <div
             className="mobile-actions"
             onClick={(event) => {
@@ -109,6 +118,7 @@ function Header({ config }) {
             </ConfigLink>
           </div>
         </nav>
+        <EditionSwitcher variant="desktop" />
         <div className="language-switch" role="group" aria-label={t('Idioma')}>
           {['es', 'en'].map((code, index) => (
             <Fragment key={code}>
@@ -145,12 +155,12 @@ function Closing({ config }) {
     <div className="closing-inner container">
       <p className="kicker">{t('Sigamos la conversación')}</p>
       <h2>
-        {t('¿Su municipalidad')}{' '}
+        {t('¿Su {government}')}{' '}
         <span className="heading-muted">{t('quiere probar AlDía?')}</span>
       </h2>
       <p>
         {t(
-          'Estamos construyendo una forma de conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.',
+          'De una rampa dañada al alumbrado {placeIndefinite}: queremos conectar la evidencia ciudadana con el trabajo municipal. Conozca el proyecto y conversemos sobre una prueba.',
         )}
       </p>
       {config.email && (
@@ -178,18 +188,7 @@ function Home({ config }) {
   return (
     <div className="home" ref={root}>
       <section className="hero" aria-labelledby="hero-title">
-        <img
-          className="hero-image"
-          src={hasSitePhoto(site) ? site.hero : './img/k0-portada.webp'}
-          alt={t(
-            hasSitePhoto(site)
-              ? site.heroAlt
-              : 'Ilustración de una calle de Guatemala; imagen local pendiente.',
-          )}
-          fetchPriority="high"
-          width="1600"
-          height="900"
-        />
+        <HeroMedia site={site} />
         <div className="hero-content container">
           <div className="hero-copy">
             <p className="kicker">{t('De la calle a la solución')}</p>
@@ -199,18 +198,16 @@ function Home({ config }) {
               {site.draft && <> · {t('Borrador regional')}</>}
             </p>
             <h1 id="hero-title" tabIndex="-1">
-              {t(
-                'Problemas de la ciudad. Reportes con evidencia y seguimiento.',
-              )}
+              {t('Problemas del espacio público. Una foto para empezar.')}
             </h1>
             <p className="hero-subtitle">
               {t(
-                'Baches, luminarias, basura, tragantes y banquetas: una foto para comunicar el problema y un historial para seguirlo. AlDía es un proyecto en desarrollo; las comprobaciones son heurísticas y la foto de cierre sigue pendiente.',
+                'Baches, banquetas, tragantes sin tapa, alumbrado dañado, grafiti y accesibilidad: envía una foto con ubicación y sigue el estado del reporte. AlDía está en desarrollo; la verificación usa comprobaciones heurísticas.',
               )}
             </p>
             <AppLinks config={config} />
             <a className="hero-story-link" href="#/?seccion=historia">
-              {t('Conoce la vida de un bache ')}
+              {t('Un ejemplo: un bache')}
               <span aria-hidden="true">↓</span>
             </a>
           </div>
@@ -231,24 +228,13 @@ function Home({ config }) {
             </div>
           </div>
         </div>
-        <p className="hero-caption">
-          {hasSitePhoto(site)
-            ? t(
-                site.illustration
-                  ? 'Imagen ilustrativa · Producto con datos de demostración'
-                  : 'Foto de la ciudad · Producto con datos de demostración',
-              )
-            : t(
-                'Ilustración de Guatemala; foto local pendiente · Producto con datos de demostración',
-              )}
-          {hasSitePhoto(site) && site.photoCredit && <> · {site.photoCredit}</>}
-        </p>
       </section>
+      <Categories />
       <section id="historia" className="section story-section">
         <div className="section-heading container">
           <p className="kicker">{t('Una cuadra. Dos posibilidades.')}</p>
           <h2 tabIndex="-1">
-            {t('La vida de un bache.')}{' '}
+            {t('Un ejemplo: un bache')}{' '}
             <span className="heading-muted">
               {t('Una cuadra. Dos posibilidades.')}
             </span>
@@ -262,9 +248,7 @@ function Home({ config }) {
         {site.code !== 'gt' && (
           <p className="container regional-note">
             {t(
-              site.code === 'co'
-                ? 'Historia ilustrativa de Guatemala. Las cifras y las normas de esta edición corresponden a Bogotá y Colombia.'
-                : 'Historia ilustrativa de Guatemala. La fuente citada describe el proceso de esa ciudad.',
+              'Historia ilustrativa de Guatemala; no documenta una intervención en esta ciudad.',
             )}
           </p>
         )}
@@ -350,6 +334,87 @@ function Home({ config }) {
   );
 }
 
+// Edition media and navigation — Codex, 2026-12-19.
+export function HeroMedia({
+  site,
+  credits = regionalPhotoCredits,
+  available = hasSitePhoto(site),
+}) {
+  const { t, language } = useT();
+  const [failed, setFailed] = useState(false);
+  const photo = available && !failed;
+  const details = credits[site.code];
+  return (
+    <>
+      <img
+        className="hero-image"
+        src={photo ? site.hero : './img/k0-portada.webp'}
+        alt={
+          photo
+            ? (details?.alt?.[language] ?? t(site.heroAlt))
+            : t(
+                'Calle de Guatemala al atardecer, con casas de colores, baches y un volcán al fondo.',
+              )
+        }
+        fetchPriority="high"
+        width="1600"
+        height="900"
+        onError={() => setFailed(true)}
+      />
+      <p className="hero-caption">
+        {t(
+          photo
+            ? 'Foto de la ciudad · Producto con datos de demostración'
+            : 'Imagen ilustrativa de Guatemala · Producto con datos de demostración',
+        )}
+        {photo && details?.credit && (
+          <>
+            {' '}
+            · {t('Foto:')} {details.credit.author}, {details.credit.license},{' '}
+            {t('vía Wikimedia Commons (recortada y redimensionada).')}
+          </>
+        )}
+      </p>
+    </>
+  );
+}
+
+function EditionSwitcher({ variant = 'footer' }) {
+  const Element = variant === 'footer' ? 'nav' : 'div';
+  const site = useSite();
+  const { t, language } = useT();
+  return (
+    <Element
+      className={`edition-switch edition-switch-${variant}`}
+      role={variant === 'footer' ? undefined : 'group'}
+      aria-label={t('Edición regional')}
+    >
+      <p className={variant === 'footer' ? 'footer-label' : 'edition-label'}>
+        {t(variant === 'footer' ? 'Edición regional' : 'País')}
+      </p>
+      {Object.values(sites).map((edition) => {
+        const query = new URLSearchParams(window.location.search);
+        query.set('sitio', edition.code);
+        query.set('idioma', language);
+        return (
+          <a
+            key={edition.code}
+            href={`?${query}${window.location.hash || '#/'}`}
+            aria-current={edition.code === site.code ? 'true' : undefined}
+            aria-label={variant === 'footer' ? undefined : t(edition.country)}
+            title={t(edition.country)}
+          >
+            {variant === 'footer'
+              ? t(edition.country)
+              : edition.code.toUpperCase()}
+            {variant === 'footer' && edition.draft && ` (${t('borrador')})`}
+          </a>
+        );
+      })}
+    </Element>
+  );
+}
+
 function Footer({ config }) {
   const { t } = useT();
   return (
@@ -373,6 +438,7 @@ function Footer({ config }) {
           <a href="#/legal/terminos">{t('Términos de uso')}</a>
           <a href="#/legal/aviso">{t('Aviso legal')}</a>
         </nav>
+        <EditionSwitcher />
         <div className="footer-bottom">
           <span>{t('Equipo AlDía')}</span>
           <span>{t('Proyecto en desarrollo')}</span>
@@ -399,11 +465,19 @@ function AppContent({ config }) {
   useEffect(() => {
     const title =
       route.path === '/'
-        ? 'De la calle a la solución'
+        ? 'Reportes del espacio público'
         : route.path === '/tecnologia'
           ? 'Tecnología'
           : legalTitles[route.path.split('/')[2]] || 'Página no encontrada';
     document.title = `AlDía — ${t(title)}`;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute(
+        'content',
+        t(
+          'Reporta problemas del espacio público: baches, banquetas, tragantes, alumbrado, grafiti y accesibilidad. Fotos verificadas y seguimiento municipal.',
+        ),
+      );
   }, [route.path, language]);
 
   useEffect(() => {

@@ -61,9 +61,9 @@ metric values and labels are stored alongside their source, not invented in UI
 components. Guatemala shows citizen-service activity and one explicitly labeled
 pothole example. Colombia shows UMV pothole activity, Bogotá Te Escucha requests and the IDU
 road-condition category “poor”, with separate source limitations and Colombian
-guarantee rules. Mexico shows general text without numeric metrics.
-The original illustrative pothole story is unchanged in Spanish; regional drafts
-label it as Guatemala context; Colombia uses a generic inspection step without
+guarantee rules. Mexico uses its own optional source list and displays only metrics attached to those records; without records it shows general text without figures.
+The original illustrative pothole story remains as an example, with local vocabulary;
+regional drafts label it as Guatemala context; Colombia uses a generic inspection step without
 linking the Guatemala municipal procedure. Product screenshots remain Guatemala demo data,
 not evidence of deployments in other cities.
 
@@ -145,7 +145,7 @@ local vocabulary, sources and metric source indices (zero-based). Ownership:
 | ---- | ------------------------------- | -------- | ----------------------------------- |
 | `gt` | Guatemala / Ciudad de Guatemala | Isa      | Default edition                     |
 | `co` | Colombia / Bogotá               | Helmut   | DRAFT: Helmut must confirm the city |
-| `mx` | México / city to be confirmed   | Fernando | DRAFT                               |
+| `mx` | México / Ciudad de México       | Fernando | DRAFT: Fernando/Helmut must confirm |
 
 Select at build time without environment files:
 
@@ -161,14 +161,16 @@ uses `gt`. Follow hash links normally; the edition stays selected.
 To add a country:
 
 1. Add an entry in `src/sites.js`, including an owner, currency and draft status.
-2. Confirm the city and regional vocabulary with that owner. Spanish plurals for
-   local sidewalk/drain terms are applied by `useT()`; English uses US terms.
+2. Confirm the city and regional vocabulary with that owner. Spanish singulars and plurals for
+   local pothole, sidewalk, drain and place terms are applied by `useT()`; English uses US terms.
 3. Add a licensed representative image at `public/img/sites/<code>/hero.webp`,
-   accurate alt text, and a credit line in `photoCredit`. Follow the
+   accurate alt text, and localized alt text and visible credits in `src/regionalPhotos.js`
+   (`regionalPhotoCredits`, keyed by edition). Follow the
    [city image specification](public/img/sites/README.md). Images are detected at
    build time. Until then a clearly labeled Guatemala illustration is used.
-4. Add verifiable source records to a regional list in `src/content.js`, select those
-   records for the edition, and set its metric indices. Leave both lists empty
+4. Add verifiable source records to a regional list and select them in `src/sites.js`.
+   Mexico loads the optional `src/sources/mexico.js` export `mexicoSources` and
+   derives its metric indices from records with a `metric`. Leave both lists empty
    until sources exist. Do not copy Guatemala figures into another country.
 5. Add new display strings and alt text to both translation objects, then run
    `npm run check` and the external browser checklist.
@@ -176,7 +178,8 @@ To add a country:
 `src/i18n/es.js` and `src/i18n/en.js` are plain objects, keyed by Spanish source
 copy. `src/i18n.jsx` supplies `useT()` and a language provider without a library.
 Use `t(key, { name: value })` for interpolated strings. Spanish is the fallback;
-English browser language selects English initially. An explicit ES/EN choice
+English browser language selects English initially. An explicit `?idioma=es|en`
+choice takes precedence, so edition links retain language even without storage. An explicit ES/EN choice
 wins over browser language and is stored as `aldia-language` in localStorage.
 The switch exposes `aria-pressed` and updates `<html lang>` and page titles.
 Storage failure does not break it. Legal documents remain `lang="es"`; English
@@ -224,4 +227,36 @@ percentage is inferred. Bogotá Te Escucha publishes “645 thousand”; this pr
 is retained. No separate line-195 volume or monthly pothole average is claimed.
 The March 2026 pothole bulletin has an inconsistent accumulated total, so the
 annual UMV figure is taken from the November 2026 official balance instead.
-Bogotá remains a draft pending Helmut's city confirmation and a local photograph.
+Bogotá remains a draft pending Helmut's city confirmation and local image review.
+
+## Public-space categories and edition navigation (2026-12-19)
+
+Codex, 2026-12-19. Home now introduces all six supported API categories immediately
+following the hero, ordered as pothole, damaged sidewalk, open drain, street light,
+graffiti and accessibility. `src/Categories.jsx` follows the API IDs and groups; Spanish
+names and examples use each edition's vocabulary from `src/sites.js`. The pothole
+story is explicitly one illustrated example. Sources still describe their actual
+pothole or citizen-service scope; they do not quantify all six categories.
+
+The footer edition navigation lists Guatemala, Colombia and Mexico, marks the
+current edition with `aria-current`, and labels the latter two as drafts. Links
+keep the hash route (including section), other query parameters and ES/EN choice.
+All three editions can use `public/img/sites/<code>/hero.webp`; missing or failed
+photos fall back to the labeled Guatemala illustration. Optional credit and Mexico
+source modules are discovered with eager Vite globs, so builds also work before
+those files arrive. Rebuild after adding a module or photo.
+
+DOM tests use the existing Vitest / React DOM harness. Testing Library is not an
+installed dependency; this update adds none. Browser acceptance, including 390px
+layout and rendered contrast, still follows `VERIFICATION.md` outside the sandbox.
+
+## Browser review corrections (2026-12-19)
+
+Codex, 2026-12-19. Edition vocabulary includes contracted place phrases and local
+city-government names. Templates use those forms or gender-neutral descriptions.
+Header country links share the footer URLs, retaining route, query and language;
+on small screens they appear inside the menu. Category cards use tinted icons and
+compact horizontal rows up to 600px. Metric scope notes use native disclosures,
+with references always outside them. Photo credit author and license are separate
+from translated labels. Full-page tests cover all six country/language pairs;
+visual height and layout still need browser review outside the sandbox.

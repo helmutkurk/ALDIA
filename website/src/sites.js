@@ -2,20 +2,43 @@
 import { createContext, createElement, useContext } from 'react';
 import { colombiaSources, sources } from './content.js';
 
+// Optional files are supplied independently — Codex, 2026-12-19.
+const mexicoModule = import.meta.glob('./sources/mexico.js', { eager: true });
+const mexicoSources = mexicoModule['./sources/mexico.js']?.mexicoSources ?? [];
+const creditsModule = import.meta.glob('./regionalPhotos.js', { eager: true });
+export const regionalPhotoCredits =
+  creditsModule['./regionalPhotos.js']?.regionalPhotoCredits ?? {};
+
 export const sites = {
   gt: {
     code: 'gt',
     country: 'Guatemala',
     city: 'Ciudad de Guatemala',
     owner: 'Isa',
-    hero: './img/k0-portada.webp',
-    heroAlt:
-      'Calle de Guatemala al atardecer, con casas de colores, baches y un volcán al fondo.',
-    illustration: true,
+    hero: './img/sites/gt/hero.webp',
+    heroAlt: 'Vista de Ciudad de Guatemala.',
+    illustration: false,
     photoCredit: '',
     currency: 'GTQ',
     draft: false,
-    vocabulary: { banqueta: 'banqueta', tragante: 'tragante' },
+    vocabulary: {
+      bache: 'bache',
+      banqueta: 'banqueta',
+      tragante: 'tragante',
+      lámpara: 'lámpara / poste de luz',
+      plurals: { lámpara: 'lámparas / postes de luz' },
+      grafiti: 'grafiti',
+      rampa: 'rampa',
+      colonia: 'colonia',
+      government: { singular: 'municipalidad', plural: 'Municipalidades' },
+      place: {
+        withArticle: 'la colonia',
+        ofArticle: 'de la colonia',
+        toArticle: 'a la colonia',
+        indefinite: 'una colonia',
+      },
+      zona: 'zona',
+    },
     sources: [sources[1], sources[2]],
     metrics: [0, 1],
   },
@@ -31,14 +54,34 @@ export const sites = {
     photoCredit: '',
     currency: 'COP',
     draft: true,
-    vocabulary: { banqueta: 'andén', tragante: 'sumidero', colonia: 'barrio' },
+    vocabulary: {
+      bache: 'hueco',
+      banqueta: 'andén',
+      tragante: 'sumidero',
+      lámpara: 'poste de alumbrado / luminaria',
+      plurals: {
+        banqueta: 'andenes',
+        lámpara: 'postes de alumbrado / luminarias',
+      },
+      grafiti: 'grafiti',
+      rampa: 'rampa',
+      colonia: 'barrio',
+      government: { singular: 'alcaldía', plural: 'Alcaldías' },
+      place: {
+        withArticle: 'el barrio',
+        ofArticle: 'del barrio',
+        toArticle: 'al barrio',
+        indefinite: 'un barrio',
+      },
+      zona: 'localidad',
+    },
     sources: colombiaSources,
     metrics: [0, 1, 2],
   },
   mx: {
     code: 'mx',
     country: 'México',
-    city: '',
+    city: 'Ciudad de México', // DRAFT: Fernando/Helmut must confirm
     owner: 'Fernando',
     hero: './img/sites/mx/hero.webp',
     heroAlt: 'Vista de la ciudad en México.',
@@ -46,9 +89,28 @@ export const sites = {
     photoCredit: '',
     currency: 'MXN',
     draft: true,
-    vocabulary: { banqueta: 'banqueta', tragante: 'coladera' },
-    sources: [],
-    metrics: [],
+    vocabulary: {
+      bache: 'bache',
+      banqueta: 'banqueta',
+      tragante: 'coladera',
+      lámpara: 'luminaria / poste de luz',
+      plurals: { lámpara: 'luminarias / postes de luz' },
+      grafiti: 'grafiti',
+      rampa: 'rampa',
+      colonia: 'colonia',
+      government: { singular: 'gobierno local', plural: 'Gobiernos locales' },
+      place: {
+        withArticle: 'la colonia',
+        ofArticle: 'de la colonia',
+        toArticle: 'a la colonia',
+        indefinite: 'una colonia',
+      },
+      zona: 'alcaldía',
+    },
+    sources: mexicoSources,
+    metrics: mexicoSources.flatMap((source, index) =>
+      source.metric ? [index] : [],
+    ),
   },
 };
 
@@ -78,8 +140,5 @@ const regionalPhotos = import.meta.glob('/public/img/sites/*/hero.webp', {
   eager: true,
 });
 export function hasSitePhoto(site) {
-  return (
-    site.code === 'gt' ||
-    `/public/img/sites/${site.code}/hero.webp` in regionalPhotos
-  );
+  return `/public/img/sites/${site.code}/hero.webp` in regionalPhotos;
 }

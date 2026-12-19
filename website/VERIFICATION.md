@@ -76,14 +76,14 @@ the sandbox and record actual results here before visual acceptance.
 
 - Open `#/pitch`: it renders home; no pitch links or controls remain.
 - On desktop, confirm story text stays left, photos right throughout scrolling.
-  The glass cards use white at 62%, blur and saturation, a light border and soft
+  The glass cards use white at 94%, blur and saturation, a light border and soft
   shadow. On mobile, each step is followed by its static image.
 - Test reduced transparency and unsupported backdrop filtering: cards are solid.
   Test reduced motion both initially and while scrolling: static frames appear.
 - Confirm the Problem metrics form one brand-blue box with white text, labeled
   Guatemala context and a sourced pothole example. Verify no figure overlaps.
 - Preview `/?sitio=co#/` and `/?sitio=mx#/`: draft city labels, localized vocabulary,
-  general non-numeric metrics, labeled Guatemala fallback image and story.
+  edition-specific metrics where sourced, labeled Guatemala fallback image and story.
 - Switch ES/EN with keyboard. Check navigation, all sections, alt text, slider
   announcements, technology, not-found page and legal reference note. Reload:
   the chosen language remains; focus stays on the switch when toggling.
@@ -93,7 +93,7 @@ the sandbox and record actual results here before visual acceptance.
 - Check hero/header long English labels at 320px and 200% zoom, including menu
   dismissal with Escape and visible focus in both system appearances.
 - Body text in glass cards is navy `#0B2A40`. Its theoretical worst case over a
-  black backdrop with 62% white is above 4.5:1. White on the blue `#2A6FA8` metrics
+  black backdrop with 94% white is above 4.5:1. White on the blue `#2A6FA8` metrics
   band is also above 4.5:1. Measure actual rendering and every other text/focus
   treatment in the browser; DOM tests do not establish visual acceptance.
 
@@ -119,3 +119,29 @@ normal motion. Widths 390, 720 and 1440 px were tested in a same-origin iframe
 Not checked yet: light appearance, reduced motion, 200% zoom, screen reader and
 contrast measurements, narrow navigation menu, comparison slider, configured
 build-time links, and screenshot review at each width.
+
+## Country edition acceptance — pending external browser review
+
+Codex, 2026-12-19. With the preview running, repeat the widths and themes above
+for `/?sitio=gt#/`, `/?sitio=co#/` and `/?sitio=mx#/`:
+
+- The six category cards appear after the hero, with local names and examples.
+  Guatemala uses tragante; Colombia uses sumidero and andén; Mexico uses coladera.
+- Footer edition links mark the current edition and drafts. Change language,
+  navigate to technology or a home section, then switch edition: route and
+  language remain selected, including when localStorage is blocked.
+- A supplied city photo has its localized alt and a visible credit. With a missing
+  or failed photo, the Guatemala illustration and its label appear instead.
+- Check the hero and credit at 200% zoom and 390px: neither clips nor overlaps.
+  Hero actions stack, category cards fit one column, and no page overflows.
+- Check keyboard focus on edition/source links and all controls. Check light/dark
+  contrast, including the blue app card and story with reduced motion enabled.
+
+No browser was launched in the sandbox for this update. External preview command:
+`npm run preview -- --host 127.0.0.1 --port 4173` (from `website/`).
+
+Static contrast calculation for the changed text treatments (not browser acceptance):
+light token pairs ≥5.33:1, dark token pairs ≥6.95:1; white on the fixed blue
+app/metrics cards 5.33:1; hero subtitle over the brightest possible photo through
+the 72% navy overlay 5.49:1; navy story text over 94% white on a black photo
+12.95:1. These calculations use WCAG relative luminance and sRGB compositing.

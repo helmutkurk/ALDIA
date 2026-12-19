@@ -1,8 +1,14 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App, { TeamAvatar } from './App.jsx';
-import { selectSite, SiteProvider, sites } from './sites.js';
+import App, { HeroMedia, TeamAvatar } from './App.jsx';
+import {
+  selectSite,
+  SiteProvider,
+  sites,
+  hasSitePhoto,
+  regionalPhotoCredits,
+} from './sites.js';
 import { languageStorageKey, LanguageProvider, useT } from './i18n.jsx';
 import es from './i18n/es.js';
 import en from './i18n/en.js';
@@ -61,7 +67,7 @@ function changeValue(selector, value) {
 
 describe('public navigation', () => {
   it.each([
-    ['#/', 'Problemas de la ciudad.'],
+    ['#/', 'Problemas del espacio público.'],
     ['#/tecnologia', 'Una arquitectura clara.'],
     ['#/legal/privacidad', 'Privacidad'],
     ['#/legal/terminos', 'Términos de uso'],
@@ -178,7 +184,7 @@ describe('retired pitch links', () => {
     window.history.replaceState(null, '', '#/pitch');
     mount();
     expect(container.querySelector('main h1').textContent).toContain(
-      'Problemas de la ciudad.',
+      'Problemas del espacio público.',
     );
     expect(document.activeElement).toBe(container.querySelector('main h1'));
     expect(container.querySelector('a[href="#/pitch"]')).toBeNull();
@@ -366,9 +372,9 @@ describe('language and regional editions', () => {
     expect(english.getAttribute('aria-pressed')).toBe('true');
     expect(languageButton('ES').getAttribute('aria-pressed')).toBe('false');
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('AlDía — From the street to a solution');
+    expect(document.title).toBe('AlDía — Public space reports');
     expect(container.querySelector('h1').textContent).toBe(
-      'City problems. Reports with evidence and follow-up.',
+      'Public space problems. Start with a photo.',
     );
     expect(container.querySelector('.menu-toggle').textContent).toContain(
       'Menu',
@@ -447,7 +453,7 @@ describe('language and regional editions', () => {
       'Colombia · Bogotá · Borrador regional',
     );
     expect(container.querySelector('.hero-subtitle').textContent).toContain(
-      'sumideros y andenes',
+      'Huecos, andenes, sumideros sin tapa',
     );
     expect(
       [...container.querySelectorAll('.metrics strong')].map(
@@ -476,11 +482,13 @@ describe('language and regional editions', () => {
       /LCE|artículo 67|15 %|18 meses|Muniguate|colonia|banquetas|tragantes/,
     );
     expect(sites.co.draft).toBe(true);
-    expect(
-      container.querySelector('.hero-image').getAttribute('src'),
-    ).toContain('k0-portada.webp');
+    expect(container.querySelector('.hero-image').getAttribute('src')).toBe(
+      hasSitePhoto(sites.co) ? sites.co.hero : './img/k0-portada.webp',
+    );
     expect(container.querySelector('.hero-caption').textContent).toContain(
-      'foto local pendiente',
+      hasSitePhoto(sites.co)
+        ? 'Foto de la ciudad'
+        : 'Imagen ilustrativa de Guatemala',
     );
     expect(container.querySelector('.regional-note').textContent).toContain(
       'Guatemala',
@@ -506,7 +514,7 @@ describe('language and regional editions', () => {
     );
     expect(container.textContent).not.toMatch(/LCE|18 months|15 %|Muniguate/);
     expect(container.querySelector('.hero-subtitle').textContent).toContain(
-      'drains, and sidewalks',
+      'Potholes, sidewalks, open drains',
     );
   });
 
@@ -538,17 +546,211 @@ describe('language and regional editions', () => {
     );
   });
 
-  it('keeps Mexico a draft without a city or numeric metrics', () => {
+  it('keeps Mexico a draft with a provisional city and edition-specific metrics', () => {
     window.history.replaceState(null, '', '/?sitio=mx#/');
     mount();
     expect(container.querySelector('.site-edition').textContent).toContain(
-      'México · Ciudad por definir · Borrador regional',
+      'México · Ciudad de México · Borrador regional',
     );
     expect(container.querySelector('.hero-subtitle').textContent).toContain(
-      'coladeras y banquetas',
+      'Baches, banquetas, coladeras sin tapa',
     );
-    expect(container.querySelector('.metrics').textContent).not.toMatch(/\d/);
+    expect(
+      [...container.querySelectorAll('.metrics strong')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(
+      sites.mx.metrics.map((index) => sites.mx.sources[index].metric.value),
+    );
   });
+
+  it.each([
+    ['gt', 'Tragante', 'Banqueta en mal estado', 'Bache'],
+    ['co', 'Sumidero', 'Andén en mal estado', 'Hueco'],
+    ['mx', 'Coladera', 'Banqueta en mal estado', 'Bache'],
+  ])(
+    'renders exactly the six supported categories for %s',
+    (code, drain, sidewalk, pothole) => {
+      window.history.replaceState(null, '', `/?sitio=${code}#/`);
+      mount();
+      const section = container.querySelector('#categorias');
+      expect(section.querySelector('h2').textContent).toBe(
+        '¿Qué puedes reportar?',
+      );
+      expect(
+        [...section.querySelectorAll('h3')].map((node) => node.textContent),
+      ).toEqual([
+        pothole,
+        sidewalk,
+        drain,
+        code === 'co'
+          ? 'Poste de alumbrado / luminaria'
+          : code === 'mx'
+            ? 'Luminaria / poste de luz'
+            : 'Lámpara / poste de luz',
+        'Grafiti',
+        'Accesibilidad',
+      ]);
+      expect(
+        [...section.querySelectorAll('.category-group')].map(
+          (node) => node.textContent,
+        ),
+      ).toEqual([
+        'Movilidad',
+        'Movilidad',
+        'Servicios',
+        'Servicios',
+        'Espacio público',
+        'Movilidad',
+      ]);
+      expect(section.querySelectorAll('svg[aria-hidden="true"]').length).toBe(
+        6,
+      );
+      expect(section.textContent).toContain(
+        'Estas son las seis categorías que la app admite hoy.',
+      );
+      expect(container.querySelector('.hero-subtitle').textContent).not.toMatch(
+        /basura/,
+      );
+      expect(container.querySelector('#historia h2').textContent).toContain(
+        code === 'co' ? 'Un ejemplo: un hueco' : 'Un ejemplo: un bache',
+      );
+      expect(container.querySelectorAll('h1').length).toBe(1);
+      act(() => languageButton('EN').click());
+      expect(
+        [...section.querySelectorAll('h3')].map((node) => node.textContent),
+      ).toEqual([
+        'Pothole',
+        'Damaged sidewalk',
+        'Drain',
+        'Street light',
+        'Graffiti',
+        'Accessibility',
+      ]);
+      expect(section.querySelector('.product-note').textContent).toBe(
+        'These are the six categories the app supports today.',
+      );
+    },
+  );
+
+  it.each(['gt', 'co', 'mx'])(
+    'links all editions from %s while preserving the route and language',
+    (code) => {
+      window.history.replaceState(
+        null,
+        '',
+        `/?sitio=${code}&idioma=en#/tecnologia`,
+      );
+      mount();
+      const links = [...container.querySelectorAll('.edition-switch-footer a')];
+      expect(links.map((link) => link.textContent)).toEqual([
+        'Guatemala',
+        'Colombia (draft)',
+        'Mexico (draft)',
+      ]);
+      links.forEach((link, index) => {
+        const edition = ['gt', 'co', 'mx'][index];
+        const url = new URL(link.href);
+        expect(url.searchParams.get('sitio')).toBe(edition);
+        expect(url.searchParams.get('idioma')).toBe('en');
+        expect(url.hash).toBe('#/tecnologia');
+        expect(link.getAttribute('aria-current')).toBe(
+          edition === code ? 'true' : null,
+        );
+      });
+      expect(document.documentElement.lang).toBe('en');
+    },
+  );
+
+  it('uses the explicit link language even when local storage is blocked', () => {
+    window.history.replaceState(null, '', '/?sitio=mx&idioma=en#/');
+    vi.spyOn(window.Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('Blocked');
+    });
+    mount();
+    expect(document.documentElement.lang).toBe('en');
+    expect(container.querySelector('h1').textContent).toBe(
+      'Public space problems. Start with a photo.',
+    );
+  });
+
+  it.each(
+    ['gt', 'co', 'mx'].flatMap((code) =>
+      ['es', 'en'].map((language) => [code, language]),
+    ),
+  )('renders a provided hero credit for %s in %s', (code, language) => {
+    window.localStorage.setItem(languageStorageKey, language);
+    const credits = {
+      [code]: {
+        credit: { author: 'Synthetic test credit', license: 'CC0' },
+        alt: { es: 'Vista de prueba', en: 'Test view' },
+      },
+    };
+    mount(
+      <LanguageProvider>
+        <HeroMedia site={sites[code]} credits={credits} available />
+      </LanguageProvider>,
+    );
+    const image = container.querySelector('img');
+    expect(image.getAttribute('src')).toBe(sites[code].hero);
+    expect(image.alt).toBe(language === 'es' ? 'Vista de prueba' : 'Test view');
+    expect(container.querySelector('.hero-caption').textContent).toContain(
+      'Synthetic test credit',
+    );
+    act(() => image.dispatchEvent(new window.Event('error')));
+    expect(image.getAttribute('src')).toBe('./img/k0-portada.webp');
+    expect(container.querySelector('.hero-caption').textContent).toContain(
+      language === 'es'
+        ? 'Imagen ilustrativa de Guatemala'
+        : 'Guatemala illustration',
+    );
+    expect(container.textContent).not.toContain('Synthetic test credit');
+  });
+
+  it.each(['gt', 'co', 'mx'])(
+    'uses the optional real photo metadata for %s when supplied',
+    (code) => {
+      window.history.replaceState(null, '', `/?sitio=${code}#/`);
+      mount();
+      const details = regionalPhotoCredits[code];
+      const photo = hasSitePhoto(sites[code]);
+      expect(container.querySelector('.hero-image').getAttribute('src')).toBe(
+        photo ? sites[code].hero : './img/k0-portada.webp',
+      );
+      if (photo && details) {
+        expect(container.querySelector('.hero-image').alt).toBe(details.alt.es);
+        expect(container.querySelector('.hero-caption').textContent).toContain(
+          details.credit.author,
+        );
+        act(() => languageButton('EN').click());
+        expect(container.querySelector('.hero-image').alt).toBe(details.alt.en);
+      } else {
+        expect(container.querySelector('.hero-caption').textContent).toContain(
+          photo ? 'Foto de la ciudad' : 'Imagen ilustrativa de Guatemala',
+        );
+      }
+    },
+  );
+
+  it.each(['co', 'mx'])(
+    'never shows Guatemalan law in the %s edition',
+    (code) => {
+      window.history.replaceState(null, '', `/?sitio=${code}#/`);
+      mount();
+      for (const route of [
+        '#/',
+        '#/tecnologia',
+        '#/legal/privacidad',
+        '#/legal/terminos',
+        '#/legal/aviso',
+      ]) {
+        changeHash(route);
+        expect(container.textContent).not.toMatch(
+          /LCE|artículo 67|15 %|18 meses|Muniguate/,
+        );
+      }
+    },
+  );
 
   it('selects a known preview before the build site and defaults safely', () => {
     expect(selectSite('?sitio=co', 'mx')).toBe(sites.co);
@@ -618,5 +820,203 @@ describe('team portraits', () => {
     act(() => photo.dispatchEvent(new window.Event('error')));
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('.avatar').textContent).toBe('HK');
+  });
+});
+
+// Full-page regional copy regression checks — Codex, 2026-12-19.
+describe('reviewed edition copy and controls', () => {
+  const editions = ['gt', 'co', 'mx'].flatMap((code) =>
+    ['es', 'en'].map((language) => [code, language]),
+  );
+  it.each(editions)(
+    'renders grammatical, localized copy for %s/%s',
+    (code, language) => {
+      window.history.replaceState(
+        null,
+        '',
+        `/?sitio=${code}&idioma=${language}#/`,
+      );
+      mount();
+      const text = container.textContent;
+      expect(text).not.toMatch(
+        /de la barrio|la barrio|el colonia|del colonia|a la barrio|una barrio|andenes rotas|huecos rotas|la hueco|una hueco|luzs|\{\w+\}/i,
+      );
+      const categories = container.querySelector('#categorias');
+      expect(
+        [...categories.querySelectorAll('[data-category]')].map(
+          (card) => card.dataset.category,
+        ),
+      ).toEqual([
+        'pothole',
+        'sidewalk',
+        'open_drain',
+        'street_light',
+        'graffiti',
+        'accessibility',
+      ]);
+      if (language === 'es') {
+        const { government, place } = sites[code].vocabulary;
+        expect(
+          container.querySelector(
+            '.navigation a[href="#/?seccion=municipalidades"]',
+          ).textContent,
+        ).toBe(government.plural);
+        expect(
+          container.querySelector('#municipalidades .kicker').textContent,
+        ).toBe(`Para ${government.plural.toLowerCase()}`);
+        expect(
+          container.querySelector('#municipalidades h2').textContent,
+        ).toContain(government.singular);
+        expect(container.querySelector('.closing h2').textContent).toBe(
+          `¿Su ${government.singular} quiere probar AlDía?`,
+        );
+        expect(
+          categories.querySelector('[data-category="accessibility"]')
+            .textContent,
+        ).toContain(`cruce ${place.ofArticle}`);
+        expect(
+          categories.querySelector('[data-category="pothole"]').textContent,
+        ).toContain(`acceso ${place.toArticle}`);
+        expect(
+          container.querySelector('.closing p:not(.kicker)').textContent,
+        ).toContain(place.indefinite);
+        expect(categories.textContent).toContain(
+          code === 'co' ? 'Andén' : 'Banqueta',
+        );
+        for (const heading of container.querySelectorAll('h1,h2,h3')) {
+          if (heading.textContent.includes('?'))
+            expect(heading.textContent).toContain('¿');
+          if (heading.textContent.includes('!'))
+            expect(heading.textContent).toContain('¡');
+        }
+      } else {
+        expect(categories.querySelector('h2').textContent).toBe(
+          'What can you report?',
+        );
+        expect(categories.textContent).not.toMatch(
+          /banqueta|andén|hueco|tragante|coladera|rampa|grafiti|alumbrado/i,
+        );
+        expect(container.querySelector('.hero-caption').textContent).toContain(
+          'Photo:',
+        );
+        expect(
+          container.querySelector('.hero-caption').textContent,
+        ).not.toMatch(/Foto:|vía|recortada|redimensionada/);
+        expect(
+          container.querySelector('.site-edition').textContent,
+        ).not.toMatch(/México|Ciudad de|Borrador/);
+      }
+      for (const [index, card] of [
+        ...container.querySelectorAll('.metrics article'),
+      ].entries()) {
+        const source = sites[code].sources[sites[code].metrics[index]];
+        const details = card.querySelector('details');
+        expect(details.open).toBe(false);
+        expect(details.querySelector('summary').textContent).toBe(
+          language === 'es'
+            ? 'Qué mide esta cifra'
+            : 'What this figure measures',
+        );
+        expect(details.querySelector('p').textContent).toBe(
+          language === 'es'
+            ? (es[source.note] ?? source.note)
+            : en[source.note],
+        );
+        const ref = card.querySelector('.source-ref');
+        expect(details.contains(ref)).toBe(false);
+        expect(ref.href).toBe(source.url);
+        act(() => {
+          details.open = true;
+        });
+        expect(details.open).toBe(true);
+      }
+    },
+  );
+
+  it.each(editions)(
+    'preserves section, query and language in header links for %s/%s',
+    (code, language) => {
+      window.history.replaceState(
+        null,
+        '',
+        `/?sitio=${code}&idioma=${language}&preview=1#/?seccion=municipalidades`,
+      );
+      mount();
+      for (const selector of [
+        '.edition-switch-desktop',
+        '.edition-switch-mobile',
+      ]) {
+        const links = [...container.querySelectorAll(`${selector} a`)];
+        expect(links.map((link) => link.textContent)).toEqual([
+          'GT',
+          'CO',
+          'MX',
+        ]);
+        links.forEach((link, index) => {
+          const edition = sites[['gt', 'co', 'mx'][index]];
+          const url = new URL(link.href);
+          expect(url.searchParams.get('sitio')).toBe(edition.code);
+          expect(url.searchParams.get('idioma')).toBe(language);
+          expect(url.searchParams.get('preview')).toBe('1');
+          expect(url.hash).toBe('#/?seccion=municipalidades');
+          expect(link.getAttribute('aria-label')).toBe(
+            language === 'es'
+              ? edition.country
+              : (en[edition.country] ?? edition.country),
+          );
+          expect(link.title).toBe(link.getAttribute('aria-label'));
+          expect(link.getAttribute('aria-current')).toBe(
+            edition.code === code ? 'true' : null,
+          );
+        });
+      }
+      const toggle = container.querySelector('.menu-toggle');
+      act(() => toggle.click());
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      const link = container.querySelector('.edition-switch-mobile a');
+      act(() => {
+        link.focus();
+        link.dispatchEvent(
+          new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
+      });
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(toggle);
+    },
+  );
+
+  it('defines matching translation keys for both languages', () => {
+    expect(Object.keys(en).sort()).toEqual(Object.keys(es).sort());
+  });
+});
+
+it.each([
+  ['gt', 'lámparas / postes de luz'],
+  ['co', 'postes de alumbrado / luminarias'],
+  ['mx', 'luminarias / postes de luz'],
+])(
+  'uses explicit plural forms for compound vocabulary in %s',
+  (code, expected) => {
+    function VocabularyProbe() {
+      const { t } = useT();
+      return <p>{t('lámparas')}</p>;
+    }
+    mount(
+      <SiteProvider site={sites[code]}>
+        <LanguageProvider>
+          <VocabularyProbe />
+        </LanguageProvider>
+      </SiteProvider>,
+    );
+    expect(container.textContent).toBe(expected);
+  },
+);
+
+describe('localizedMetricValue', () => {
+  it('writes Spanish "mil" figures as thousands in English only', async () => {
+    const { localizedMetricValue } = await import('./components.jsx');
+    expect(localizedMetricValue('724 mil', 'en')).toBe('724,000');
+    expect(localizedMetricValue('724 mil', 'es')).toBe('724 mil');
+    expect(localizedMetricValue('257,214', 'en')).toBe('257,214');
   });
 });
