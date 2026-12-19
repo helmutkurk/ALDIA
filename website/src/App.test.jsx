@@ -1015,8 +1015,8 @@ it.each([
 describe('localizedMetricValue', () => {
   it('writes Spanish "mil" figures as thousands in English only', async () => {
     const { localizedMetricValue } = await import('./components.jsx');
-    expect(localizedMetricValue('724 mil', 'en')).toBe('724,000');
-    expect(localizedMetricValue('724 mil', 'es')).toBe('724 mil');
+    expect(localizedMetricValue('645 mil', 'en')).toBe('645,000');
+    expect(localizedMetricValue('645 mil', 'es')).toBe('645 mil');
     expect(localizedMetricValue('257,214', 'en')).toBe('257,214');
   });
 });

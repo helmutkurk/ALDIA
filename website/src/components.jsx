@@ -244,7 +244,7 @@ export function Story() {
   );
 }
 
-// Spanish sources write thousands as "724 mil"; English readers get 724,000.
+// Spanish sources write thousands as "645 mil"; English readers get 645,000.
 export function localizedMetricValue(value, language) {
   return language === 'en' ? value.replace(/^(\d+) mil$/, '$1,000') : value;
 }
