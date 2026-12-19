@@ -216,7 +216,12 @@ class S {
       'Guardado, verificación pendiente. Puedes consultar las novedades en Mis reportes.';
   static const publicPhotoNotice =
       'La foto y el punto del reporte serán públicos. Evita incluir personas o datos privados.';
-  static String reference(String id) => 'Referencia: $id';
+
+  /// A display reference only; API requests and links keep the complete id.
+  static String shortReference(String id) =>
+      (id.length > 8 ? id.substring(0, 8) : id).toUpperCase();
+
+  static String reference(String id) => 'Referencia: ${shortReference(id)}';
   static String uploadSize(int bytes) =>
       'Tamaño estimado de envío: ${(bytes / 1024).ceil().humanizedCount()} KB';
   static String age(DateTime created, DateTime now) {
@@ -439,7 +444,8 @@ class LocalizedStrings {
   String searchScope(int loaded, int total) => isEnglish
       ? 'Searching $loaded of $total ${total == 1 ? 'report' : 'reports'}'
       : S.searchScope(loaded, total);
-  String reference(String id) => isEnglish ? 'Reference: $id' : S.reference(id);
+  String reference(String id) =>
+      isEnglish ? 'Reference: ${S.shortReference(id)}' : S.reference(id);
   String uploadSize(int bytes) => isEnglish
       ? 'Estimated upload size: ${(bytes / 1024).ceil().humanizedCount()} KB'
       : S.uploadSize(bytes);

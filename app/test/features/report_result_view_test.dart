@@ -62,6 +62,8 @@ void main() {
           of: find.byType(ResultView),
           matching: find.byType(ScaleTransition),
         );
+        expect(find.text('Referencia: 11111111'), findsOneWidget);
+        expect(find.textContaining(controller.result!.id), findsNothing);
         expect(haptics, ['success']);
         if (reducedMotion) {
           expect(pulse, findsNothing);
