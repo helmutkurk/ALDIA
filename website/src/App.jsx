@@ -262,7 +262,9 @@ function Home({ config }) {
         {site.code !== 'gt' && (
           <p className="container regional-note">
             {t(
-              'Historia ilustrativa de Guatemala. La fuente citada describe el proceso de esa ciudad.',
+              site.code === 'co'
+                ? 'Historia ilustrativa de Guatemala. Las cifras y las normas de esta edición corresponden a Bogotá y Colombia.'
+                : 'Historia ilustrativa de Guatemala. La fuente citada describe el proceso de esa ciudad.',
             )}
           </p>
         )}

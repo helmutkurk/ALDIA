@@ -358,4 +358,36 @@ export default {
     'The Spanish version is the reference. These documents are drafts for a project in development.',
   'Cuentas nominales con roles de operador, supervisor y administrador. Las contraseñas se guardan mediante Argon2id. Las sesiones tienen vencimiento y son revocables; cerrar sesión o cambiar credenciales o permisos invalida las sesiones correspondientes. Las escrituras del portal usan protección CSRF.':
     'Individual accounts with operator, supervisor, and administrator roles. Passwords are stored with Argon2id. Sessions expire and can be revoked; signing out or changing credentials or permissions invalidates the relevant sessions. Portal writes use CSRF protection.',
+  // Colombia sources — Codex, 2026-12-19.
+  'Portal Bogotá / UMV — balance de huecos atendidos (2026)':
+    'Bogotá Portal / UMV — potholes attended balance (2026)',
+  'La sección «Cifras récord» de la nota del 19 de noviembre de 2026 informa 105.157 huecos tapados por la UMV en 2025. Son atenciones de esa entidad, no reportes ciudadanos, metros cuadrados ni el total de intervenciones del Distrito. No se calcula un promedio mensual.':
+    'The “Cifras récord” section of the November 19, 2026 article reports 105,157 potholes filled by UMV in 2025. These are actions by that agency, not citizen reports, square meters or all District interventions. No monthly average is calculated.',
+  'Mantenimiento vial en Bogotá': 'Road maintenance in Bogotá',
+  'huecos atendidos por la UMV en 2025': 'potholes attended by UMV in 2025',
+  'Secretaría General — rendición de cuentas de la vigencia 2025 (2026)':
+    'General Secretariat — accountability for 2025 (2026)',
+  'La sección «Respuestas más rápidas a las peticiones ciudadanas» informa 645 mil peticiones recibidas por el Distrito mediante Bogotá Te Escucha durante 2025. Se conserva la precisión publicada: incluye distintos temas, no solo huecos; no mide personas únicas, llamadas a la línea 195 ni reparaciones terminadas.':
+    'The “Respuestas más rápidas a las peticiones ciudadanas” section reports 645 thousand requests received by the District through Bogotá Te Escucha in 2025. The published precision is retained: this covers various topics, not just potholes, and does not measure unique people, calls to line 195 or completed repairs.',
+  'Atención ciudadana en Bogotá': 'Citizen services in Bogotá',
+  'peticiones recibidas en 2025': 'requests received in 2025',
+  'IDU — Informe de gestión y resultados 2025, pp. 20–21':
+    'IDU — 2025 management and results report, pp. 20–21',
+  'En «Gestión de resultados 2025», tras el inventario con corte al 30 de junio de 2025, el IDU publica siete categorías: bueno 37 %, satisfactorio 28 %, aceptable 12 %, pobre 7 %, muy pobre 6 %, grave 4 % y fallado 6 %. El 7 % corresponde solo a «pobre», no al total de vías en mal estado ni a un conteo de huecos. Se conservan los porcentajes publicados sin sumarlos ni recalcularlos.':
+    'In “Gestión de resultados 2025”, following the June 30, 2025 inventory, IDU publishes seven categories: good 37%, satisfactory 28%, acceptable 12%, poor 7%, very poor 6%, serious 4% and failed 6%. The 7% is only “poor”, not all roads in bad condition or a pothole count. Published percentages are retained without adding or recalculating them.',
+  'Estado de la malla vial de Bogotá': 'Condition of Bogotá’s road network',
+  'de la malla vial en categoría «pobre»':
+    'of the road network in the “poor” category',
+  'Ley 80 de 1993 — artículo 4, numerales 1 y 4':
+    'Law 80 of 1993 — article 4, paragraphs 1 and 4',
+  'Las entidades estatales pueden exigir al garante la ejecución idónea y oportuna; deben revisar la calidad de las obras y promover acciones de responsabilidad contra contratistas y garantes cuando se incumpla. El numeral 4 dispone revisiones al menos cada seis meses durante la vigencia de las garantías. No establece un cobro automático por una foto ciudadana.':
+    'State entities may require proper, timely performance from the guarantor. They must inspect works for quality and pursue liability actions against contractors and guarantors for noncompliance. Paragraph 4 requires inspections at least every six months while guarantees remain valid. A citizen photo does not trigger automatic collection.',
+  'Decreto 1082 de 2015 — artículo 2.2.1.2.3.1.14':
+    'Decree 1082 of 2015 — article 2.2.1.2.3.1.14',
+  'Garantía de estabilidad y calidad de la obra: vigencia general no inferior a cinco años desde el recibo a satisfacción. El texto modificado por el Decreto 399 de 2021 permite un plazo menor con justificación técnica de un experto reflejada en los documentos del proceso, con mínimo de un año. La entidad determina el valor asegurado según el contrato; este artículo no fija un porcentaje universal ni acredita que un cobro proceda.':
+    'The works stability and quality guarantee generally lasts at least five years from satisfactory acceptance. As amended by Decree 399 of 2021, an expert’s technical justification recorded in the procurement documents permits a shorter term, with a one-year minimum. The entity sets the insured amount for the contract; this article sets no universal percentage and does not establish grounds for collection.',
+  'Revisar el lugar y la evidencia permite comprender el problema antes de intervenir. Esta historia es ilustrativa.':
+    'Reviewing the location and evidence helps explain the problem before intervention. This story is illustrative.',
+  'Historia ilustrativa de Guatemala. Las cifras y las normas de esta edición corresponden a Bogotá y Colombia.':
+    'Illustrative story set in Guatemala. Figures and laws in this edition refer to Bogotá and Colombia.',
 };

@@ -2,8 +2,8 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App, { TeamAvatar } from './App.jsx';
-import { selectSite, sites } from './sites.js';
-import { languageStorageKey } from './i18n.jsx';
+import { selectSite, SiteProvider, sites } from './sites.js';
+import { languageStorageKey, LanguageProvider, useT } from './i18n.jsx';
 import es from './i18n/es.js';
 import en from './i18n/en.js';
 import { sources, storySteps, team } from './content.js';
@@ -440,7 +440,7 @@ describe('language and regional editions', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
-  it('previews Colombia with local vocabulary and no numeric metrics', () => {
+  it('previews Colombia with its own sources, law and local vocabulary', () => {
     window.history.replaceState(null, '', '/?sitio=co#/');
     mount();
     expect(container.querySelector('.site-edition').textContent).toContain(
@@ -449,10 +449,33 @@ describe('language and regional editions', () => {
     expect(container.querySelector('.hero-subtitle').textContent).toContain(
       'sumideros y andenes',
     );
-    expect(container.querySelector('.metrics').textContent).not.toMatch(/\d/);
-    expect(container.querySelector('.metrics').textContent).toContain(
-      'Cada problema necesita seguimiento',
+    expect(
+      [...container.querySelectorAll('.metrics strong')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(['105.157', '645 mil', '7 %']);
+    const sourceLinks = [...container.querySelectorAll('.sources li > a')];
+    expect(sourceLinks.map((link) => link.getAttribute('href'))).toEqual(
+      sites.co.sources.map((source) => source.url),
     );
+    expect(
+      [...container.querySelectorAll('.sources li')].map((li) => li.value),
+    ).toEqual([1, 2, 3, 4, 5]);
+    [...container.querySelectorAll('.metrics .source-ref')].forEach(
+      (link, index) => {
+        expect(link.getAttribute('href')).toBe(
+          sourceLinks[index].getAttribute('href'),
+        );
+        expect(link.textContent).toBe(`[${index + 1}]`);
+      },
+    );
+    expect(container.textContent).toContain(
+      'Garantía de estabilidad y calidad de la obra',
+    );
+    expect(container.textContent).not.toMatch(
+      /LCE|artículo 67|15 %|18 meses|Muniguate|colonia|banquetas|tragantes/,
+    );
+    expect(sites.co.draft).toBe(true);
     expect(
       container.querySelector('.hero-image').getAttribute('src'),
     ).toContain('k0-portada.webp');
@@ -462,15 +485,56 @@ describe('language and regional editions', () => {
     expect(container.querySelector('.regional-note').textContent).toContain(
       'Guatemala',
     );
-    changeHash('#/tecnologia');
+    for (const route of [
+      '#/tecnologia',
+      '#/legal/privacidad',
+      '#/legal/terminos',
+      '#/legal/aviso',
+    ]) {
+      changeHash(route);
+      expect(container.textContent).not.toMatch(
+        /LCE|artículo 67|15 %|18 meses|Muniguate|colonia/,
+      );
+    }
     changeHash('#/');
     expect(container.querySelector('.site-edition').textContent).toContain(
       'Colombia',
     );
     act(() => languageButton('EN').click());
-    expect(container.querySelector('.metrics').textContent).not.toMatch(/\d/);
+    expect(container.querySelector('.metrics').textContent).toContain(
+      'requests received in 2025',
+    );
+    expect(container.textContent).not.toMatch(/LCE|18 months|15 %|Muniguate/);
     expect(container.querySelector('.hero-subtitle').textContent).toContain(
       'drains, and sidewalks',
+    );
+  });
+
+  it('does not expose the retired Guatemala calculator in Colombia', () => {
+    mount(
+      <SiteProvider site={sites.co}>
+        <Calculator />
+      </SiteProvider>,
+    );
+    expect(container.textContent).toBe('');
+  });
+
+  it('uses Bogotá vocabulary in singular and plural', () => {
+    function Vocabulary() {
+      const { t } = useT();
+      return (
+        <p>{t('banqueta banquetas tragante tragantes colonia colonias')}</p>
+      );
+    }
+    mount(
+      <SiteProvider site={sites.co}>
+        <LanguageProvider>
+          <Vocabulary />
+        </LanguageProvider>
+      </SiteProvider>,
+    );
+    expect(container.textContent).toBe(
+      'andén andenes sumidero sumideros barrio barrios',
     );
   });
 
