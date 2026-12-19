@@ -125,6 +125,31 @@ Future<void> advanceToReview(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('review shows address and category once and keeps edit actions', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(fakeRepository()));
+    await tester.pumpAndSettle();
+    await advanceToReview(tester);
+    await reveal(tester, S.send);
+    expect(find.text('6a. Avenida, Zona 1, Guatemala'), findsOneWidget);
+    expect(find.text('Bache'), findsOneWidget);
+    for (final step in [
+      S.stepLocation,
+      S.stepCategory,
+      S.stepPhoto,
+      S.stepNote,
+    ]) {
+      expect(find.text('${S.edit}: $step'), findsOneWidget);
+    }
+    await tapText(tester, '${S.edit}: ${S.stepCategory}');
+    expect(find.text(S.chooseCategory), findsOneWidget);
+    expect(find.text('6a. Avenida, Zona 1, Guatemala'), findsOneWidget);
+  });
+
   testWidgets(
     'address search is explicit, debounced and selecting a fake result updates the summary',
     (tester) async {
