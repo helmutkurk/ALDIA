@@ -1,6 +1,6 @@
 // Regional editions — Codex, 2026-12-03.
 import { createContext, createElement, useContext } from 'react';
-import { sources } from './content.js';
+import { colombiaSources, sources } from './content.js';
 
 export const sites = {
   gt: {
@@ -31,9 +31,9 @@ export const sites = {
     photoCredit: '',
     currency: 'COP',
     draft: true,
-    vocabulary: { banqueta: 'andén', tragante: 'sumidero' },
-    sources: [],
-    metrics: [],
+    vocabulary: { banqueta: 'andén', tragante: 'sumidero', colonia: 'barrio' },
+    sources: colombiaSources,
+    metrics: [0, 1, 2],
   },
   mx: {
     code: 'mx',

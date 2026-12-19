@@ -359,4 +359,36 @@ export default {
     'La versión en español es la referencia. Estos documentos son borradores de un proyecto en desarrollo.',
   'Cuentas nominales con roles de operador, supervisor y administrador. Las contraseñas se guardan mediante Argon2id. Las sesiones tienen vencimiento y son revocables; cerrar sesión o cambiar credenciales o permisos invalida las sesiones correspondientes. Las escrituras del portal usan protección CSRF.':
     'Cuentas nominales con roles de operador, supervisor y administrador. Las contraseñas se guardan mediante Argon2id. Las sesiones tienen vencimiento y son revocables; cerrar sesión o cambiar credenciales o permisos invalida las sesiones correspondientes. Las escrituras del portal usan protección CSRF.',
+  // Colombia sources — Codex, 2026-12-19.
+  'Portal Bogotá / UMV — balance de huecos atendidos (2026)':
+    'Portal Bogotá / UMV — balance de huecos atendidos (2026)',
+  'La sección «Cifras récord» de la nota del 19 de noviembre de 2026 informa 105.157 huecos tapados por la UMV en 2025. Son atenciones de esa entidad, no reportes ciudadanos, metros cuadrados ni el total de intervenciones del Distrito. No se calcula un promedio mensual.':
+    'La sección «Cifras récord» de la nota del 19 de noviembre de 2026 informa 105.157 huecos tapados por la UMV en 2025. Son atenciones de esa entidad, no reportes ciudadanos, metros cuadrados ni el total de intervenciones del Distrito. No se calcula un promedio mensual.',
+  'Mantenimiento vial en Bogotá': 'Mantenimiento vial en Bogotá',
+  'huecos atendidos por la UMV en 2025': 'huecos atendidos por la UMV en 2025',
+  'Secretaría General — rendición de cuentas de la vigencia 2025 (2026)':
+    'Secretaría General — rendición de cuentas de la vigencia 2025 (2026)',
+  'La sección «Respuestas más rápidas a las peticiones ciudadanas» informa 645 mil peticiones recibidas por el Distrito mediante Bogotá Te Escucha durante 2025. Se conserva la precisión publicada: incluye distintos temas, no solo huecos; no mide personas únicas, llamadas a la línea 195 ni reparaciones terminadas.':
+    'La sección «Respuestas más rápidas a las peticiones ciudadanas» informa 645 mil peticiones recibidas por el Distrito mediante Bogotá Te Escucha durante 2025. Se conserva la precisión publicada: incluye distintos temas, no solo huecos; no mide personas únicas, llamadas a la línea 195 ni reparaciones terminadas.',
+  'Atención ciudadana en Bogotá': 'Atención ciudadana en Bogotá',
+  'peticiones recibidas en 2025': 'peticiones recibidas en 2025',
+  'IDU — Informe de gestión y resultados 2025, pp. 20–21':
+    'IDU — Informe de gestión y resultados 2025, pp. 20–21',
+  'En «Gestión de resultados 2025», tras el inventario con corte al 30 de junio de 2025, el IDU publica siete categorías: bueno 37 %, satisfactorio 28 %, aceptable 12 %, pobre 7 %, muy pobre 6 %, grave 4 % y fallado 6 %. El 7 % corresponde solo a «pobre», no al total de vías en mal estado ni a un conteo de huecos. Se conservan los porcentajes publicados sin sumarlos ni recalcularlos.':
+    'En «Gestión de resultados 2025», tras el inventario con corte al 30 de junio de 2025, el IDU publica siete categorías: bueno 37 %, satisfactorio 28 %, aceptable 12 %, pobre 7 %, muy pobre 6 %, grave 4 % y fallado 6 %. El 7 % corresponde solo a «pobre», no al total de vías en mal estado ni a un conteo de huecos. Se conservan los porcentajes publicados sin sumarlos ni recalcularlos.',
+  'Estado de la malla vial de Bogotá': 'Estado de la malla vial de Bogotá',
+  'de la malla vial en categoría «pobre»':
+    'de la malla vial en categoría «pobre»',
+  'Ley 80 de 1993 — artículo 4, numerales 1 y 4':
+    'Ley 80 de 1993 — artículo 4, numerales 1 y 4',
+  'Las entidades estatales pueden exigir al garante la ejecución idónea y oportuna; deben revisar la calidad de las obras y promover acciones de responsabilidad contra contratistas y garantes cuando se incumpla. El numeral 4 dispone revisiones al menos cada seis meses durante la vigencia de las garantías. No establece un cobro automático por una foto ciudadana.':
+    'Las entidades estatales pueden exigir al garante la ejecución idónea y oportuna; deben revisar la calidad de las obras y promover acciones de responsabilidad contra contratistas y garantes cuando se incumpla. El numeral 4 dispone revisiones al menos cada seis meses durante la vigencia de las garantías. No establece un cobro automático por una foto ciudadana.',
+  'Decreto 1082 de 2015 — artículo 2.2.1.2.3.1.14':
+    'Decreto 1082 de 2015 — artículo 2.2.1.2.3.1.14',
+  'Garantía de estabilidad y calidad de la obra: vigencia general no inferior a cinco años desde el recibo a satisfacción. El texto modificado por el Decreto 399 de 2021 permite un plazo menor con justificación técnica de un experto reflejada en los documentos del proceso, con mínimo de un año. La entidad determina el valor asegurado según el contrato; este artículo no fija un porcentaje universal ni acredita que un cobro proceda.':
+    'Garantía de estabilidad y calidad de la obra: vigencia general no inferior a cinco años desde el recibo a satisfacción. El texto modificado por el Decreto 399 de 2021 permite un plazo menor con justificación técnica de un experto reflejada en los documentos del proceso, con mínimo de un año. La entidad determina el valor asegurado según el contrato; este artículo no fija un porcentaje universal ni acredita que un cobro proceda.',
+  'Revisar el lugar y la evidencia permite comprender el problema antes de intervenir. Esta historia es ilustrativa.':
+    'Revisar el lugar y la evidencia permite comprender el problema antes de intervenir. Esta historia es ilustrativa.',
+  'Historia ilustrativa de Guatemala. Las cifras y las normas de esta edición corresponden a Bogotá y Colombia.':
+    'Historia ilustrativa de Guatemala. Las cifras y las normas de esta edición corresponden a Bogotá y Colombia.',
 };

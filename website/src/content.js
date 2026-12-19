@@ -33,6 +33,42 @@ export const sources = [
   },
 ];
 
+// Colombia public-source review — Codex, 2026-12-19.
+export const colombiaSources = [
+  {
+    title: 'Portal Bogotá / UMV — balance de huecos atendidos (2026)',
+    url: 'https://bogota.gov.co/mi-ciudad/movilidad/2026-11/lady-velandia-apoyo-administrativo-unidad-de-mantenimiento-vial-bogota',
+    context: 'Mantenimiento vial en Bogotá',
+    metric: { value: '105.157', label: 'huecos atendidos por la UMV en 2025' },
+    note: 'La sección «Cifras récord» de la nota del 19 de noviembre de 2026 informa 105.157 huecos tapados por la UMV en 2025. Son atenciones de esa entidad, no reportes ciudadanos, metros cuadrados ni el total de intervenciones del Distrito. No se calcula un promedio mensual.',
+  },
+  {
+    title:
+      'Secretaría General — rendición de cuentas de la vigencia 2025 (2026)',
+    url: 'https://secretariageneral.gov.co/noticias/mas-servicios-y-cercania-los-resultados-presentados-por-la-secretaria-general-en-rendicion-de-cuentas',
+    context: 'Atención ciudadana en Bogotá',
+    metric: { value: '645 mil', label: 'peticiones recibidas en 2025' },
+    note: 'La sección «Respuestas más rápidas a las peticiones ciudadanas» informa 645 mil peticiones recibidas por el Distrito mediante Bogotá Te Escucha durante 2025. Se conserva la precisión publicada: incluye distintos temas, no solo huecos; no mide personas únicas, llamadas a la línea 195 ni reparaciones terminadas.',
+  },
+  {
+    title: 'IDU — Informe de gestión y resultados 2025, pp. 20–21',
+    url: 'https://martires.gobiernobogota.gov.co/sites/martires.gov.co/files/planeacion/30.01.2026_idu_info_gestion_y_resultados_final_lp_2_2.pdf#page=21',
+    context: 'Estado de la malla vial de Bogotá',
+    metric: { value: '7 %', label: 'de la malla vial en categoría «pobre»' },
+    note: 'En «Gestión de resultados 2025», tras el inventario con corte al 30 de junio de 2025, el IDU publica siete categorías: bueno 37 %, satisfactorio 28 %, aceptable 12 %, pobre 7 %, muy pobre 6 %, grave 4 % y fallado 6 %. El 7 % corresponde solo a «pobre», no al total de vías en mal estado ni a un conteo de huecos. Se conservan los porcentajes publicados sin sumarlos ni recalcularlos.',
+  },
+  {
+    title: 'Ley 80 de 1993 — artículo 4, numerales 1 y 4',
+    url: 'https://normativa.colpensiones.gov.co/colpens/compilacion/docs/ley_0080_1993.htm#4',
+    note: 'Las entidades estatales pueden exigir al garante la ejecución idónea y oportuna; deben revisar la calidad de las obras y promover acciones de responsabilidad contra contratistas y garantes cuando se incumpla. El numeral 4 dispone revisiones al menos cada seis meses durante la vigencia de las garantías. No establece un cobro automático por una foto ciudadana.',
+  },
+  {
+    title: 'Decreto 1082 de 2015 — artículo 2.2.1.2.3.1.14',
+    url: 'https://forseti.defensoria.gov.co/gestor/compilacion/docs/decreto_1082_2015.htm#2.2.1.2.3.1.14',
+    note: 'Garantía de estabilidad y calidad de la obra: vigencia general no inferior a cinco años desde el recibo a satisfacción. El texto modificado por el Decreto 399 de 2021 permite un plazo menor con justificación técnica de un experto reflejada en los documentos del proceso, con mínimo de un año. La entidad determina el valor asegurado según el contrato; este artículo no fija un porcentaje universal ni acredita que un cobro proceda.',
+  },
+];
+
 export const frames = [
   {
     file: 'k1-bache',

@@ -59,9 +59,12 @@ navigation scrolls and focuses the requested section. Back/Forward uses hash his
 sources with their limitations. Numeric claims belong in its `sources` records;
 metric values and labels are stored alongside their source, not invented in UI
 components. Guatemala shows citizen-service activity and one explicitly labeled
-pothole example. Colombia and Mexico show general text without numeric metrics.
+pothole example. Colombia shows UMV pothole activity, Bogotá Te Escucha requests and the IDU
+road-condition category “poor”, with separate source limitations and Colombian
+guarantee rules. Mexico shows general text without numeric metrics.
 The original illustrative pothole story is unchanged in Spanish; regional drafts
-label it as Guatemala context. Product screenshots remain Guatemala demo data,
+label it as Guatemala context; Colombia uses a generic inspection step without
+linking the Guatemala municipal procedure. Product screenshots remain Guatemala demo data,
 not evidence of deployments in other cities.
 
 Team portraits are optional: add a consented photo, then list its slug in
@@ -164,7 +167,7 @@ To add a country:
    accurate alt text, and a credit line in `photoCredit`. Follow the
    [city image specification](public/img/sites/README.md). Images are detected at
    build time. Until then a clearly labeled Guatemala illustration is used.
-4. Add verifiable source records to `src/content.js` `sources`, select those
+4. Add verifiable source records to a regional list in `src/content.js`, select those
    records for the edition, and set its metric indices. Leave both lists empty
    until sources exist. Do not copy Guatemala figures into another country.
 5. Add new display strings and alt text to both translation objects, then run
@@ -206,3 +209,19 @@ They do not replace browser, visual or complete accessibility checks; follow
 [VERIFICATION.md](VERIFICATION.md) outside the sandbox.
 
 Meeting implementation and documentation: Codex, 2026-12-03.
+
+## Colombia source review (2026-12-19)
+
+Codex, 2026-12-19. `colombiaSources` keeps Colombian records separate from the
+unchanged Guatemala list. Source notes include periods, scope and the location
+of each figure. Colombia uses local reference numbers; Guatemala retains its
+existing references. The retired Guatemala calculator is unavailable in other
+editions because its law, currency and cost assumptions are specific to Guatemala.
+
+The IDU report publishes seven condition categories rather than one “bad roads”
+percentage; only the published 7% “poor” category is used as a metric. No combined
+percentage is inferred. Bogotá Te Escucha publishes “645 thousand”; this precision
+is retained. No separate line-195 volume or monthly pothole average is claimed.
+The March 2026 pothole bulletin has an inconsistent accumulated total, so the
+annual UMV figure is taken from the November 2026 official balance instead.
+Bogotá remains a draft pending Helmut's city confirmation and a local photograph.

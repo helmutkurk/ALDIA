@@ -47,7 +47,14 @@ export function useT() {
           /banquetas/g,
           `${site.vocabulary.banqueta === 'andén' ? 'andenes' : `${site.vocabulary.banqueta}s`}`,
         )
-        .replace(/tragantes/g, `${site.vocabulary.tragante}s`);
+        .replace(/tragantes/g, `${site.vocabulary.tragante}s`)
+        .replace(/banqueta\b/g, site.vocabulary.banqueta)
+        .replace(/tragante\b/g, site.vocabulary.tragante)
+        .replace(/colonias?\b/g, (word) =>
+          site.vocabulary.colonia
+            ? `${site.vocabulary.colonia}${word.endsWith('s') ? 's' : ''}`
+            : word,
+        );
     }
     return value.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
   }

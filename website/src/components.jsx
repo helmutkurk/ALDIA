@@ -96,9 +96,8 @@ export function Photo({ frame, className = '' }) {
   );
 }
 
-export function SourceRef({ number }) {
+export function SourceRef({ number, source = sources[number - 1] }) {
   const { t } = useT();
-  const source = sources[number - 1];
   return (
     <a
       className="source-ref"
@@ -121,8 +120,11 @@ export function Sources() {
     <aside className="sources" aria-label={t('Fuentes públicas')}>
       <h2>{t('Fuentes y alcance de las cifras')}</h2>
       <ol>
-        {references.map((source) => (
-          <li key={source.title} value={sources.indexOf(source) + 1}>
+        {references.map((source, index) => (
+          <li
+            key={source.title}
+            value={site.code !== 'gt' ? index + 1 : sources.indexOf(source) + 1}
+          >
             <a href={source.url}>{t(source.title)}</a>
             <p>
               {t(
@@ -140,6 +142,7 @@ export function Sources() {
 
 export function Story() {
   const { t } = useT();
+  const site = useSite();
   const root = useRef(null);
   const [active, setActive] = useState(0);
   const [enhanced, setEnhanced] = useState(false);
@@ -225,8 +228,12 @@ export function Story() {
               </p>
               <h3>{t(step.title)}</h3>
               <p>
-                {t(step.text).replace(' [2]', '')}
-                {index === 1 && (
+                {t(
+                  site.code !== 'gt' && index === 1
+                    ? 'Revisar el lugar y la evidencia permite comprender el problema antes de intervenir. Esta historia es ilustrativa.'
+                    : step.text,
+                ).replace(' [2]', '')}
+                {index === 1 && site.code === 'gt' && (
                   <>
                     {' '}
                     <SourceRef number={2} />
@@ -272,16 +279,24 @@ export function Problem() {
               <article key={source.url}>
                 <p className="metric-context">
                   {t(
-                    source === sources[1]
-                      ? 'Ejemplo: baches en Ciudad de Guatemala'
-                      : 'Atención ciudadana en Ciudad de Guatemala',
+                    source.context ??
+                      (source === sources[1]
+                        ? 'Ejemplo: baches en Ciudad de Guatemala'
+                        : 'Atención ciudadana en Ciudad de Guatemala'),
                   )}
                 </p>
                 <strong>{source.metric.value}</strong>
                 <h3>{t(source.metric.label)}</h3>
                 <p>
                   {t(source.note)}{' '}
-                  <SourceRef number={sources.indexOf(source) + 1} />
+                  <SourceRef
+                    source={source}
+                    number={
+                      site.code !== 'gt'
+                        ? sourceIndex + 1
+                        : sources.indexOf(source) + 1
+                    }
+                  />
                 </p>
               </article>
             );
@@ -593,11 +608,14 @@ export function Architecture() {
 
 export function Calculator() {
   const { t } = useT();
+  const site = useSite();
   const [visits, setVisits] = useState(537);
   const [cost, setCost] = useState(70);
   const [avoided, setAvoided] = useState(30);
   const [area, setArea] = useState(1000);
   const [recovered, setRecovered] = useState(25);
+  // This retired scenario uses Guatemala-specific law, currency and costs.
+  if (site.code !== 'gt') return null;
   return (
     <div className="calculator">
       <p className="feature-state">{t('Estimación')}</p>
