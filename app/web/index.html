@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Replaced by `flutter build web --base-href /app/`; must start and end with "/". -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="AlDía: reporta problemas del espacio público con una foto y sigue su atención.">
+  <meta name="theme-color" content="#235E8F">
+  <meta name="robots" content="noindex">
+
+  <!-- iOS: opens full screen when added to the home screen. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AlDía">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>AlDía</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #ffffff; }
+    #aldia-loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      font: 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933;
+    }
+    #aldia-loading img { width: 72px; height: 72px; border-radius: 16px; }
+  </style>
+</head>
+<body>
+  <div id="aldia-loading" role="status">
+    <img src="icons/Icon-192.png" alt="">
+    <span>Cargando AlDía…</span>
+  </div>
+  <noscript>AlDía necesita JavaScript activado.</noscript>
+  <script>
+    // Remove the loading screen once Flutter draws its first frame.
+    window.addEventListener('flutter-first-frame', function () {
+      var loading = document.getElementById('aldia-loading');
+      if (loading) loading.remove();
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +18,7 @@ import 'data/my_reports_store.dart';
 import 'data/report_repository.dart';
 import 'features/changelog/changelog.dart';
 import 'features/drafts/draft_store.dart';
+import 'features/drafts/preferences_draft_store.dart';
 import 'features/outbox/outbox_service.dart';
 import 'services/connectivity_service.dart';
 import 'services/location_service.dart';
@@ -63,8 +65,14 @@ Future<void> main() async {
     testAccount: AppConfig.allowTestAccount ? testAccount : null,
   );
   final connectivity = PlusConnectivityService();
-  final drafts = JsonDraftStore();
-  final queueStore = JsonDraftStore(folderName: 'outbox');
+  // The browser has no app file system: the web preview keeps drafts and the
+  // offline queue in browser storage.
+  final DraftStore drafts = kIsWeb
+      ? PreferencesDraftStore(preferences: prefs)
+      : JsonDraftStore();
+  final DraftStore queueStore = kIsWeb
+      ? PreferencesDraftStore(preferences: prefs, folderName: 'outbox')
+      : JsonDraftStore(folderName: 'outbox');
   // The draft id is the Idempotency-Key, so a retry never duplicates a report.
   final outbox = DurableOutbox(
     store: queueStore,
