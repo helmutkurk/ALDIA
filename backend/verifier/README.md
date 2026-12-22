@@ -118,6 +118,25 @@ VERIFIER_MODE=model EMBEDDING_PROVIDER=google uv run uvicorn app.main:create_app
   --factory --host 127.0.0.1 --port 8001 --no-access-log
 ```
 
+### Local stack in model mode
+
+`make dev-all MODEL=1` starts the verifier in model mode. It reads plain
+`NAME=value` lines from the git-ignored `.local/verifier-model.env` (never
+sourced; only `EMBEDDING_PROVIDER`, `GEMINI_API_KEY`, `AWS_BEARER_TOKEN_BEDROCK`
+and `REDACTION_MODEL_DIR` reach the verifier) and expects the redaction models in
+`.local/redaction-models` unless the file names another folder:
+
+```sh
+bash backend/verifier/training/download_redaction_models.sh .local/redaction-models
+read -rsp "Gemini-Key: " k; echo
+(umask 077; printf 'EMBEDDING_PROVIDER=google\nGEMINI_API_KEY=%s\n' "$k" > .local/verifier-model.env); unset k
+make dev-all MODEL=1
+```
+
+Without `MODEL=1` the stack stays in heuristic mode and ignores the file. With a
+free-tier key, send only synthetic or team photos taken with consent (see the
+table above).
+
 Privacy: in model mode every citizen photo leaves the server for Google or
 Amazon (US regions). That needs the team's data-protection decision, a consent
 line in the app before the first report and a note in the privacy text before

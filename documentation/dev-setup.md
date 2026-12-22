@@ -66,6 +66,7 @@ DATABASE_URL="sqlite:///$(pwd)/.local/aldia.db" PHOTO_DIR="$(pwd)/.local/photos"
 ```bash
 make dev-stop
 make dev-all SMOKE=1      # equivalent to bash scripts/dev-local.sh --smoke
+make dev-all MODEL=1      # verifier in model mode; needs .local/verifier-model.env and the redaction models
 ```
 
 The launcher still generates legacy `STAFF_TOKEN` and `SUPERVISOR_TOKEN` values for its smoke child.

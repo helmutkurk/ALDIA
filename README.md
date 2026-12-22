@@ -41,6 +41,7 @@ make dev-all                     # verifier :8001 + migrated SQLite API :8000 + 
 make dev-status                  # from another terminal; nonzero if stopped or unhealthy
 make dev-stop                    # or Ctrl-C in the startup terminal
 make dev-all SMOKE=1              # start and run the real curl smoke test, then stay running
+make dev-all MODEL=1              # verifier in model mode (backend/verifier/README.md, local model mode)
 ```
 
 Open http://localhost:5173. Dependencies are prepared automatically; data, photos and logs stay in git-ignored
