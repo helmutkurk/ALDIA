@@ -189,9 +189,13 @@ if [[ "${ALDIA_VERIFIER_MODEL:-0}" == 1 ]]; then
   fi
   verifier_env=(VERIFIER_MODE=model "REDACTION_MODEL_DIR=$LOCAL/redaction-models")
   while IFS= read -r line || [[ -n "$line" ]]; do
-    case "$line" in
-      EMBEDDING_PROVIDER=* | GEMINI_API_KEY=* | AWS_BEARER_TOKEN_BEDROCK=* | REDACTION_MODEL_DIR=*)
-        verifier_env+=("$line") ;;
+    line=${line%$'\r'}
+    name=${line%%=*} value=${line#*=}
+    # Accept values wrapped in one pair of quotes, as dotenv files often have them.
+    if [[ "$value" =~ ^\"(.*)\"$ || "$value" =~ ^\'(.*)\'$ ]]; then value=${BASH_REMATCH[1]}; fi
+    case "$name" in
+      EMBEDDING_PROVIDER | GEMINI_API_KEY | AWS_BEARER_TOKEN_BEDROCK | REDACTION_MODEL_DIR)
+        verifier_env+=("$name=$value") ;;
     esac
   done <"$model_file"
   echo 'Verifier: model mode (photos go to the embedding provider; key never printed).'
