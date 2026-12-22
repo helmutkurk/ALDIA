@@ -52,7 +52,7 @@ app-run: ## Run the app on the connected device or emulator
 .PHONY: dev-all dev-stop dev-status
 
 dev-all: ## Start the seeded local stack without Docker (foreground; Ctrl-C to stop)
-	@bash scripts/dev-local.sh $(if $(filter 1,$(SMOKE)),--smoke,start)
+	@ALDIA_VERIFIER_MODEL=$(if $(filter 1,$(MODEL)),1,0) bash scripts/dev-local.sh $(if $(filter 1,$(SMOKE)),--smoke,start)
 
 dev-stop: ## Stop the stack owned by scripts/dev-local.sh
 	@bash scripts/dev-local.sh stop

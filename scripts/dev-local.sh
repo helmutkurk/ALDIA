@@ -141,7 +141,8 @@ PY
 export UV_CACHE_DIR="$LOCAL/uv-cache" UV_NO_ENV_FILE=1
 unset UV_ENV_FILE STAFF_TOKEN SUPERVISOR_TOKEN
 export DATABASE_URL="sqlite:///$LOCAL/aldia.db" PHOTO_DIR="$LOCAL/photos"
-export VERIFIER_URL=http://127.0.0.1:8001 VERIFIER_MODE=stub MAX_AGE_SECONDS=600
+export VERIFIER_URL=http://127.0.0.1:8001 MAX_AGE_SECONDS=600
+unset VERIFIER_MODE EMBEDDING_PROVIDER GEMINI_API_KEY AWS_BEARER_TOKEN_BEDROCK REDACTION_MODEL_DIR
 export CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 export VITE_API_BASE_URL=/api
 
@@ -177,7 +178,25 @@ wait_health() {
   return 1
 }
 
-start verifier "$ROOT/backend/verifier" uv run --frozen --no-env-file uvicorn \
+# MODEL=1: model mode with the key from the git-ignored .local/verifier-model.env.
+# Plain NAME=value lines are read (never sourced); only these names reach the verifier.
+verifier_env=(VERIFIER_MODE=stub)
+if [[ "${ALDIA_VERIFIER_MODEL:-0}" == 1 ]]; then
+  model_file="$LOCAL/verifier-model.env"
+  if [[ ! -f "$model_file" ]]; then
+    echo "MODEL=1 needs $model_file (see backend/verifier/README.md, local model mode)." >&2
+    exit 1
+  fi
+  verifier_env=(VERIFIER_MODE=model "REDACTION_MODEL_DIR=$LOCAL/redaction-models")
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+      EMBEDDING_PROVIDER=* | GEMINI_API_KEY=* | AWS_BEARER_TOKEN_BEDROCK=* | REDACTION_MODEL_DIR=*)
+        verifier_env+=("$line") ;;
+    esac
+  done <"$model_file"
+  echo 'Verifier: model mode (photos go to the embedding provider; key never printed).'
+fi
+start verifier "$ROOT/backend/verifier" env "${verifier_env[@]}" uv run --frozen --no-env-file uvicorn \
   app.main:create_app --factory --host 127.0.0.1 --port 8001 --no-access-log
 wait_health verifier http://127.0.0.1:8001/health
 run_task migrate "$ROOT/backend/api" uv run --frozen --no-env-file alembic upgrade head
