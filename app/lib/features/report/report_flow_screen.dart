@@ -206,8 +206,7 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                                 S.of(context).confirmLocation,
                               FlowStep.photo => S.of(context).usePhoto,
                               FlowStep.review => S.of(context).send,
-                              FlowStep.category ||
-                              FlowStep.note => S.of(context).next,
+                              FlowStep.category => S.of(context).next,
                             }),
                           );
                           final back = c.step.index > 0
@@ -334,7 +333,6 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                       FlowStep.photo => PhotoStep(controller: c),
                       FlowStep.location => LocationStep(controller: c),
                       FlowStep.category => CategoryStep(controller: c),
-                      FlowStep.note => NoteStep(controller: c),
                       FlowStep.review => ReviewStep(controller: c),
                     },
                     if (c.submitState == SubmitState.failed)
@@ -357,7 +355,6 @@ String _title(BuildContext context, FlowStep step) => switch (step) {
   FlowStep.photo => S.of(context).stepPhoto,
   FlowStep.location => S.of(context).stepLocation,
   FlowStep.category => S.of(context).stepCategory,
-  FlowStep.note => S.of(context).stepNote,
   FlowStep.review => S.of(context).stepReview,
 };
 

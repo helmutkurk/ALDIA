@@ -7,47 +7,6 @@ import '../../widgets/place_text.dart';
 import 'report_flow_controller.dart';
 import 'report_flow_widgets.dart';
 
-class NoteStep extends StatelessWidget {
-  const NoteStep({super.key, required this.controller});
-  final ReportFlowController controller;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (controller.photo != null) ...[
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            height: 120,
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
-            alignment: Alignment.center,
-            child: Image.memory(
-              controller.photo!.bytes,
-              height: 120,
-              fit: BoxFit.contain,
-              semanticLabel: S.of(context).photoAlternative,
-              errorBuilder: (_, _, _) => const Icon(Icons.photo),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-      ],
-      TextFormField(
-        style: Theme.of(context).textTheme.bodyLarge,
-        initialValue: controller.note,
-        maxLength: AppConfig.maxNoteLength,
-        minLines: 3,
-        maxLines: 8,
-        onChanged: controller.setNote,
-        decoration: InputDecoration(
-          labelText: S.of(context).noteLabel,
-          hintText: S.of(context).noteHint,
-        ),
-      ),
-    ],
-  );
-}
-
 class ReviewStep extends StatelessWidget {
   const ReviewStep({super.key, required this.controller});
   final ReportFlowController controller;
@@ -117,22 +76,21 @@ class ReviewStep extends StatelessWidget {
                     '${S.of(context).edit}: ${S.of(context).stepCategory}',
                 onEdit: () => c.edit(FlowStep.category),
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Divider(height: 1),
-              ),
-              _ReviewGroup(
-                label: S.of(context).text('Descripción (opcional)'),
-                value: Text(
-                  c.note.isEmpty
-                      ? S.of(context).text('Sin descripción')
-                      : c.note,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-                editLabel: '${S.of(context).edit}: ${S.of(context).stepNote}',
-                onEdit: () => c.edit(FlowStep.note),
-              ),
             ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        // The optional note lives here; there is no separate Detalles step.
+        TextFormField(
+          style: Theme.of(context).textTheme.bodyLarge,
+          initialValue: c.note,
+          maxLength: AppConfig.maxNoteLength,
+          minLines: 3,
+          maxLines: 8,
+          onChanged: c.setNote,
+          decoration: InputDecoration(
+            labelText: S.of(context).noteLabel,
+            hintText: S.of(context).noteHint,
           ),
         ),
         const SizedBox(height: 16),

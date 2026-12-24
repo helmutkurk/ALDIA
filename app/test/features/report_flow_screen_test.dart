@@ -121,7 +121,6 @@ Future<void> advanceToReview(WidgetTester tester) async {
   await advanceToPhoto(tester);
   await tapText(tester, S.takePhoto);
   await tapText(tester, S.usePhoto);
-  await tapText(tester, S.next);
 }
 
 void main() {
@@ -137,17 +136,32 @@ void main() {
     await reveal(tester, S.send);
     expect(find.text('6a. Avenida, Zona 1, Guatemala'), findsOneWidget);
     expect(find.text('Bache'), findsOneWidget);
-    for (final step in [
-      S.stepLocation,
-      S.stepCategory,
-      S.stepPhoto,
-      S.stepNote,
-    ]) {
+    for (final step in [S.stepLocation, S.stepCategory, S.stepPhoto]) {
       expect(find.text('${S.edit}: $step'), findsOneWidget);
     }
     await tapText(tester, '${S.edit}: ${S.stepCategory}');
     expect(find.text(S.chooseCategory), findsOneWidget);
     expect(find.text('6a. Avenida, Zona 1, Guatemala'), findsOneWidget);
+  });
+
+  testWidgets('the photo step leads straight to review with the note field', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(fakeRepository()));
+    await tester.pumpAndSettle();
+    await advanceToReview(tester);
+    expect(find.text(S.stepReview), findsWidgets);
+    expect(find.text('Detalles'), findsNothing);
+    expect(find.text(S.stepProgress(4, 4)), findsOneWidget);
+    final note = find.widgetWithText(TextFormField, S.noteLabel);
+    await tester.ensureVisible(note);
+    await tester.enterText(note, 'Hueco frente a la escuela');
+    await tester.pump();
+    expect(find.text('Hueco frente a la escuela'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, S.send), findsOneWidget);
   });
 
   testWidgets(
@@ -231,9 +245,6 @@ void main() {
       );
       await tapText(tester, S.takePhoto);
       await tapText(tester, S.usePhoto);
-      expect(find.widgetWithText(FilledButton, S.next), findsOneWidget);
-      expect(find.widgetWithText(TextButton, S.back), findsOneWidget);
-      await tapText(tester, S.next);
       expect(find.widgetWithText(FilledButton, S.send), findsOneWidget);
       expect(find.widgetWithText(TextButton, S.back), findsOneWidget);
       await tester.scrollUntilVisible(
@@ -245,7 +256,6 @@ void main() {
       for (final label in [
         '${S.edit}: ${S.stepLocation}',
         '${S.edit}: ${S.stepCategory}',
-        '${S.edit}: ${S.stepNote}',
       ]) {
         final edit = find.text(label);
         await tester.ensureVisible(edit);
