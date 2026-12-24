@@ -61,6 +61,9 @@ class ReportTile extends StatelessWidget {
                         child: ExcludeSemantics(
                           child: ReportPhoto(
                             url: repository.thumbnailUrl(report),
+                            headers: repository.photoHeaders(
+                              repository.thumbnailUrl(report),
+                            ),
                             fit: BoxFit.cover,
                             semanticLabel: S
                                 .of(context)

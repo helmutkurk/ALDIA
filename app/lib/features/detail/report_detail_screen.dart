@@ -143,6 +143,9 @@ class _DetailBody extends StatelessWidget {
               aspectRatio: 4 / 3,
               child: ReportPhoto(
                 url: context.read<ReportRepository>().photoUrl(report),
+                headers: context.read<ReportRepository>().photoHeaders(
+                  context.read<ReportRepository>().photoUrl(report),
+                ),
                 fit: BoxFit.contain,
                 semanticLabel: S
                     .of(context)

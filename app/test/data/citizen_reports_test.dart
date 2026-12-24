@@ -12,6 +12,37 @@ import '../support/fakes.dart';
 import '../support/fake_auth.dart';
 
 void main() {
+  test('photo credentials stay on API image endpoints', () {
+    final auth = FakeCitizenAuth(signedIn: true);
+    final api = ApiClient(
+      auth: auth,
+      baseUrl: 'https://api.test/api',
+      client: MockClient((_) async => http.Response('', 200)),
+    );
+    const path = '/api/reports/00000000-0000-4000-8000-000000000001/photo';
+    expect(
+      api.photoHeaders('https://api.test$path'),
+      auth.authorizationHeaders,
+    );
+    expect(
+      api.photoHeaders(
+        'https://api.test${path.replaceFirst('/photo', '/thumbnail')}',
+      ),
+      auth.authorizationHeaders,
+    );
+    for (final url in [
+      'https://other.test$path',
+      'http://api.test$path',
+      'https://api.test:444$path',
+      'https://api.test/api/reports',
+      'https://user@api.test$path',
+      'ftp://api.test$path',
+      path,
+    ]) {
+      expect(api.photoHeaders(url), isEmpty);
+    }
+  });
+
   test(
     'authenticated creation preserves idempotency and device binding headers',
     () async {
