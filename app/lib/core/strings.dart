@@ -68,7 +68,6 @@ class S {
   static const stepLocation = 'Ubicación';
   static const stepCategory = 'Categoría';
   static const stepPhoto = 'Foto';
-  static const stepNote = 'Detalles';
 
   static const locationHint = 'Toca el mapa para mover el punto del problema.';
   static const useMyLocation = 'Usar mi ubicación';
@@ -303,7 +302,6 @@ class LocalizedStrings {
   String get stepLocation => text(S.stepLocation);
   String get stepCategory => text(S.stepCategory);
   String get stepPhoto => text(S.stepPhoto);
-  String get stepNote => text(S.stepNote);
   String get locationHint => text(S.locationHint);
   String get useMyLocation => text(S.useMyLocation);
   String get locationDenied => text(S.locationDenied);
@@ -528,7 +526,6 @@ const Map<String, String> englishStrings = {
   "Ubicación": "Location",
   "Categoría": "Category",
   "Foto": "Photo",
-  "Detalles": "Details",
   "Toca el mapa para mover el punto del problema.":
       "Tap the map to move the problem's pin.",
   "Usar mi ubicación": "Use my location",
@@ -761,7 +758,6 @@ const Map<String, String> englishStrings = {
   "Buscar categoría": "Search categories",
   "No encontramos esa categoría. Prueba con otra palabra.":
       "Category not found. Try another word.",
-  "Sin descripción": "No description",
   "Ayuda para reportar": "Reporting help",
   "Tu reporte, paso a paso": "Your report, step by step",
   "Confirma el lugar y elige una categoría. Luego toma una foto en el momento y revisa los datos antes de enviar.": "Confirm the location and choose a category. Then take a new photo and review the details before sending.",
