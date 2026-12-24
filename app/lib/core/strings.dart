@@ -757,7 +757,6 @@ const Map<String, String> englishStrings = {
       "Could not search for the address. You can choose a point on the map.",
   "Buscar dirección": "Search address",
   "Calle y municipio": "Street and municipality",
-  "Buscar dirección en el mapa": "Search address on the map",
   "Buscar categoría": "Search categories",
   "No encontramos esa categoría. Prueba con otra palabra.":
       "Category not found. Try another word.",
