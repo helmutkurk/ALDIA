@@ -6,6 +6,7 @@ import 'package:aldia_app/data/report.dart';
 import 'package:aldia_app/data/report_repository.dart';
 import 'package:aldia_app/features/report/report_flow_controller.dart';
 import 'package:aldia_app/features/report/report_result_view.dart';
+import 'package:aldia_app/widgets/report_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,12 +52,20 @@ void main() {
               ..submitState = SubmitState.done
               ..result = Report.fromJson(reportJson(status: status));
         addTearDown(controller.dispose);
-        Widget result({required bool disableAnimations}) => MaterialApp(
-          home: MediaQuery(
-            data: MediaQueryData(disableAnimations: disableAnimations),
-            child: Scaffold(body: ResultView(controller: controller)),
-          ),
-        );
+        Widget result({required bool disableAnimations}) =>
+            Provider<ReportRepository>.value(
+              value: repository,
+              child: MaterialApp(
+                home: MediaQuery(
+                  data: MediaQueryData(disableAnimations: disableAnimations),
+                  child: Scaffold(
+                    body: SingleChildScrollView(
+                      child: ResultView(controller: controller),
+                    ),
+                  ),
+                ),
+              ),
+            );
         await tester.pumpWidget(result(disableAnimations: reducedMotion));
         final pulse = find.descendant(
           of: find.byType(ResultView),
@@ -90,6 +99,107 @@ void main() {
       });
     }
   }
+
+  group('sent report card', () {
+    late ReportRepository repository;
+    late ReportFlowController controller;
+    setUp(() {
+      repository = fakeRepository();
+      controller =
+          ReportFlowController(
+              repository: repository,
+              location: FakeLocation(null),
+              photos: FakePhotos(),
+            )
+            ..submitState = SubmitState.done
+            ..result = Report.fromJson(reportJson(status: 'pending'));
+    });
+    tearDown(() {
+      controller.dispose();
+      repository.local.dispose();
+    });
+
+    Future<void> pumpOpener(WidgetTester tester, List<Object?> exits) =>
+        tester.pumpWidget(
+          Provider<ReportRepository>.value(
+            value: repository,
+            child: MaterialApp(
+              home: Builder(
+                builder: (context) => Scaffold(
+                  body: TextButton(
+                    onPressed: () async => exits.add(
+                      await Navigator.of(context).push<Object?>(
+                        MaterialPageRoute(
+                          builder: (_) => Scaffold(
+                            body: SingleChildScrollView(
+                              child: ResultView(controller: controller),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('shows the report card with its actions', (tester) async {
+      final exits = <Object?>[];
+      await pumpOpener(tester, exits);
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReportTile), findsOneWidget);
+      expect(find.text('Referencia: 11111111'), findsOneWidget);
+      // The screen offers its own share button instead of the tile's.
+      expect(find.byTooltip('Compartir reporte'), findsNothing);
+      final mine = find.text('Ver en Mis reportes');
+      await tester.ensureVisible(mine);
+      await tester.tap(mine);
+      await tester.pumpAndSettle();
+      expect(exits, [ReportFlowExit.myReports]);
+    });
+
+    testWidgets('share copies the text when no share sheet exists', (
+      tester,
+    ) async {
+      const share = MethodChannel('org.aldia/share');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      String? copied;
+      messenger.setMockMethodCallHandler(share, (_) async => false);
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(share, null);
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+      await pumpOpener(tester, []);
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final button = find.text('Compartir');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(copied, contains(controller.result!.id));
+      expect(find.text('Texto copiado'), findsOneWidget);
+    });
+
+    testWidgets('rejected reports keep the correction view', (tester) async {
+      controller.result = Report.fromJson(reportJson(status: 'rejected'));
+      await pumpOpener(tester, []);
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReportTile), findsNothing);
+      expect(find.text('Ver en Mis reportes'), findsNothing);
+      expect(find.text('Compartir'), findsNothing);
+    });
+  });
 
   for (final state in [
     SubmitState.queued,
