@@ -114,14 +114,21 @@ export function createReportMap(
   };
   map.on('popupopen', onPopupOpen);
   map.on('popupclose', onPopupClose);
-  map.on('moveend', onBoundsChange);
+  let restoring = false;
+  const onMoveEnd = () => {
+    if (!restoring) onBoundsChange();
+  };
+  map.on('moveend', onMoveEnd);
   container.addEventListener('keydown', onKeyDown);
   // Hidden routes must never resize Leaflet to a zero-size viewport. Handle
   // both element and window resizes here instead of Leaflet's default listener.
   const resize = () => {
     const wasHidden = !map.getSize().x || !map.getSize().y;
     const center = map.getCenter();
+    // Leaflet reports a move before the centre is restored; skip that false area.
+    restoring = wasHidden;
     map.invalidateSize({ pan: false });
+    restoring = false;
     // A map first shown after starting hidden keeps the place it was given.
     if (wasHidden) map.setView(center, map.getZoom(), { animate: false });
   };
@@ -338,7 +345,7 @@ export function createReportMap(
     },
     /** Recalculate dimensions after returning to the retained map view. */
     invalidateSize() {
-      resize();
+      resizeIfVisible();
     },
     /** @param {string} id */
     focusReport(id, report) {
@@ -379,7 +386,7 @@ export function createReportMap(
       observer?.disconnect();
       window.removeEventListener('resize', resizeIfVisible);
       container.removeEventListener('keydown', onKeyDown);
-      map.off('moveend', onBoundsChange);
+      map.off('moveend', onMoveEnd);
       map.off('popupopen', onPopupOpen);
       map.off('popupclose', onPopupClose);
       tileMessage.remove();

@@ -816,6 +816,12 @@ select {
 }
 .queue-age {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.queue-age > * {
+  white-space: nowrap;
 }
 .age-badge {
   display: inline-block;
@@ -1924,7 +1930,7 @@ body.landing-open {
 .queue-columns,
 .queue-list > li {
   grid-template-columns:
-    64px minmax(220px, 1fr) 96px 150px minmax(240px, 300px)
+    64px minmax(220px, 1fr) 160px 150px minmax(240px, 300px)
     184px; /* fixed: an auto column sizes per grid and shifts the header */
   column-gap: 20px;
 }
@@ -1952,7 +1958,7 @@ body.landing-open {
   }
   .queue-list > li {
     grid-template-columns:
-      64px minmax(220px, 1fr) 96px 150px minmax(240px, 300px)
+      64px minmax(220px, 1fr) 160px 150px minmax(240px, 300px)
       184px;
     grid-template-areas: none;
   }
@@ -1960,7 +1966,7 @@ body.landing-open {
     grid-area: auto;
   }
 }
-@container (max-width: 1080px) {
+@container (max-width: 1140px) {
   .queue-columns {
     display: none;
   }

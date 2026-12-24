@@ -100,9 +100,36 @@ it('ignores window and element resizes while a retained map is hidden', () => {
   window.dispatchEvent(new window.Event('resize'));
   resizeElement();
   expect(view.getBbox()).toEqual(before);
+  // The landing closes over any page, also while the map is hidden (#85).
+  view.invalidateSize();
+  expect(view.getBbox()).toEqual(before);
   hidden = false;
   view.invalidateSize();
   expect(view.getBbox()).toEqual(before);
+});
+
+it('reports only the real area when a map that started hidden is first shown', () => {
+  const region = document.createElement('section');
+  const container = document.createElement('div');
+  region.append(container);
+  document.body.append(region);
+  let hidden = true;
+  Object.defineProperties(container, {
+    clientWidth: { get: () => (hidden ? 0 : 1236), configurable: true },
+    clientHeight: { get: () => (hidden ? 0 : 1000), configurable: true },
+  });
+  const centers = [];
+  view = createReportMap(container, {
+    onBoundsChange: () => {
+      const [west, , east] = view.getBbox();
+      centers.push((west + east) / 2);
+    },
+    onSelect: vi.fn(),
+  });
+  hidden = false;
+  view.invalidateSize();
+  expect(centers.length).toBeGreaterThan(0);
+  for (const center of centers) expect(center).toBeCloseTo(-90.5069, 3);
 });
 
 it('renders cluster counts, zooms by click and opens members only at maximum zoom', () => {
