@@ -66,8 +66,9 @@ OPERATIONS: dict[tuple[str, str], tuple[str, str, str, object]] = {
         "Ciudadanía",
         "Ver foto sin metadatos",
         (
-            "JPEG almacenado sin EXIF ni GPS. Las mismas reglas de "
-            "visibilidad del reporte protegen esta imagen."
+            "JPEG sin EXIF ni GPS. Sin verificar: solo dueño autenticado o personal. "
+            "Verificadas: públicas si PUBLIC_VERIFIED_PHOTOS=true (por defecto); "
+            "si no, solo dueño o personal. Ocultas: solo personal. Sin caché."
         ),
         None,
     ),
@@ -76,8 +77,7 @@ OPERATIONS: dict[tuple[str, str], tuple[str, str, str, object]] = {
         "Ver miniatura de la foto",
         (
             "JPEG de hasta 320 px en el lado largo, sin EXIF ni GPS, generado "
-            "a partir de la foto y guardado en caché (un día). Las mismas reglas "
-            "de visibilidad del reporte protegen esta imagen."
+            "a partir de la foto. Mismos permisos que /photo; sin caché HTTP."
         ),
         None,
     ),

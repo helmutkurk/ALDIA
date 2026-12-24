@@ -46,6 +46,7 @@ Do not edit the lockfile manually. No environment file is loaded automatically.
 | `ENV` | `production` | Only exact `dev` disables Secure cookies and permits demo accounts. |
 | `PHONE_HASH_KEY` | unset | External HMAC secret, at least 32 characters; insecure fallback only with exact `ENV=dev`. |
 | `CITIZEN_SMS_PROVIDER` | `null` | Refuses delivery; `console` only with `ENV=dev`, logs a DEV code without the phone, sends nothing. |
+| `PUBLIC_VERIFIED_PHOTOS` | `true` | Preserve public access to verified photos; `false` restricts them to the authenticated owner or staff. Pending/rejected photos always require owner or staff. Hidden photos require staff. All image responses use `no-store`. Anonymous submissions have no authenticated owner. |
 | `REQUIRE_CITIZEN_LOGIN` | `false` | Require citizen bearer + installation id for report creation; production requires a configured HMAC secret. |
 | `AUTH_DEV_TOKENS` | `false` | Legacy header fallback requires both this flag and `ENV=dev`; every attempt logs a credential-free warning. |
 | `STAFF_TOKEN` | unset | Legacy dev-only operator credential, at least 32 characters. Never needed for account login. |

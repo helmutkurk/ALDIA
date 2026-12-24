@@ -266,7 +266,7 @@ def test_verifier_unreachable_is_pending(client: TestClient) -> None:
     assert response.status_code == 201
     assert response.json()["status"] == "pending"
     assert response.json()["verification"] is None
-    assert client.get(response.json()["photo_url"]).status_code == 200
+    assert client.get(response.json()["photo_url"]).status_code == 404
 
 
 @pytest.mark.parametrize(

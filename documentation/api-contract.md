@@ -213,8 +213,12 @@ read in this contract (`/api/reports`, `/api/reports/{id}`, `/api/reports/cluste
 with or without a staff session; `/api/reports/{id}` answers `404` for pending and verifier-rejected reports.
 `status` stays a valid filter, so `status=pending|rejected` returns an empty result, and `by_status.pending`,
 `by_status.rejected` and `rechazados_verificador` are kept in the stats schema but are always 0.
-Exceptions: `/photo` and `/thumbnail` still serve any non-hidden report by id (the citizen app shows the
-photos of its own reports), `POST /api/reports` returns the new report whatever its status, and
+Exceptions (2026-12-24): `/photo` and `/thumbnail` require the authenticated citizen owner
+(bearer + installation id) or staff for pending/rejected reports. Verified images remain public
+by default; `PUBLIC_VERIFIED_PHOTOS=false` restricts them to owner or staff too. Hidden images
+remain staff-only. All image responses use `Cache-Control: no-store`. Anonymous submissions
+have no authenticated owner and cannot be claimed by knowing the id.
+`POST /api/reports` returns the new report whatever its status, and
 `GET /api/citizens/me/reports` lists all of the citizen's own reports. Authenticated staff actions
 (`/transition`, `/assign`) still find a report by id; an override from `rechazado_verificador` keeps
 `status = rejected`, so the report stays out of the reads.
