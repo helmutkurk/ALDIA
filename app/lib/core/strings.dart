@@ -41,6 +41,33 @@ class S {
   ];
   static String onboardingPage(int current, int total) =>
       'Página $current de $total';
+
+  // Coach mark tours (CC-TASK-117).
+  static const coachSkip = 'Saltar';
+  static const coachDone = 'Entendido';
+  static const coachReplay = 'Ver el recorrido de Inicio';
+  static String coachStep(int current, int total) => 'Paso $current de $total';
+  static const coachReportTitle = 'Reporta un problema';
+  static const coachReportBody =
+      'Toca aquí para enviar una foto verificada de un problema de tu calle.';
+  static const coachMapTitle = 'Mira tu zona';
+  static const coachMapBody =
+      'Este mapa muestra los reportes cercanos. Tócalo para explorar el mapa y la lista.';
+  static const coachNavReportTitle = 'Reporta desde cualquier sección';
+  static const coachNavReportBody =
+      'Este botón abre un reporte nuevo desde cualquier parte de la app.';
+  static const coachNoticesBody =
+      'Aquí aparecen los cambios de estado de tus reportes.';
+  static const coachMineBody =
+      'Continúa tus borradores, revisa los envíos pendientes y sigue tus reportes.';
+  static const coachProfileBody =
+      'Verifica tu número, cambia la apariencia y vuelve a ver este recorrido.';
+  static const coachModeTitle = 'Mapa o lista';
+  static const coachModeBody =
+      'Cambia entre el mapa y la lista de reportes cercanos.';
+  static const coachFiltersBody =
+      'Muestra solo los reportes de una categoría o un estado.';
+  static const coachBackBody = 'Regresa a Inicio cuando termines de explorar.';
   static const emptyNearbyHelp =
       'Si ves un problema, sé la primera persona en reportarlo.';
   static const navMap = 'Mapa';
@@ -427,6 +454,8 @@ class LocalizedStrings {
 
   String onboardingPage(int current, int total) =>
       isEnglish ? 'Page $current of $total' : S.onboardingPage(current, total);
+  String coachStep(int current, int total) =>
+      isEnglish ? 'Step $current of $total' : S.coachStep(current, total);
   String reportsToday(int total) => isEnglish
       ? '${total == 1 ? '1 problem' : '$total problems'} reported in your area today'
       : S.reportsToday(total);
@@ -505,6 +534,30 @@ const Map<String, String> englishStrings = {
   "Empezar": "Get started",
   "Ver la guía de nuevo": "View the guide again",
   "Guía de AlDía": "AlDía guide",
+  "Saltar": "Skip",
+  "Ver el recorrido de Inicio": "View the Home tour",
+  "Reporta un problema": "Report a problem",
+  "Toca aquí para enviar una foto verificada de un problema de tu calle.":
+      "Tap here to send a verified photo of a problem on your street.",
+  "Mira tu zona": "See your area",
+  "Este mapa muestra los reportes cercanos. Tócalo para explorar el mapa y la lista.":
+      "This map shows nearby reports. Tap it to explore the map and the list.",
+  "Reporta desde cualquier sección": "Report from any section",
+  "Este botón abre un reporte nuevo desde cualquier parte de la app.":
+      "This button starts a new report from anywhere in the app.",
+  "Aquí aparecen los cambios de estado de tus reportes.":
+      "Status changes of your reports show up here.",
+  "Continúa tus borradores, revisa los envíos pendientes y sigue tus reportes.":
+      "Continue your drafts, check pending uploads and follow your reports.",
+  "Verifica tu número, cambia la apariencia y vuelve a ver este recorrido.":
+      "Verify your number, change the appearance and view this tour again.",
+  "Mapa o lista": "Map or list",
+  "Cambia entre el mapa y la lista de reportes cercanos.":
+      "Switch between the map and the list of nearby reports.",
+  "Muestra solo los reportes de una categoría o un estado.":
+      "Show only the reports of one category or status.",
+  "Regresa a Inicio cuando termines de explorar.":
+      "Go back to Home when you are done exploring.",
   "Si ves un problema, sé la primera persona en reportarlo.":
       "If you see a problem, be the first to report it.",
   "Mapa": "Map",

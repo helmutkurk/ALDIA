@@ -15,11 +15,17 @@ class Landing extends StatelessWidget {
     required this.onExplore,
     required this.onReport,
     this.reloadToken = 0,
+    this.reportKey,
+    this.mapKey,
   });
   final Future<int?> resolved;
   final VoidCallback onExplore;
   final VoidCallback onReport;
   final int reloadToken;
+
+  /// Coach mark targets (report button, map preview).
+  final GlobalKey? reportKey;
+  final GlobalKey? mapKey;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +77,7 @@ class Landing extends StatelessWidget {
               const SizedBox(height: AldiaSpace.xl),
               // Coral key call to action, as in the Figma design.
               FilledButton.icon(
+                key: reportKey,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(AldiaSpace.target, 56),
                   backgroundColor: AldiaColors.accentOf(context),
@@ -81,7 +88,13 @@ class Landing extends StatelessWidget {
                 label: Text(S.of(context).text('Reportar un problema')),
               ),
               const SizedBox(height: AldiaSpace.l),
-              HomeMapPreview(key: ValueKey(reloadToken), onExplore: onExplore),
+              KeyedSubtree(
+                key: mapKey,
+                child: HomeMapPreview(
+                  key: ValueKey(reloadToken),
+                  onExplore: onExplore,
+                ),
+              ),
               const SizedBox(height: AldiaSpace.xxl),
               Divider(color: scheme.outlineVariant, height: 1),
               const SizedBox(height: AldiaSpace.l),
