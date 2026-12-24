@@ -8,10 +8,8 @@ import '../../core/strings.dart';
 import '../../data/report.dart';
 import '../../data/report_repository.dart';
 import '../../services/haptics.dart';
-import '../../widgets/report_tile.dart';
-import '../../widgets/routes.dart';
 import '../../widgets/status_chips.dart';
-import '../detail/report_detail_screen.dart';
+import 'report_duplicates_step.dart';
 import 'report_flow_widgets.dart';
 import 'report_flow_controller.dart';
 
@@ -101,7 +99,14 @@ class ResultView extends StatelessWidget {
                 ?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
-          StatusChips(report: report),
+          // A duplicate is not a photo problem: show the existing report
+          // instead of the "Falta ajustar la foto" state.
+          if (c.rejectedAsDuplicate) ...[
+            FlowNotice(S.of(context).resultDuplicateHelp),
+            _DuplicateResult(controller: c),
+            const SizedBox(height: 16),
+          ] else
+            StatusChips(report: report),
           if (report.status == 'pending') ...[
             const SizedBox(height: 16),
             FlowNotice(S.of(context).pendingHelp),
@@ -130,11 +135,6 @@ class ResultView extends StatelessWidget {
                 verification: report.verification!,
                 category: categoryById(report.category).labelFor(context),
               ),
-            if (report.verification?.checks.any(
-                  (v) => v.name == 'duplicate' && !v.passed,
-                ) ==
-                true)
-              _DuplicateResult(controller: c),
             OutlinedButton(
               onPressed: c.retakePhoto,
               child: Text(S.of(context).retakePhoto),
@@ -290,32 +290,7 @@ class _DuplicateResultState extends State<_DuplicateResult> {
             ),
           ),
         for (final report in snapshot.data ?? [])
-          Column(
-            children: [
-              const SizedBox(height: 16),
-              ReportTile(
-                report: report,
-                onTap: () {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  AldiaRoute.open(context, ReportDetailScreen(report: report));
-                },
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: widget.controller.following
-                    ? null
-                    : () => widget.controller.follow(report),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.favorite_border),
-                    SizedBox(width: 8),
-                    Flexible(child: Text(S.of(context).followReport)),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          DuplicateMatch(report: report, controller: widget.controller),
       ],
     ),
   );
