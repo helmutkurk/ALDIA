@@ -218,6 +218,8 @@ Exceptions (2026-12-24): `/photo` and `/thumbnail` require the authenticated cit
 by default; `PUBLIC_VERIFIED_PHOTOS=false` restricts them to owner or staff too. Hidden images
 remain staff-only. All image responses use `Cache-Control: no-store`. Anonymous submissions
 have no authenticated owner and cannot be claimed by knowing the id.
+Any staff session sees all photos of the instance, because reports and accounts carry no
+municipality; an instance shared by several municipalities would need that control first.
 `POST /api/reports` returns the new report whatever its status, and
 `GET /api/citizens/me/reports` lists all of the citizen's own reports. Authenticated staff actions
 (`/transition`, `/assign`) still find a report by id; an override from `rechazado_verificador` keeps
@@ -396,7 +398,7 @@ from `CORS_ORIGINS`; wildcard, path and credential forms fail configuration.
 All API responses include `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: no-referrer` and
 `Permissions-Policy: camera=(), microphone=(), geolocation=()`, plus framing protection
-and `Cache-Control: no-store` unless the route sets its own policy (public photos and thumbnails keep theirs).
+and `Cache-Control: no-store` unless the route sets its own policy; photos and thumbnails are `no-store` too.
 The limiter uses the ASGI client resolved by uvicorn, never raw forwarding headers.
 For a loopback HTTPS proxy use `--proxy-headers --forwarded-allow-ips=127.0.0.1`;
 the proxy must overwrite client-supplied forwarding headers with the real client IP and scheme.
@@ -489,7 +491,7 @@ key configuration returns `503 citizen_unavailable` from verification. See
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/reports/{id}/thumbnail` | public, same visibility rules as `/photo` (`404` for hidden reports without a staff session; id validated as UUID). JPEG, long edge at most 320 px, quality 72, no EXIF. Generated with Pillow on first request and cached next to the photo (`<id>.thumb.jpg`, atomic write). `Cache-Control: public, max-age=86400`. |
+| `GET /api/reports/{id}/thumbnail` | same access rules as `/photo` (see the 2026-12-24 exceptions above; `404` when not allowed; id validated as UUID). JPEG, long edge at most 320 px, quality 72, no EXIF. Generated with Pillow on first request and cached next to the photo (`<id>.thumb.jpg`, atomic write). `Cache-Control: no-store`. |
 
 - `thumbnail_url` is `/api/reports/{id}/thumbnail` in every nearby item (`photo_url` keeps pointing to the full photo).
 - `GET /api/reports/clusters` uses a finer grid (cell = 360 / 2^(zoom+4) degrees, about 600 m at zoom 12 and 150 m at

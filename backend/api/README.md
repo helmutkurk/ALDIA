@@ -176,10 +176,11 @@ Never pass it in argv. The CLI rejects duplicates and passwords shorter than 12 
   staff credentials. Hidden reports return 404 for public detail/photo reads and
   are excluded from public list, stats, CSV, Open311, clusters and nearby reads.
   Staff detail/list/photo reads can access hidden cases.
-  Photos of non-hidden reports are public by id. Verification removes EXIF, not
-  faces or licence plates: until redaction exists, test photos must avoid people
-  and number plates.
-  API responses default to `Cache-Control: no-store`; public photos and thumbnails keep their own caching.
+  Photos of verified, non-hidden reports are public by id unless
+  `PUBLIC_VERIFIED_PHOTOS=false`; pending and rejected ones need the owner or
+  staff. Verification removes EXIF, not faces or licence plates: until redaction
+  exists, test photos must avoid people and number plates.
+  API responses default to `Cache-Control: no-store`, photos and thumbnails included.
 - `GET /api/reports/nearby?lat=&lon=&category=&radius_m=150`: up to ten verified,
   open cases of the same category, created in the last 30 days, nearest first.
   Radius is 20–500 m. `GET /api/reports/{id}/nearby` excludes itself and uses 100 m.

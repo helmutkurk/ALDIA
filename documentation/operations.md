@@ -51,6 +51,14 @@ bodies are bounded by `MAX_REQUEST_BYTES` (default 64 KiB). Streaming bodies are
 counted even without Content-Length. A reverse proxy should also enforce body,
 request-duration and connection limits; the process limiter is not DDoS protection.
 
+## Deploying the photo privacy change
+
+Earlier releases served thumbnails with `Cache-Control: public, max-age=86400`;
+all image responses are now `no-store`. When deploying this change, purge the
+thumbnails (`/api/reports/{id}/thumbnail`) from any shared cache (reverse proxy
+or CDN). Copies in browser caches cannot be purged and expire on their own within
+24 hours.
+
 ## Health, logs and pending reports
 
 `GET /api/health` performs `SELECT 1`, calls verifier `/health` (one-second network
