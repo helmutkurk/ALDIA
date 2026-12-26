@@ -5,6 +5,14 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Broad MVP envelopes (min longitude, min latitude, max longitude, max latitude).
+# These intentionally include offshore areas; they are not country polygons.
+COUNTRY_BOUNDS = {
+    "GT": (-92.3, 13.7, -88.2, 17.9),
+    "CO": (-81.8, -4.3, -66.8, 13.6),
+    "MX": (-118.5, 14.5, -86.7, 32.8),
+}
+
 
 def parse_place_bounds(value: str) -> dict[str, tuple[float, float, float, float]]:
     bounds: dict[str, tuple[float, float, float, float]] = {}
@@ -20,7 +28,14 @@ def parse_place_bounds(value: str) -> dict[str, tuple[float, float, float, float
             raise ValueError(
                 "EXTRA_PLACE_BOUNDS entries need west<east and south<north"
             )
-        bounds[name.strip().upper()] = (west, south, east, north)
+        key = name.strip().upper()
+        # country_at merges these over COUNTRY_BOUNDS, so a reused code would
+        # replace that country's envelope.
+        if key in COUNTRY_BOUNDS:
+            raise ValueError(
+                f"EXTRA_PLACE_BOUNDS must not redefine a built-in country: {key}"
+            )
+        bounds[key] = (west, south, east, north)
     return bounds
 
 
@@ -38,7 +53,8 @@ class Settings(BaseSettings):
     exposure_max_mean: float = Field(default=243.0, ge=0, le=255)
     exposure_max_clipped_ratio: float = Field(default=0.95, ge=0, le=1)
     screen_min_correlation: float = Field(default=0.85, gt=0, le=1)
-    # IANA zone for EXIF times without OffsetTimeOriginal (phones write local time).
+    # IANA zone for EXIF times without OffsetTimeOriginal (phones write local time),
+    # except at coordinates in a country with its own zone (see checks/exif_time.py).
     # Never guessed from the client's captured_at: that would let old photos pass.
     verifier_local_tz: str = "America/Bogota"
     # Extra envelopes for field tests outside the product countries, e.g.
@@ -54,10 +70,6 @@ class Settings(BaseSettings):
     def valid_place_bounds(cls, value: str) -> str:
         parse_place_bounds(value)
         return value
-
-    @property
-    def local_zone(self) -> ZoneInfo:
-        return ZoneInfo(self.verifier_local_tz)
 
     @model_validator(mode="after")
     def known_zone(self) -> Self:
