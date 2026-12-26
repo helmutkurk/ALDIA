@@ -4,6 +4,7 @@ import { createPortal } from '../src/main.js';
 import { createReportPage } from '../src/report.js';
 import { createStaffSession } from '../src/staff.js';
 import { municipalReport } from './fixtures.js';
+import { ui } from '../src/i18n-es.js';
 
 let app, page, staff;
 const json = (body, status = 200) =>
@@ -253,11 +254,15 @@ it('renders hostile timeline and nearby data literally, selects duplicates and s
   expect(root.querySelector('[onload]')).toBeNull();
   expect(root.querySelector('.nearby-thumbnail')).toBeNull();
   expect(root.textContent).toContain('A 35 m');
+  root.querySelector('[name=internal_note]').value = 'Borrador interno';
   [...root.querySelectorAll('button')]
     .find((b) => b.textContent === 'Marcar como duplicado')
     .click();
   expect(root.querySelector('[name=to]').value).toBe('duplicado');
   expect(root.querySelector('[name=duplicate_of]').value).toBe(duplicate.id);
+  expect(root.querySelector('[name=internal_note]').value).toBe(
+    'Borrador interno',
+  );
   submit(root.querySelector('.transition-form'));
   await flush();
   const [, options] = fetchImpl.mock.calls.find(([url]) =>
@@ -265,9 +270,42 @@ it('renders hostile timeline and nearby data literally, selects duplicates and s
   );
   expect(JSON.parse(options.body)).toEqual({
     to: 'duplicado',
+    internal_note: 'Borrador interno',
     duplicate_of: duplicate.id,
   });
   expect(options.headers['X-Staff-Token']).toBe('z'.repeat(32));
+});
+
+it('says there are no possible duplicates when the API returns an empty list', async () => {
+  const report = municipalReport();
+  const root = document.createElement('section');
+  document.body.append(root);
+  page = createReportPage(root, {
+    id: report.id,
+    api: createApiClient({
+      fetchImpl: vi.fn(async (url) =>
+        json(url.endsWith('/nearby') ? { items: [] } : report),
+      ),
+    }),
+    mapFactory: () => ({ destroy() {} }),
+  });
+  await flush();
+  const nearby = root.querySelector('.nearby-reports');
+  expect(nearby.querySelector('p').textContent).toBe(ui.noNearby);
+  expect(nearby.querySelectorAll('article')).toHaveLength(0);
+});
+
+it('rejects a nearby answer with another shape', async () => {
+  const report = municipalReport();
+  for (const body of [
+    [],
+    { items: null },
+    { items: [{ id: report.id }] },
+    { items: Array(11).fill(report) },
+  ]) {
+    const api = createApiClient({ fetchImpl: vi.fn(async () => json(body)) });
+    await expect(api.getNearby(report.id)).rejects.toThrow();
+  }
 });
 
 it.each([401, 409, 503])(
