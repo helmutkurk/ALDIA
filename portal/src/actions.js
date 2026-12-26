@@ -7,6 +7,7 @@ import {
 } from './states.js';
 import { uuidPattern } from './api.js';
 import { ui, staffError } from './i18n.js';
+import { internalNotes } from './report-extras.js';
 import { DEPARTMENTS, suggestedDepartment } from './departments.js';
 
 /** Shared, cancellable staff controls for details and triage rows. Server validates roles.
@@ -210,7 +211,9 @@ export function createStaffActions(
       assign,
     );
   });
+  const notes = internalNotes(report);
   root.append(form, assignment, status);
+  if (notes) root.append(notes);
   return {
     destroy() {
       alive = false;

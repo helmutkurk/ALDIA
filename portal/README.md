@@ -96,7 +96,7 @@ Public viewers see no write controls. A separate token form appears only after
 `GET /api/auth/config` reports `dev_tokens: true` (requires API `ENV=dev` and
 `AUTH_DEV_TOKENS=true`). Its role selector remains a UI hint, checked by the API.
 Assignment accepts a cuadrilla/responsible name (60 characters), or blank to clear.
-Internal notes are limited to 500 characters. The portal neither writes nor shows public notes; the API still accepts them.
+Internal notes are limited to 500 characters. Signed-in staff see them, newest first, below the report controls; the API does not send them to anyone else. The portal neither writes nor shows public notes; the API still accepts them.
 
 `src/states.js` mirrors all 11 states, group membership, explicit transition
 edges, backward moves among active states and supervisor-only actions. Only

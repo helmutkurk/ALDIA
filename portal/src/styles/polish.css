@@ -106,3 +106,19 @@
 .place-popover .place-results button:focus-visible {
   outline-offset: -3px;
 }
+
+/* Internal notes, below the staff controls. */
+.internal-notes {
+  margin-top: 16px;
+}
+.internal-notes h3 {
+  margin: 0 0 8px;
+}
+.internal-notes .history-list {
+  margin-bottom: 0;
+}
+.internal-notes .history-note {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

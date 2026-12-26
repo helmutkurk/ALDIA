@@ -196,7 +196,10 @@ it('shows no status history (verified photos only) and clears staff controls whe
   await flush();
   expect(pageElement.querySelector('.timeline, #report-timeline')).toBeNull();
   expect(pageElement.textContent).not.toContain('Historial de estados');
-  expect(pageElement.textContent).not.toContain('Solo personal');
+  // Internal notes are for signed-in staff only and go away with the session.
+  expect(pageElement.querySelector('.internal-notes').textContent).toContain(
+    'Solo personal',
+  );
   staff.clear();
   await flush();
   expect(pageElement.textContent).not.toContain('Solo personal');

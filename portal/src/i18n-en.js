@@ -338,6 +338,7 @@ export const ui = Object.freeze({
   closeDetail: 'Close details',
   openFullPage: 'Open full page',
   internalNote: 'Internal note',
+  internalNotes: 'Internal notes',
   reasonRequired: 'This change requires a reason in the internal note.',
   internalRequired: 'Overriding a rejection requires an internal note.',
   noTransitions: 'No status changes are available with these permissions.',

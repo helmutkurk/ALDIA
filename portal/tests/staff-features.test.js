@@ -289,6 +289,40 @@ describe('transition and assignment forms with mocked fetch', () => {
     expect(saved).toHaveBeenCalledTimes(1);
     expect(root.querySelector('img')).toBeNull();
   });
+  it('shows internal notes to staff only, newest first, as plain text', () => {
+    const event = (internal_note, actor_role = 'operator') => ({
+      at: '2026-12-20T10:00:00Z',
+      actor: 'ana',
+      actor_role,
+      from_state: 'nuevo',
+      to_state: 'en_revision',
+      public_note: null,
+      internal_note,
+    });
+    const data = report({
+      events: [
+        event('nota automática', 'system'),
+        event('Primera nota'),
+        event(null),
+        event('<b>Segunda</b>'),
+      ],
+    });
+    const root = mount();
+    controls(root, { report: data, api: {}, staff: session() });
+    expect(
+      [...root.querySelectorAll('.internal-notes .history-note')].map(
+        (note) => note.textContent,
+      ),
+    ).toEqual(['<b>Segunda</b>', 'Primera nota']);
+    expect(root.querySelector('.internal-notes').textContent).toContain('ana');
+    const visitor = mount();
+    controls(visitor, {
+      report: data,
+      api: {},
+      staff: { getToken: () => null, getRole: () => null },
+    });
+    expect(visitor.childElementCount).toBe(0);
+  });
   it('requires an internal note for supervisor verifier override and offers no public note', async () => {
     const staff = session('supervisor');
     const root = mount();

@@ -352,6 +352,7 @@ export const ui = Object.freeze({
   closeDetail: 'Cerrar detalle',
   openFullPage: 'Abrir página completa',
   internalNote: 'Nota interna',
+  internalNotes: 'Notas internas',
   reasonRequired: 'Este cambio requiere una razón en la nota interna.',
   internalRequired: 'La anulación del rechazo requiere una nota interna.',
   noTransitions: 'No hay cambios de estado disponibles para estos permisos.',
