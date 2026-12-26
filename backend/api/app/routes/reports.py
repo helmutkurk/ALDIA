@@ -15,7 +15,7 @@ from app.dependencies import (
     SessionDep,
     StaffDep,
 )
-from app.models import IdempotencyRecord, ReportEvent
+from app.models import IdempotencyRecord, Report, ReportEvent
 from app.report_queries import find_report, ordered_query, page, report_query
 from app.schemas import (
     AssignmentIn,
@@ -129,36 +129,61 @@ def get_report(
     )
 
 
+def authorize_photo(
+    report_id: UUID,
+    request: Request,
+    session: SessionDep,
+    services: ServicesDep,
+    role: OptionalStaffDep,
+) -> Report:
+    report = find_report(
+        report_id, session, staff=role is not None, verified_only=False
+    )
+    if role is not None:
+        return report
+    if report.status == "verified" and services.settings.public_verified_photos:
+        return report
+    citizen = identity(request, session, services.settings)
+    if citizen is None or report.citizen_id != citizen.id:
+        raise HTTPException(404)
+    return report
+
+
 @router.get("/{report_id}/photo", response_class=FileResponse)
 def get_photo(
-    report_id: UUID, session: SessionDep, services: ServicesDep, role: OptionalStaffDep
+    report_id: UUID,
+    request: Request,
+    session: SessionDep,
+    services: ServicesDep,
+    role: OptionalStaffDep,
 ) -> FileResponse:
-    # Unverified photos stay reachable by id: the citizen app shows its own reports.
-    find_report(report_id, session, staff=role is not None, verified_only=False)
+    authorize_photo(report_id, request, session, services, role)
     path = services.storage.path(report_id)
     if not path.is_file():
         raise HTTPException(404)
     return FileResponse(
-        path, media_type="image/jpeg", headers={"X-Content-Type-Options": "nosniff"}
+        path,
+        media_type="image/jpeg",
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"},
     )
 
 
 @router.get("/{report_id}/thumbnail", response_class=FileResponse)
 def get_thumbnail(
-    report_id: UUID, session: SessionDep, services: ServicesDep, role: OptionalStaffDep
+    report_id: UUID,
+    request: Request,
+    session: SessionDep,
+    services: ServicesDep,
+    role: OptionalStaffDep,
 ) -> FileResponse:
-    # Unverified photos stay reachable by id: the citizen app shows its own reports.
-    find_report(report_id, session, staff=role is not None, verified_only=False)
+    authorize_photo(report_id, request, session, services, role)
     path = services.storage.thumbnail(report_id)
     if path is None:
         raise HTTPException(404)
     return FileResponse(
         path,
         media_type="image/jpeg",
-        headers={
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "public, max-age=86400",
-        },
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"},
     )
 
 

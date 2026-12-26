@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     env: str = "production"
     auth_dev_tokens: bool = False
     require_citizen_login: bool = False
+    public_verified_photos: bool = True
     citizen_sms_provider: Literal["null", "console"] = "null"
     phone_hash_key: str | None = Field(default=None, repr=False, exclude=True)
 
