@@ -1,26 +1,24 @@
 from app.checks.context import CheckContext
+from app.config import COUNTRY_BOUNDS, Settings
 from app.schemas import Check
 
-# Broad MVP envelopes (min longitude, min latitude, max longitude, max latitude).
-# These intentionally include offshore areas; they are not country polygons.
-COUNTRY_BOUNDS = {
-    "GT": (-92.3, 13.7, -88.2, 17.9),
-    "CO": (-81.8, -4.3, -66.8, 13.6),
-    "MX": (-118.5, 14.5, -86.7, 32.8),
-}
 
-
-def run(context: CheckContext) -> Check:
-    country = next(
+def country_at(latitude: float, longitude: float, settings: Settings) -> str | None:
+    return next(
         (
             name
             for name, (west, south, east, north) in (
-                COUNTRY_BOUNDS | context.settings.extra_bounds
+                COUNTRY_BOUNDS | settings.extra_bounds
             ).items()
-            if west <= context.report.longitude <= east
-            and south <= context.report.latitude <= north
+            if west <= longitude <= east and south <= latitude <= north
         ),
         None,
+    )
+
+
+def run(context: CheckContext) -> Check:
+    country = country_at(
+        context.report.latitude, context.report.longitude, context.settings
     )
     return Check(
         name="place",

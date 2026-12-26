@@ -18,6 +18,11 @@ from app.phash import dhash
 NOW = datetime(2026, 11, 19, 12, 0, tzinfo=UTC)
 # The boundary tests below write EXIF wall time in UTC.
 UTC_DEPLOYMENT = Settings(verifier_local_tz="UTC")
+# Mexico has several zones, so its coordinates use the deployment zone.
+MEXICO_CITY = {"latitude": 19.43, "longitude": -99.13}
+BOGOTA = {"latitude": 4.65, "longitude": -74.08}
+MUNICH = {"latitude": 48.14, "longitude": 11.58}
+GERMANY = "DE:5.8,47.2,15.1,55.1"
 
 
 def scene() -> Image.Image:
@@ -42,13 +47,15 @@ def result(
     exif: Image.Exif | None = None,
     settings: Settings | None = None,
     captured_at: datetime = NOW,
+    latitude: float = 14.6349,
+    longitude: float = -90.5069,
 ):
     return verify(
         encoded(image if image is not None else scene(), exif),
         VerifyInput(
             category="pothole",
-            latitude=14.6349,
-            longitude=-90.5069,
+            latitude=latitude,
+            longitude=longitude,
             captured_at=captured_at,
         ),
         StubClassifier(),
@@ -157,6 +164,7 @@ def test_exif_time_server_boundaries(age: int, passed: bool) -> None:
         exif=time_exif(captured.strftime("%Y:%m:%d %H:%M:%S")),
         captured_at=captured,
         settings=UTC_DEPLOYMENT,
+        **MEXICO_CITY,
     )
     assert c.passed is passed
     assert c.code == ("exif_time_ok" if passed else "exif_time_outside")
@@ -171,6 +179,7 @@ def test_exif_time_app_consistency(delta: int, passed: bool) -> None:
         exif=time_exif("2026:11:19 12:00:00"),
         captured_at=NOW + timedelta(seconds=delta),
         settings=UTC_DEPLOYMENT,
+        **MEXICO_CITY,
     )
     assert c.passed is passed
 
@@ -183,6 +192,7 @@ def test_exif_time_offset_and_configured_age() -> None:
             "exif_time",
             exif=time_exif("2026:11:19 11:59:49"),
             settings=Settings(max_age_seconds=10, verifier_local_tz="UTC"),
+            **MEXICO_CITY,
         ).code
         == "exif_time_outside"
     )
@@ -190,11 +200,16 @@ def test_exif_time_offset_and_configured_age() -> None:
 
 def test_exif_time_without_zone_uses_the_deployment_zone() -> None:
     # Bogotá is UTC-5 all year; NOW is 07:00 local.
-    c = check("exif_time", exif=time_exif("2026:11:19 07:00:30"))
+    c = check("exif_time", exif=time_exif("2026:11:19 07:00:30"), **MEXICO_CITY)
     assert (c.passed, c.code) == (True, "exif_time_ok")
     assert "sin zona EXIF, se asume America/Bogota" in c.detail
     guatemala = Settings(verifier_local_tz="America/Guatemala")
-    c = check("exif_time", exif=time_exif("2026:11:19 06:01:00"), settings=guatemala)
+    c = check(
+        "exif_time",
+        exif=time_exif("2026:11:19 06:01:00"),
+        settings=guatemala,
+        **MEXICO_CITY,
+    )
     assert (c.passed, c.code) == (True, "exif_time_ok")
 
 
@@ -215,7 +230,7 @@ def test_exif_time_without_zone_uses_the_deployment_zone() -> None:
 def test_exif_time_without_zone_never_guesses_from_captured_at(
     timestamp: str, code: str
 ) -> None:
-    c = check("exif_time", exif=time_exif(timestamp))
+    c = check("exif_time", exif=time_exif(timestamp), **MEXICO_CITY)
     assert (c.passed, c.code) == (False, code)
 
 
@@ -227,6 +242,68 @@ def test_local_zone_setting(monkeypatch: pytest.MonkeyPatch) -> None:
     for bad in ("Mars/Olympus", "../etc", ""):
         with pytest.raises(ValidationError):
             Settings(verifier_local_tz=bad)
+
+
+def test_exif_time_without_zone_uses_the_reported_countrys_zone() -> None:
+    # Bogota is UTC-5 all year; NOW is 07:00 local.
+    c = check("exif_time", exif=time_exif("2026:11:19 07:00:00"), **BOGOTA)
+    assert (c.passed, c.code) == (True, "exif_time_ok")
+    assert c.detail.endswith("; sin zona EXIF, se asume America/Bogota")
+
+
+@pytest.mark.parametrize(
+    ("timestamp", "offset", "code"),
+    [
+        # An hour-old photo must not look fresh.
+        ("2026:11:19 06:00:00", None, "exif_time_outside"),
+        ("2026:11:19 06:50:00", None, "exif_time_mismatch"),
+        ("2026:11:19 07:00:00", "-05:00", "exif_time_ok"),
+        # A present offset wins over the country's zone, even a wrong one.
+        ("2026:11:19 07:00:00", "-06:00", "exif_time_outside"),
+        ("2026:11:19 07:00:00", "oops", "exif_time_invalid"),
+        # Another country's wall time (Munich) is not accepted.
+        ("2026:11:19 13:00:00", None, "exif_time_outside"),
+    ],
+)
+def test_exif_time_at_a_bogota_coordinate(
+    timestamp: str, offset: str | None, code: str
+) -> None:
+    c = check("exif_time", exif=time_exif(timestamp, offset), **BOGOTA)
+    assert (c.passed, c.code) == (code == "exif_time_ok", code)
+
+
+@pytest.mark.parametrize("zone", ["America/Bogota", "America/Guatemala"])
+def test_exif_time_uses_the_country_zone_in_any_deployment(zone: str) -> None:
+    settings = Settings(verifier_local_tz=zone)
+    # NOW is 06:00 in Guatemala and 07:00 in Bogota.
+    for place, fresh, wrong in (
+        ({}, "2026:11:19 06:00:00", "2026:11:19 07:00:00"),
+        (BOGOTA, "2026:11:19 07:00:00", "2026:11:19 06:00:00"),
+    ):
+        c = check("exif_time", exif=time_exif(fresh), settings=settings, **place)
+        assert (c.passed, c.code) == (True, "exif_time_ok")
+        c = check("exif_time", exif=time_exif(wrong), settings=settings, **place)
+        assert (c.passed, c.code) == (False, "exif_time_outside")
+
+
+@pytest.mark.parametrize(
+    ("offset", "zone", "code"),
+    [
+        ("+01:00", "America/Guatemala", "exif_time_ok"),
+        (None, "America/Guatemala", "exif_time_outside"),
+        (None, "Europe/Berlin", "exif_time_ok"),
+    ],
+)
+def test_exif_time_in_extra_bounds_uses_the_deployment_zone(
+    offset: str | None, zone: str, code: str
+) -> None:
+    c = check(
+        "exif_time",
+        exif=time_exif("2026:11:19 13:00:00", offset),
+        settings=Settings(extra_place_bounds=GERMANY, verifier_local_tz=zone),
+        **MUNICH,
+    )
+    assert (c.passed, c.code) == (code == "exif_time_ok", code)
 
 
 @pytest.mark.parametrize(
