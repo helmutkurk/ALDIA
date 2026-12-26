@@ -202,18 +202,7 @@ export function createReportPage(
                 if (mark.disabled)
                   item.append(element('p', 'muted', ui.duplicateHelp));
                 mark.addEventListener('click', () => {
-                  actions.destroy();
-                  actions = createStaffActions(controls, {
-                    report,
-                    api,
-                    staff,
-                    onSaved: () => {
-                      onChanged();
-                      load();
-                    },
-                    duplicateOf: candidate.id,
-                  });
-                  controls.querySelector('select')?.focus();
+                  actions.selectDuplicate(candidate.id);
                 });
                 item.append(mark);
               }
