@@ -2412,7 +2412,6 @@ body.landing-open {
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
-.report-details .public-note,
 .report-details .report-note {
   margin: 0 0 8px;
   padding-left: 10px;

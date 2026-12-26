@@ -68,3 +68,41 @@
 .leaflet-popup .report-details .detail-link:not(.detail-link--icon) {
   padding-inline: 0;
 }
+
+/* Place search: status and results float over the page instead of pushing it down. */
+.place-popover {
+  position: absolute;
+  z-index: 1300;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+.place-popover:not(:has(.search-status:not(:empty))) {
+  display: none;
+}
+.place-popover .search-status {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--text-muted);
+}
+.place-popover .place-results button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+.place-popover .place-results button:is(:hover, :focus-visible) {
+  background: var(--container);
+}
+.place-popover .place-results button:focus-visible {
+  outline-offset: -3px;
+}

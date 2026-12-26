@@ -54,8 +54,6 @@ export function createStaffActions(
     form.append(
       element('p', 'muted', ui.hiddenRestoreOnly(stateLabel(targets[0]))),
     );
-  const publicNote = field(ui.publicNote, element('textarea'), 'public_note');
-  publicNote.maxLength = 280;
   const internalNote = field(
     ui.internalNote,
     element('textarea'),
@@ -78,7 +76,7 @@ export function createStaffActions(
         : requirement === 'either'
           ? ui.reasonRequired
           : '';
-    internalNote.required = requirement === 'internal';
+    internalNote.required = Boolean(requirement);
     duplicate.parentElement.hidden = next.value !== 'duplicado';
     duplicate.required = next.value === 'duplicado';
   };
@@ -174,11 +172,7 @@ export function createStaffActions(
       status.textContent = ui.internalRequired;
       return;
     }
-    if (
-      requirement === 'either' &&
-      !publicNote.value.trim() &&
-      !internalNote.value.trim()
-    ) {
+    if (requirement === 'either' && !internalNote.value.trim()) {
       status.textContent = ui.reasonRequired;
       return;
     }
@@ -196,7 +190,6 @@ export function createStaffActions(
           report.id,
           {
             to: next.value,
-            public_note: publicNote.value.trim() || undefined,
             internal_note: internalNote.value.trim() || undefined,
             ...(next.value === 'duplicado'
               ? { duplicate_of: duplicate.value.trim() }

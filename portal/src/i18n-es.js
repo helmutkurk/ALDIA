@@ -133,7 +133,9 @@ export const t = Object.freeze({
   searchError: 'No se pudo buscar el lugar. Vuelve a pulsar Buscar.',
   placeResults: 'Lugares encontrados',
   placeCount: (count) =>
-    `${formatNumber(count)} lugares encontrados. Usa la flecha abajo o Tab para elegir.`,
+    count === 1
+      ? '1 lugar encontrado.'
+      : `${formatNumber(count)} lugares encontrados.`,
   category: 'Categoría',
   allCategories: 'Todas las categorías',
   status: 'Resultado del verificador',
@@ -349,10 +351,8 @@ export const ui = Object.freeze({
   reportDetail: 'Detalle del reporte',
   closeDetail: 'Cerrar detalle',
   openFullPage: 'Abrir página completa',
-  publicNote: 'Nota pública',
   internalNote: 'Nota interna',
-  reasonRequired:
-    'Este cambio requiere una razón en la nota pública o interna.',
+  reasonRequired: 'Este cambio requiere una razón en la nota interna.',
   internalRequired: 'La anulación del rechazo requiere una nota interna.',
   noTransitions: 'No hay cambios de estado disponibles para estos permisos.',
   duplicateOf: 'Reporte principal (UUID)',

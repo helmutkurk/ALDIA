@@ -491,7 +491,7 @@ export function createTriage(
       if (to && next && [...next.options].some(({ value }) => value === to)) {
         next.value = to;
         next.dispatchEvent(new window.Event('change'));
-        controls.querySelector('[name="public_note"]').focus();
+        controls.querySelector('[name="internal_note"]').focus();
       }
     } catch (error) {
       if (own !== detailController || error.name === 'AbortError') return;
@@ -678,7 +678,7 @@ export function createTriage(
       const quickStatus = element('span', 'sr-only');
       quickStatus.setAttribute('role', 'status');
       quick.addEventListener('click', async () => {
-        // "Resuelto" is public and only a supervisor can reopen it: ask for the note first.
+        // Only a supervisor can reopen a resolved report: open the form instead of closing at once.
         if (target === 'resuelto') {
           openDetail(report.id, quick, target);
           return;

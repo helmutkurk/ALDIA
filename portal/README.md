@@ -68,14 +68,14 @@ Never put a password or staff token in a Vite variable: build-time values are pu
   pending outlined. The list is the keyboard alternative to the map.
 - `#/reports/<uuid>`: full photograph and modal enlargement, verifier verdict and
   reasons, municipal state, timestamps in 24-hour city time, coordinates,
-  location map, assignee, chronological events and nearby duplicate suggestions.
+  location map, assignee, date received and verified, and nearby duplicate suggestions.
   Previous/next follows server ordering within the current viewport and filters,
   fetching adjacent pages as necessary. A direct link may require scanning list
   pages to locate its position; a report outside the filter has no neighbor.
 - `#/triage`: staff queue tabs **Por revisar** (`nuevo`), **En revisión** (`en_revision`) and **En trabajo**
   (`programado`, `en_proceso`), oldest first, each with its count. Text search, category, department (or
   "Sin asignar"), district and "Solo vencidos" apply to all three tabs. Each row offers the next step; a move can
-  be undone from the notice, and "Marcar resuelto" opens the form because the citizen reads the note. Several
+  be undone from the notice, and "Marcar resuelto" opens the form because only a supervisor can reopen it. Several
   reports can be selected to assign or move together.
 - `#/panel`: title band, cumulative received/resolved chart with end numbers, last-week
   sparklines (received, resolved; the API has no daily or updates series), top 5
@@ -96,7 +96,7 @@ Public viewers see no write controls. A separate token form appears only after
 `GET /api/auth/config` reports `dev_tokens: true` (requires API `ENV=dev` and
 `AUTH_DEV_TOKENS=true`). Its role selector remains a UI hint, checked by the API.
 Assignment accepts a cuadrilla/responsible name (60 characters), or blank to clear.
-Public notes are limited to 280 characters and internal notes to 500.
+Internal notes are limited to 500 characters. The portal neither writes nor shows public notes; the API still accepts them.
 
 `src/states.js` mirrors all 11 states, group membership, explicit transition
 edges, backward moves among active states and supervisor-only actions. Only

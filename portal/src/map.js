@@ -120,11 +120,13 @@ export function createReportMap(
   // Hidden routes must never resize Leaflet to a zero-size viewport. Handle
   // both element and window resizes here instead of Leaflet's default listener.
   const resize = () => {
-    const wasHidden = !map.getSize().x || !map.getSize().y;
+    const before = map.getSize();
     const center = map.getCenter();
     map.invalidateSize({ pan: false });
-    // A map first shown after starting hidden keeps the place it was given.
-    if (wasHidden) map.setView(center, map.getZoom(), { animate: false });
+    // Keep the centre, not the top-left corner: otherwise every change of height (filter
+    // chips, summary strip, first display) moves the map a little further from the city.
+    if (!before.equals(map.getSize()))
+      map.setView(center, map.getZoom(), { animate: false });
   };
   const resizeIfVisible = () => {
     if (container.clientWidth && container.clientHeight) resize();
@@ -171,28 +173,30 @@ export function createReportMap(
       ];
     },
     getZoom: () => map.getZoom(),
-    setViewBounds(bounds) {
-      const target = L.latLngBounds(
-        [bounds[1], bounds[0]],
-        [bounds[3], bounds[2]],
-      );
-      const size = map.getSize();
-      if (size.x && size.y) {
-        map.fitBounds(target, { animate: false });
-        return;
-      }
-      // Hidden map: fitBounds would fall back to the minimum zoom (a whole
-      // continent), so pick the zoom for the size the map will have.
+    setViewBounds(bounds, { tolerance = 0.3 } = {}) {
+      const [west, south, east, north] = bounds;
+      const target = L.latLngBounds([south, west], [north, east]);
+      // A link holds the area of a map with a slightly different size. A strict fit would
+      // zoom out one level each time, so up to `tolerance` of a level may be cut off.
+      // Hidden map: use the size it will have, never the whole continent.
       const room = viewSize();
-      let zoom = map.getMaxZoom();
-      while (zoom > map.getMinZoom()) {
-        const span = map
-          .project(target.getNorthEast(), zoom)
-          .subtract(map.project(target.getSouthWest(), zoom));
-        if (Math.abs(span.x) <= room.x && Math.abs(span.y) <= room.y) break;
-        zoom--;
-      }
-      map.setView(target.getCenter(), zoom, { animate: false });
+      const zoomNow = map.getZoom();
+      const span = map
+        .project(target.getNorthEast(), zoomNow)
+        .subtract(map.project(target.getSouthWest(), zoomNow));
+      const ideal =
+        zoomNow +
+        Math.log2(
+          Math.min(
+            room.x / Math.max(1, Math.abs(span.x)),
+            room.y / Math.max(1, Math.abs(span.y)),
+          ),
+        );
+      const fitted = Math.max(
+        map.getMinZoom(),
+        Math.min(map.getMaxZoom(), Math.floor(ideal + tolerance)),
+      );
+      map.setView(target.getCenter(), fitted, { animate: false });
     },
     /** Cluster markers contain counts only; singleton identities are hydrated through detail reads.
      * @param {object[]} items @param {object[]} [reports] */
@@ -322,7 +326,7 @@ export function createReportMap(
         { type: 'MultiPolygon', coordinates: zone.polygons },
         { interactive: false, className: 'zone-outline' },
       ).addTo(map);
-      if (fit) this.setViewBounds(zone.bbox);
+      if (fit) this.setViewBounds(zone.bbox, { tolerance: 0 });
     },
     /** Back to the start view: the city at the start zoom. */
     showStart() {

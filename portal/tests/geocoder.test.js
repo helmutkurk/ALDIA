@@ -161,3 +161,44 @@ it('has no visible help popover and keeps the hint for screen readers', () => {
     document.querySelector('input').getAttribute('aria-describedby'),
   ).toContain('place-help');
 });
+
+it('shortens addresses, drops the same place found twice and closes on a click outside', async () => {
+  const place = (display_name, lat, lon) => ({ display_name, lat, lon });
+  const { root, input, submit } = setup(
+    vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify([
+            place(
+              'Medellín, Antioquia, RAP del Agua, 0500, Colombia',
+              '6.244',
+              '-75.573',
+            ),
+            place(
+              'Medellín, Antioquia, RAP del Agua, Colombia',
+              '6.269',
+              '-75.602',
+            ),
+            place('Medellín, Antioquia, Colombia', '7.9', '-75.6'),
+          ]),
+        ),
+      ),
+  );
+  input.value = 'medellin';
+  submit();
+  await vi.advanceTimersByTimeAsync(600);
+  const labels = () =>
+    [...root.querySelectorAll('.place-popover button')].map(
+      (button) => button.textContent,
+    );
+  expect(labels()).toEqual([
+    'Medellín, Antioquia, Colombia',
+    'Medellín, Antioquia, Colombia',
+  ]);
+  document.body.dispatchEvent(
+    new window.Event('pointerdown', { bubbles: true }),
+  );
+  expect(labels()).toEqual([]);
+  expect(root.querySelector('.search-status').textContent).toBe('');
+});

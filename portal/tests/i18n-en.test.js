@@ -41,10 +41,8 @@ it('boots in English from the browser, translates shell/categories/states and se
   });
   const details = createReportDetails(data);
   expect(details.querySelector('h2').textContent).toBe('Pothole');
-  expect(details.querySelector('.public-note').textContent).toBe(
-    data.public_note,
-  );
-  expect(details.querySelector('.public-note strong')).toBeNull();
+  // Public notes are no longer shown in the portal.
+  expect(details.textContent).not.toContain('Texto original del API');
   expect(formatDate(data.captured_at)).toBe(
     new Intl.DateTimeFormat('en-US', {
       dateStyle: 'medium',

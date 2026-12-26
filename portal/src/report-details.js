@@ -33,8 +33,6 @@ export function createReportDetails(report, photoOptions = {}) {
   time.textContent = formatDate(report.captured_at);
   date.append(time);
   details.append(date);
-  if (report.public_note)
-    details.append(element('p', 'public-note', report.public_note));
   if (report.note) details.append(element('p', 'report-note', report.note));
   // No per-check verifier report: the government only receives photos that passed
   // verification, so "Superada / No superada" lines would only add noise.

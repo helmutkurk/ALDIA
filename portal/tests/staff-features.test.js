@@ -275,7 +275,7 @@ describe('transition and assignment forms with mocked fetch', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
     next.value = 'no_procede';
     const hostile = '<img src=x onerror=alert(1)>';
-    form.querySelector('[name="public_note"]').value = hostile;
+    form.querySelector('[name="internal_note"]').value = hostile;
     submit(form);
     await flush();
     expect(new URL(fetchImpl.mock.calls[0][0]).pathname).toMatch(
@@ -284,12 +284,12 @@ describe('transition and assignment forms with mocked fetch', () => {
     expect(fetchImpl.mock.calls[0][1].method).toBe('POST');
     expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({
       to: 'no_procede',
-      public_note: hostile,
+      internal_note: hostile,
     });
     expect(saved).toHaveBeenCalledTimes(1);
     expect(root.querySelector('img')).toBeNull();
   });
-  it('requires an internal note for supervisor verifier override, public notes alone do not suffice', async () => {
+  it('requires an internal note for supervisor verifier override and offers no public note', async () => {
     const staff = session('supervisor');
     const root = mount();
     const fetchImpl = vi.fn(async () => json(report({ state: 'nuevo' })));
@@ -301,7 +301,7 @@ describe('transition and assignment forms with mocked fetch', () => {
     });
     const form = root.querySelector('.transition-form');
     form.querySelector('[name="to"]').value = 'nuevo';
-    form.querySelector('[name="public_note"]').value = 'Revisado';
+    expect(form.querySelector('[name="public_note"]')).toBeNull();
     submit(form);
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(root.textContent).toContain(ui.internalRequired);
@@ -825,7 +825,7 @@ describe('triage filters, work tab and undo', () => {
     expect(root.querySelector('#triage-detail [name="to"]').value).toBe(
       'resuelto',
     );
-    expect(document.activeElement.name).toBe('public_note');
+    expect(document.activeElement.name).toBe('internal_note');
   });
   it('selects every report of the page', async () => {
     const { root } = await setup(report({ state: 'nuevo' }));

@@ -46,7 +46,7 @@ export function reportRow(report, { api, signal }) {
     category,
     date,
     chips,
-    element('span', 'report-snippet', report.note ?? report.public_note ?? ''),
+    element('span', 'report-snippet', report.note ?? ''),
     createPhoto(report, {
       api,
       signal,

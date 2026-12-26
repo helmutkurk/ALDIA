@@ -1,14 +1,7 @@
 import { element } from './dom.js';
 import { formatDate, ui } from './i18n.js';
-import { stateLabel } from './states.js';
 
 const DAY = 86400000;
-// Only municipal steps are history; verifier and moderation states never reach the portal.
-const HIDDEN = new Set([
-  'pendiente_verificacion',
-  'rechazado_verificador',
-  'oculto',
-]);
 
 /** "Vencido hace 3 días" or "Vence en 2 días" from `due_at` (UI audit A10). Null when the
  * report has no due date or the date is more than three days away.
@@ -34,27 +27,18 @@ export function dueChip(report, now = Date.now()) {
   return chip;
 }
 
-/** Public history: received, then each municipal state change with its public note.
- * No staff names or internal notes (UI audit A9).
- * @param {import('./api.js').Report} report */
+/** History shows one step only: when the report was received and verified (Isabel, 2026-12-26).
+ * The API keeps every change. @param {import('./api.js').Report} report */
 export function historyList(report) {
+  const at = report.verified_at ?? report.created_at;
   const section = element('section', 'report-history');
-  section.append(element('h2', '', ui.history));
   const list = element('ol', 'history-list');
-  const step = (label, at, note) => {
-    const item = element('li');
-    const time = document.createElement('time');
-    time.dateTime = at;
-    time.textContent = formatDate(at);
-    item.append(element('strong', '', label), time);
-    if (note) item.append(element('p', 'history-note', note));
-    list.append(item);
-  };
-  step(ui.historyReceived, report.verified_at ?? report.created_at);
-  for (const event of report.events ?? []) {
-    if (event.actor_role === 'system' || HIDDEN.has(event.to_state)) continue;
-    step(stateLabel(event.to_state), event.at, event.public_note);
-  }
-  section.append(list);
+  const item = element('li');
+  const time = document.createElement('time');
+  time.dateTime = at;
+  time.textContent = formatDate(at);
+  item.append(element('strong', '', ui.historyReceived), time);
+  list.append(item);
+  section.append(element('h2', '', ui.history), list);
   return section;
 }

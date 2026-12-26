@@ -8,6 +8,28 @@ const GEOCODER_URL =
   'https://nominatim.openstreetmap.org/search';
 
 /** @typedef {{latitude: number, longitude: number, label: string}} Place */
+/** Address without postal codes and planning regions, which only make the line longer.
+ * The first part stays as it is: it can be a house number. @param {string} name */
+const placeLabel = (name) =>
+  name
+    .split(', ')
+    .filter((part, index) => !index || !/^(\d+|RAP .*)$/.test(part))
+    .join(', ');
+/** OpenStreetMap often has one place twice (point and outline); keep the first.
+ * @param {Place[]} places */
+const withoutRepeats = (places) =>
+  places.filter(
+    (place, index) =>
+      !places
+        .slice(0, index)
+        .some(
+          (other) =>
+            other.label === place.label &&
+            Math.abs(other.latitude - place.latitude) < 0.1 &&
+            Math.abs(other.longitude - place.longitude) < 0.1,
+        ),
+  );
+
 /** Explicit searches only: public Nominatim forbids search-as-you-type.
  * Requests debounce 500 ms and start at least 1000 ms apart in this instance.
  * @param {HTMLElement} root
@@ -55,7 +77,11 @@ export function createPlaceSearch(
   status.setAttribute('role', 'status');
   const results = element('ul', 'place-results');
   results.setAttribute('aria-label', t.placeResults);
-  form.append(label, controls, help, status, results);
+  // Floats over the page, so the filters and the map below never move.
+  const popover = element('div', 'place-popover');
+  popover.append(status, results);
+  controls.append(popover);
+  form.append(label, controls, help);
   root.replaceChildren(form);
   let timer;
   let deadline;
@@ -149,11 +175,13 @@ export function createPlaceSearch(
           )
         )
           throw new Error('Invalid geocoder response.');
-        const places = body.map((item) => ({
-          label: item.display_name,
-          latitude: Number(item.lat),
-          longitude: Number(item.lon),
-        }));
+        const places = withoutRepeats(
+          body.map((item) => ({
+            label: placeLabel(item.display_name),
+            latitude: Number(item.lat),
+            longitude: Number(item.lon),
+          })),
+        );
         if (cache.size >= 100) cache.delete(cache.keys().next().value);
         cache.set(query, places);
         render(places);
@@ -185,6 +213,11 @@ export function createPlaceSearch(
       else choices[index - 1].focus();
     }
   }
+  /** A click elsewhere closes the results. @param {Event} event */
+  function onOutside(event) {
+    if (!form.contains(/** @type {Node} */ (event.target))) cancel();
+  }
+  document.addEventListener('pointerdown', onOutside);
   form.addEventListener('submit', submit);
   form.addEventListener('keydown', onKeyDown);
   input.addEventListener('input', cancel);
@@ -192,6 +225,7 @@ export function createPlaceSearch(
     cancel,
     destroy() {
       cancel();
+      document.removeEventListener('pointerdown', onOutside);
       form.removeEventListener('submit', submit);
       form.removeEventListener('keydown', onKeyDown);
       input.removeEventListener('input', cancel);

@@ -151,3 +151,33 @@ it('"Ver toda la ciudad" also drops the zone', async () => {
   expect(map.showStart).toHaveBeenCalled();
   expect(panelElement.querySelector('#zone-filter').value).toBe('');
 });
+
+it('keeps the centre and zoom when the map changes size or a link is opened again', () => {
+  const container = document.createElement('div');
+  document.body.append(container);
+  let height = 600;
+  Object.defineProperties(container, {
+    clientWidth: { get: () => 800, configurable: true },
+    clientHeight: { get: () => height, configurable: true },
+  });
+  view = createReportMap(container, {
+    onBoundsChange: vi.fn(),
+    onSelect: vi.fn(),
+  });
+  const middle = ([west, south, east, north]) => [
+    (west + east) / 2,
+    (south + north) / 2,
+  ];
+  const start = middle(view.getBbox());
+  const zoom = view.getZoom();
+  // Before 2026-12-26 each round moved the map north and zoomed it out.
+  for (height of [640, 600, 570, 640]) {
+    const link = view.getBbox();
+    view.invalidateSize();
+    view.setViewBounds(link);
+  }
+  const end = middle(view.getBbox());
+  expect(view.getZoom()).toBe(zoom);
+  expect(end[0]).toBeCloseTo(start[0], 3);
+  expect(end[1]).toBeCloseTo(start[1], 3);
+});

@@ -130,7 +130,7 @@ export const t = Object.freeze({
   searchError: 'The place search failed. Press Search again.',
   placeResults: 'Places found',
   placeCount: (count) =>
-    `${n(count)} places found. Use the down arrow or Tab to choose.`,
+    count === 1 ? '1 place found.' : `${n(count)} places found.`,
   category: 'Category',
   allCategories: 'All categories',
   status: 'Verifier result',
@@ -337,10 +337,8 @@ export const ui = Object.freeze({
   reportDetail: 'Report details',
   closeDetail: 'Close details',
   openFullPage: 'Open full page',
-  publicNote: 'Public note',
   internalNote: 'Internal note',
-  reasonRequired:
-    'This change requires a reason in the public or internal note.',
+  reasonRequired: 'This change requires a reason in the internal note.',
   internalRequired: 'Overriding a rejection requires an internal note.',
   noTransitions: 'No status changes are available with these permissions.',
   duplicateOf: 'Main report (UUID)',

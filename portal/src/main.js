@@ -27,8 +27,6 @@ import { createLanding } from './landing.js';
 import { createMapEmptyNotice } from './map-empty.js';
 import { locale } from './locale.js';
 
-const PUBLIC_KEY = 'aldia-public-map';
-
 document.documentElement.lang = locale;
 document.title = `${t.appName} · ${t.portalTitle}`;
 
@@ -211,20 +209,9 @@ export function createPortal({
   // Outside the list panel: the panel never contains SVG (see municipal tests).
   panelElement.before(kpiRoot);
   const kpis = createMapKpis(kpiRoot);
-  // First screen: staff sign-in, or continue to the public map without an account.
-  // "Iniciar sesión" and "Cerrar sesión" in the sidebar bring it back.
+  // The map is always the first screen. The sign-in page opens from "Iniciar sesión" in the
+  // sidebar and after "Cerrar sesión".
   let landing = null;
-  /** Read or set the "continue without an account" choice for this tab. */
-  function rememberPublic(value) {
-    try {
-      if (value === undefined)
-        return window.sessionStorage.getItem(PUBLIC_KEY) === '1';
-      window.sessionStorage.setItem(PUBLIC_KEY, '1');
-    } catch {
-      // Storage blocked: the landing simply shows again.
-    }
-    return false;
-  }
   function openLanding() {
     if (!landingElement || landing?.isOpen()) return;
     landingElement.hidden = false;
@@ -233,9 +220,15 @@ export function createPortal({
       staff,
       hide: [headerElement, workspaceElement?.parentElement].filter(Boolean),
       onClose(reason) {
-        // Remember "public map" for this browser tab, so a reload or a language change does
-        // not cover the map again (UI audit 2026-12-15, A1). Sign-in stays one click away.
-        if (reason === 'public') rememberPublic(true);
+        // Signing in always leads to the map, also from another page.
+        if (
+          reason === 'login' &&
+          parseRoute(window.location.hash).name !== 'map'
+        )
+          window.location.hash = filtersHash('#/', {
+            state_group: 'open',
+            sort: 'oldest',
+          });
         map.invalidateSize?.();
         // Keyboard and screen-reader users continue at the page title, not at the logo.
         const heading = panelElement?.querySelector('h1');
@@ -246,7 +239,6 @@ export function createPortal({
       },
     });
   }
-  if (!rememberPublic()) openLanding();
   let loggingOut = false;
   async function logout() {
     if (loggingOut) return;

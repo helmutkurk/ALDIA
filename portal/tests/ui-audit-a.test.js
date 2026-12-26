@@ -76,15 +76,11 @@ function portal({ staff } = {}) {
   return { landingElement };
 }
 
-describe('A1 and A14: the public map is remembered for the tab', () => {
-  it('shows the landing once; after "see the public map" a reload goes straight to the map', () => {
-    const first = portal();
-    expect(first.landingElement.hidden).toBe(false);
-    first.landingElement.querySelector('.landing-skip').click();
-    cleanups.splice(0).forEach((cleanup) => cleanup());
-    document.body.replaceChildren();
-    const second = portal();
-    expect(second.landingElement.querySelector('.landing-skip')).toBeNull();
+describe('A1 and A14: the map is the first screen', () => {
+  it('opens on the map, also for a visitor without an account', () => {
+    const { landingElement } = portal();
+    expect(landingElement.querySelector('.landing-form')).toBeNull();
+    expect(document.body.classList.contains('landing-open')).toBe(false);
   });
 });
 
@@ -271,7 +267,7 @@ describe('A9 and A10: history and due dates', () => {
     expect(isReport(report({ due_at: 'tomorrow' }))).toBe(false);
   });
 
-  it('lists public steps only: no staff names, internal notes or verifier states', () => {
+  it('lists only when the report was received and verified', () => {
     const history = historyList(
       report({
         verified_at: '2026-12-01T10:00:00Z',
@@ -297,8 +293,9 @@ describe('A9 and A10: history and due dates', () => {
       }),
     );
     const steps = history.querySelectorAll('li');
-    expect(steps).toHaveLength(2);
-    expect(history.textContent).toContain('Cuadrilla enviada');
+    expect(steps).toHaveLength(1);
+    expect(steps[0].textContent).toContain('Recibido y verificado');
+    expect(history.textContent).not.toContain('Cuadrilla enviada');
     expect(history.textContent).not.toContain('ana.operadora');
     expect(history.textContent).not.toContain('llamar al vecino');
   });
