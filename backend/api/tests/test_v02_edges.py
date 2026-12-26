@@ -294,6 +294,30 @@ def test_queue_rejected_assignment_and_filtering(client: TestClient) -> None:
     assert result["total"] == 3
 
 
+def test_queue_follows_work_and_filters_overdue_unassigned_and_text(
+    client: TestClient,
+) -> None:
+    enable_staff(client)
+    late = seed(client, age_days=20)  # pothole: 10-day deadline
+    fresh = seed(client, age_days=2, assignee="UMV")
+    planned = seed(client, state="programado")
+    working = seed(client, state="en_proceso")
+
+    def ids(params: str) -> set[str]:
+        response = client.get(f"/api/queue?{params}", headers=OPERATOR)
+        assert response.status_code == 200, response.text
+        return {item["id"] for item in response.json()["items"]}
+
+    assert ids("tab=in_work") == {planned, working}
+    assert ids("tab=review&overdue=true") == {late}
+    assert ids("tab=review&unassigned=true") == {late}
+    assert ids("tab=review&assignee=UMV") == {fresh}
+    # Colombian wording finds the same category as the official label.
+    assert ids("tab=review&q=hueco") == {late, fresh}
+    assert ids("tab=review&q=sumidero") == set()
+    assert client.get("/api/queue?overdue=perhaps", headers=OPERATOR).status_code == 422
+
+
 def test_window_and_state_filters_match_stats_export(client: TestClient) -> None:
     recent = seed(client, age_days=2, assignee="Cuadrilla", state="programado")
     seed(client, age_days=100, assignee="Cuadrilla", state="programado")

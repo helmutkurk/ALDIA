@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     screen_min_correlation: float = Field(default=0.85, gt=0, le=1)
     # IANA zone for EXIF times without OffsetTimeOriginal (phones write local time).
     # Never guessed from the client's captured_at: that would let old photos pass.
-    verifier_local_tz: str = "America/Guatemala"
+    verifier_local_tz: str = "America/Bogota"
     # Extra envelopes for field tests outside the product countries, e.g.
     # "DE:5.8,47.2,15.1,55.1". Format: NAME:west,south,east,north;NAME:...
     extra_place_bounds: str = ""

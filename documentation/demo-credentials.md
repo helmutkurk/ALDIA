@@ -4,7 +4,7 @@ There are no published or fixed demo passwords. Staff accounts replace the old s
 
 From `backend/api/`, use the same database/photo configuration as the API, set `ENV=dev`,
 then run `uv run alembic upgrade head` and `uv run python scripts/seed_demo.py` directly
-in a private terminal. Only exact `ENV=dev` creates these accounts:
+in a private terminal (add `--city guatemala` for the Guatemala edition; Bogotá is the default). Only exact `ENV=dev` creates these accounts:
 
 | Username | Role |
 |---|---|

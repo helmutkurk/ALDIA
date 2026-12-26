@@ -36,7 +36,7 @@ Checklist:
 - Dashboard counts, percentages/nulls, n, age buckets, category/group distribution.
 - Navy shell, sky-blue secondary actions, coral key actions/counters/cluster highlights with dark text.
 - For ES and EN, review sign-in, map/list, selected detail, report/photo dialog, triage and dashboard in both themes.
-- First load follows OS light/dark; changing the OS updates System, but preserves an explicit Light/Dark override.
+- First load is light whatever the OS says; Light/Dark is saved and there is no System option.
 - Reload with a saved theme: no light flash on dark; console has no CSP violation for the bootstrap.
 - ES/EN selection reloads the same hash route/filters and updates html lang, title, categories, states and dates.
 - Saved language wins over browser language; an unsupported browser locale falls back to Spanish.

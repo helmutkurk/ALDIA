@@ -2,18 +2,19 @@ import { formatNumber, formatCoordinate } from './locale.js';
 import { element } from './dom.js';
 import { createStaffActions } from './actions.js';
 import { filtersHash } from './filters.js';
-import { categoryLabel } from './categories.js';
+import { CATEGORIES, categoryIcon, categoryLabel } from './categories.js';
 import { createPhoto } from './photo.js';
 import { createReportDetails } from './report-details.js';
 import { DEPARTMENTS } from './departments.js';
 import { dueChip } from './report-extras.js';
+import { ZONES, zoneById, zoneLabel } from './zones.js';
 import {
+  STATE_GROUPS,
   legalNextStates,
-  noteRequirement,
   reportState,
   stateLabel,
 } from './states.js';
-import { ui, t, staffError, formatDate } from './i18n.js';
+import { ui, t, staffError, formatDate, formatDay } from './i18n.js';
 
 const PAGE = 25;
 
@@ -27,24 +28,14 @@ const ageLevel = (hours) =>
         ? 'warn'
         : 'ok';
 
-/** Verifier verdict shown in the "Verificación" column (dot is decorative). */
-function verdict(report) {
-  const id =
-    report.status === 'verified'
-      ? 'verified'
-      : report.status === 'rejected'
-        ? 'rejected'
-        : 'pending';
-  const cell = element('span', `queue-verdict queue-verdict--${id}`);
-  const dot = element('span', 'queue-dot');
-  dot.setAttribute('aria-hidden', 'true');
-  cell.append(dot, document.createTextNode(ui.queueVerdict[id]));
-  return cell;
-}
-
 /** Triage tab that lists a state, or null when the report leaves triage. @param {string} state */
 const tabFor = (state) =>
-  state === 'nuevo' ? 'review' : state === 'en_revision' ? 'in_review' : null;
+  ({
+    nuevo: 'review',
+    en_revision: 'in_review',
+    programado: 'in_work',
+    en_proceso: 'in_work',
+  })[state] ?? null;
 /** "Bache pasó a «Nuevo». Lo encuentras en la pestaña «Por revisar»." */
 function movedMessage(report, state) {
   const tab = tabFor(state);
@@ -55,14 +46,29 @@ function movedMessage(report, state) {
   );
 }
 
-/** First legal move that needs no note; "Pasar a revisión" when the report is new. */
+/** Next step of the normal flow, when the role may take it. */
+const NEXT_STEP = Object.freeze({
+  nuevo: 'en_revision',
+  en_revision: 'en_proceso',
+  programado: 'en_proceso',
+  en_proceso: 'resuelto',
+});
 function quickTarget(report, role) {
-  const from = reportState(report);
-  const targets = legalNextStates(report, role).filter(
-    (to) => to !== 'duplicado' && !noteRequirement(from, to),
-  );
-  return targets.includes('en_revision') ? 'en_revision' : null;
+  const target = NEXT_STEP[reportState(report)];
+  return legalNextStates(report, role).includes(target) ? target : null;
 }
+
+/** Tab, page and filters survive opening a report and coming back; kept per API client. */
+const remembered = new WeakMap();
+const NO_FILTERS = Object.freeze({
+  q: '',
+  category: '',
+  department: '',
+  zone: '',
+  overdue: false,
+});
+/** Value of the department select that means "nobody yet"; not a department name. */
+const UNASSIGNED = '-';
 
 /** Paginated server queue laid out as a table (mockup "Triaje2"); each row reuses the exact
  * detail action rules: assignment inline, every other move under "Más".
@@ -72,8 +78,22 @@ export function createTriage(
   root,
   { api, staff, filters = {}, onChanged = () => {} },
 ) {
-  let tab = 'review';
-  let offset = 0;
+  const memory = remembered.get(api) ?? {};
+  let tab = memory.tab ?? 'review';
+  let offset = memory.offset ?? 0;
+  let search = { ...NO_FILTERS, ...memory.search };
+  /** Queue query for the current filters. */
+  const query = () => ({
+    q: search.q,
+    category: search.category,
+    ...(search.department === UNASSIGNED
+      ? { unassigned: true }
+      : { assignee: search.department }),
+    bbox: zoneById(search.zone)?.bbox.join(','),
+    overdue: search.overdue,
+  });
+  const filtered = () =>
+    Object.values(search).some((value) => value !== '' && value !== false);
   let controller;
   let generation = 0;
   let actions = [];
@@ -90,6 +110,95 @@ export function createTriage(
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute('aria-label', ui.triage);
   head.append(titles, tabs);
+  const toolbar = element('form', 'triage-toolbar');
+  toolbar.setAttribute('role', 'search');
+  toolbar.setAttribute('aria-label', ui.triageFilters);
+  const setSearch = (patch) => {
+    search = { ...search, ...patch };
+    offset = 0;
+    selected.clear();
+    load();
+  };
+  const words = element('input', 'triage-search');
+  words.type = 'search';
+  words.maxLength = 100;
+  words.placeholder = ui.triageSearch;
+  words.setAttribute('aria-label', ui.triageSearch);
+  let typing;
+  const applyWords = () => {
+    clearTimeout(typing);
+    if (words.value.trim() !== search.q) setSearch({ q: words.value.trim() });
+  };
+  words.addEventListener('input', () => {
+    clearTimeout(typing);
+    typing = setTimeout(applyWords, 400);
+  });
+  toolbar.addEventListener('submit', (event) => {
+    event.preventDefault();
+    applyWords();
+  });
+  const choice = (key, label, options) => {
+    const node = document.createElement('select');
+    node.setAttribute('aria-label', label);
+    for (const [value, text] of options) {
+      const option = element('option', '', text);
+      option.value = value;
+      node.append(option);
+    }
+    node.addEventListener('change', () => setSearch({ [key]: node.value }));
+    return node;
+  };
+  const inputs = {
+    category: choice('category', t.category, [
+      ['', t.allCategories],
+      ...CATEGORIES.map(({ id, label }) => [id, label]),
+    ]),
+    department: choice('department', ui.assignTo, [
+      ['', ui.allDepartments],
+      [UNASSIGNED, ui.unassigned],
+      ...DEPARTMENTS.map((name) => [name, name]),
+    ]),
+    zone: choice('zone', ui.zoneFilter, [
+      ['', ui.allZones],
+      ...ZONES.map(({ id }) => [id, zoneLabel(id, ui.zoneFilter)]).sort(
+        (a, b) => a[1].localeCompare(b[1], 'es', { numeric: true }),
+      ),
+    ]),
+  };
+  const late = element('label', 'triage-late');
+  const lateBox = element('input');
+  lateBox.type = 'checkbox';
+  lateBox.addEventListener('change', () =>
+    setSearch({ overdue: lateBox.checked }),
+  );
+  late.append(lateBox, document.createTextNode(ui.onlyOverdue));
+  const clearFilters = () => {
+    clearTimeout(typing);
+    words.value = '';
+    setSearch(NO_FILTERS);
+    words.focus();
+  };
+  const clear = element('button', 'triage-clear', ui.clearFilters);
+  clear.type = 'button';
+  clear.addEventListener('click', clearFilters);
+  const refresh = element('button', 'triage-refresh', ui.refreshQueue);
+  refresh.type = 'button';
+  refresh.addEventListener('click', () => load());
+  toolbar.append(
+    words,
+    inputs.category,
+    inputs.department,
+    inputs.zone,
+    late,
+    clear,
+    refresh,
+  );
+  const renderToolbar = () => {
+    if (document.activeElement !== words) words.value = search.q;
+    for (const [key, node] of Object.entries(inputs)) node.value = search[key];
+    lateBox.checked = search.overdue;
+    clear.hidden = !filtered();
+  };
   const body = element('div', 'triage-body');
   const content = element('section', 'triage-card');
   content.id = 'queue-content';
@@ -111,7 +220,7 @@ export function createTriage(
   const notice = element('div', 'triage-notice');
   notice.setAttribute('role', 'status');
   notice.hidden = true;
-  const showNotice = (text, report) => {
+  const showNotice = (text, report, undo) => {
     const close = element('button', 'triage-notice-close', '×');
     close.type = 'button';
     close.setAttribute('aria-label', ui.closeNotice);
@@ -124,6 +233,22 @@ export function createTriage(
       const open = element('a', 'triage-notice-link', ui.openReport);
       open.href = filtersHash(`#/reports/${report.id}`, filters);
       parts.push(open);
+    }
+    if (undo) {
+      const back = element('button', 'triage-notice-undo', ui.undo);
+      back.type = 'button';
+      back.addEventListener('click', async () => {
+        back.disabled = true;
+        try {
+          await undo();
+          showNotice(ui.undone);
+          onChanged();
+          load();
+        } catch (error) {
+          showNotice(staffError(error), report);
+        }
+      });
+      parts.push(back);
     }
     notice.replaceChildren(...parts, close);
     notice.hidden = false;
@@ -147,17 +272,34 @@ export function createTriage(
   }
   const bulkAssignButton = element('button', '', ui.assign);
   bulkAssignButton.type = 'button';
-  const bulkReview = element('button', 'triage-bulk-review', ui.queueQuick);
+  const bulkReview = element('button', 'triage-bulk-review');
   bulkReview.type = 'button';
   const bulkClear = element('button', 'triage-bulk-clear', ui.bulkClear);
   bulkClear.type = 'button';
   bulk.append(bulkCount, bulkAssign, bulkAssignButton, bulkReview, bulkClear);
+  const all = element('input');
+  all.type = 'checkbox';
+  all.setAttribute('aria-label', ui.selectAll);
+  let shown = [];
+  all.addEventListener('change', () => {
+    for (const report of shown)
+      if (all.checked) selected.set(report.id, report);
+      else selected.delete(report.id);
+    renderBulk();
+  });
   const renderBulk = () => {
     bulk.hidden = selected.size === 0;
     bulkCount.textContent = ui.bulkSelected(selected.size);
-    bulkReview.hidden = tab !== 'review';
+    // Fixing is reported one by one, with a note for the citizen.
+    bulkReview.hidden = tab === 'in_work';
+    bulkReview.textContent =
+      ui.nextStep[tab === 'review' ? 'en_revision' : 'en_proceso'];
     for (const box of root.querySelectorAll('.queue-select input'))
       box.checked = selected.has(box.value);
+    const boxes = [...root.querySelectorAll('.queue-select input')];
+    const picked = boxes.filter((box) => box.checked).length;
+    all.checked = picked > 0 && picked === boxes.length;
+    all.indeterminate = picked > 0 && picked < boxes.length;
   };
   /** Run one request per selected report, then report how many worked. */
   async function runBulk(perform, button) {
@@ -192,7 +334,8 @@ export function createTriage(
   });
   bulkReview.addEventListener('click', () =>
     runBulk(
-      (report) => api.transition(report.id, { to: 'en_revision' }),
+      (report) =>
+        api.transition(report.id, { to: NEXT_STEP[reportState(report)] }),
       bulkReview,
     ),
   );
@@ -282,7 +425,8 @@ export function createTriage(
       if (row.dataset.id === detailId) row.setAttribute('aria-current', 'true');
       else row.removeAttribute('aria-current');
   };
-  async function openDetail(id, trigger = detailTrigger) {
+  /** @param {string} [to] state already chosen in the form, e.g. "resuelto" */
+  async function openDetail(id, trigger = detailTrigger, to = '') {
     detailController?.abort();
     detailController = new AbortController();
     const own = detailController;
@@ -343,6 +487,12 @@ export function createTriage(
         },
       });
       detail.replaceChildren(top, details, metadata, full, controls);
+      const next = controls.querySelector('[name="to"]');
+      if (to && next && [...next.options].some(({ value }) => value === to)) {
+        next.value = to;
+        next.dispatchEvent(new window.Event('change'));
+        controls.querySelector('[name="public_note"]').focus();
+      }
     } catch (error) {
       if (own !== detailController || error.name === 'AbortError') return;
       const alert = element('p', '', staffError(error));
@@ -351,8 +501,8 @@ export function createTriage(
     }
   }
   // Only verified photos reach the government, so there is no "rejected by the verifier" queue.
-  const TABS = ['review', 'in_review'];
-  const counts = { review: null, in_review: null };
+  const TABS = ['review', 'in_review', 'in_work'];
+  const counts = { review: null, in_review: null, in_work: null };
   const select = (id) => {
     if (id !== tab) selected.clear();
     tab = id;
@@ -428,7 +578,11 @@ export function createTriage(
       renderBulk();
     });
     pick.append(box);
-    const link = element('a', 'queue-title', categoryLabel(report.category));
+    const link = element('a', 'queue-title');
+    link.append(
+      categoryIcon(report.category),
+      document.createTextNode(categoryLabel(report.category)),
+    );
     link.href = filtersHash(`#/reports/${report.id}`, filters);
     link.setAttribute('aria-controls', detail.id);
     // A plain click opens the report beside the queue; Ctrl/Cmd-click still opens the page.
@@ -443,14 +597,23 @@ export function createTriage(
       event.preventDefault();
       openDetail(report.id, link);
     });
-    const meta = element(
-      'span',
-      'queue-meta',
-      report.note
-        ? `${formatDate(report.created_at)} · ${report.note}`
-        : formatDate(report.created_at),
-    );
-    info.append(link, meta);
+    info.append(link);
+    if (report.note) {
+      const note = element('span', 'queue-note', report.note);
+      note.title = report.note;
+      info.append(note);
+    }
+    const meta = element('span', 'queue-meta');
+    if (tab === 'in_work')
+      meta.append(
+        element(
+          'span',
+          `state-chip state-chip--${STATE_GROUPS[reportState(report)]}`,
+          stateLabel(reportState(report)),
+        ),
+      );
+    meta.append(element('span', '', formatDate(report.created_at)));
+    info.append(meta);
     const age = element('div', 'queue-age');
     age.append(
       element(
@@ -463,14 +626,18 @@ export function createTriage(
     );
     const due = dueChip(report);
     if (due) age.append(due);
+    else if (report.due_at)
+      age.prepend(
+        element('p', 'queue-due', ui.dueOn(formatDay(report.due_at))),
+      );
     const assignCell = element('div', 'queue-assign');
     const actionCell = element('div', 'queue-actions');
     const more = element('details', 'queue-more');
     more.append(element('summary', '', ui.queueMore));
     const controls = element('div', 'queue-more-panel');
     more.append(controls);
-    const saved = (message = ui.queueSaved, moved = null) => {
-      showNotice(message, moved);
+    const saved = (message = ui.queueSaved, moved = null, undo) => {
+      showNotice(message, moved, undo);
       onChanged();
       reload();
     };
@@ -493,24 +660,40 @@ export function createTriage(
     if (assignment) {
       const input = assignment.querySelector('input');
       if (input && !input.placeholder) input.placeholder = ui.assignTo;
+      // "Asignar" appears once the value differs, so a quiet row has one main action.
+      const field = assignment.querySelector('[name="assignee"]');
+      const save = assignment.querySelector('[type="submit"]');
+      const sync = () => {
+        save.hidden = field.value.trim() === (report.assignee ?? '');
+      };
+      field.addEventListener('input', sync);
+      field.addEventListener('change', sync);
+      sync();
       assignCell.append(assignment);
     }
     const target = quickTarget(report, staff.getRole?.());
     if (target) {
-      const quick = element('button', 'queue-quick', ui.queueQuick);
+      const quick = element('button', 'queue-quick', ui.nextStep[target]);
       quick.type = 'button';
       const quickStatus = element('span', 'sr-only');
       quickStatus.setAttribute('role', 'status');
       quick.addEventListener('click', async () => {
+        // "Resuelto" is public and only a supervisor can reopen it: ask for the note first.
+        if (target === 'resuelto') {
+          openDetail(report.id, quick, target);
+          return;
+        }
         quick.disabled = true;
         quick.textContent = ui.queueQuickBusy;
         try {
           await api.transition(report.id, { to: target }, { signal });
-          saved(movedMessage(report, target), report);
+          saved(movedMessage(report, target), report, () =>
+            api.transition(report.id, { to: reportState(report) }),
+          );
         } catch (error) {
           if (error.name === 'AbortError') return;
           quick.disabled = false;
-          quick.textContent = ui.queueQuick;
+          quick.textContent = ui.nextStep[target];
           quickStatus.textContent = staffError(error);
           more.open = true;
           const status = controls.querySelector('[role="status"]');
@@ -520,15 +703,7 @@ export function createTriage(
       actionCell.append(quick, quickStatus);
     }
     actionCell.append(more);
-    item.append(
-      pick,
-      photo,
-      info,
-      age,
-      verdict(report),
-      assignCell,
-      actionCell,
-    );
+    item.append(pick, photo, info, age, assignCell, actionCell);
     return item;
   }
 
@@ -539,23 +714,33 @@ export function createTriage(
     const current = ++generation;
     actions.forEach((action) => action.destroy());
     actions = [];
-    root.replaceChildren(head, notice, bulk, body, help);
+    remembered.set(api, { tab, offset, search });
+    // Keep the toolbar in place while it has focus: re-inserting it would drop the caret.
+    if (toolbar.parentElement !== root)
+      root.replaceChildren(head, toolbar, notice, bulk, body, help);
     renderTabs();
+    renderToolbar();
     renderBulk();
-    sub.textContent = tab === 'in_review' ? ui.triageSubInReview : ui.triageSub;
+    sub.textContent = ui.triageSubs[tab];
     content.setAttribute('aria-labelledby', `queue-${tab}`);
-    if (!(staff?.getRole?.() || staff?.getToken())) {
+    toolbar.hidden = !(staff?.getRole?.() || staff?.getToken());
+    if (toolbar.hidden) {
+      remembered.delete(api);
       content.replaceChildren(element('p', 'triage-message', ui.staffNeeded));
       return;
     }
     content.replaceChildren(element('p', 'triage-message', t.loading));
     content.setAttribute('aria-busy', 'true');
     try {
-      const pending = api.getQueue(tab, { offset }, { signal: own.signal });
+      const pending = api.getQueue(
+        tab,
+        { ...query(), offset },
+        { signal: own.signal },
+      );
       // The other tab's badge count, without blocking this list.
       for (const other of TABS.filter((id) => id !== tab))
         api
-          .getQueue(other, {}, { signal: own.signal })
+          .getQueue(other, { ...query(), limit: 1 }, { signal: own.signal })
           .then((otherPage) => {
             if (current !== generation) return;
             counts[other] = otherPage.total;
@@ -566,10 +751,22 @@ export function createTriage(
       if (current !== generation) return;
       counts[tab] = page.total;
       renderTabs();
+      // The last report of the last page moved on: step back instead of showing nothing.
+      if (!page.items.length && offset > 0) {
+        offset = Math.max(0, offset - PAGE);
+        load();
+        return;
+      }
+      shown = page.items;
       const columns = element('div', 'queue-columns');
-      columns.setAttribute('aria-hidden', 'true');
-      for (const name of ui.queueColumns)
-        columns.append(element('span', '', name));
+      const allCell = element('label', 'queue-all');
+      allCell.append(all, element('span', 'queue-all-text', ui.selectAll));
+      columns.append(allCell);
+      for (const name of ui.queueColumns) {
+        const cell = element('span', '', name);
+        cell.setAttribute('aria-hidden', 'true');
+        columns.append(cell);
+      }
       const list = element('ul', 'queue-list');
       for (const report of page.items)
         list.append(row(report, own.signal, load));
@@ -598,14 +795,25 @@ export function createTriage(
       content.replaceChildren(
         ...(page.items.length ? [columns, list] : [list]),
       );
-      if (!page.items.length)
-        content.append(
+      if (!page.items.length) {
+        const empty = element('div', 'queue-empty');
+        empty.append(
           element(
             'p',
-            'queue-empty',
-            tab === 'in_review' ? ui.queueEmptyInReview : ui.queueEmptyReview,
+            '',
+            filtered() ? ui.queueEmptyFiltered : ui.queueEmpty[tab],
           ),
         );
+        if (filtered()) {
+          const reset = element('button', '', ui.clearFilters);
+          reset.type = 'button';
+          reset.addEventListener('click', clearFilters);
+          empty.append(reset);
+        }
+        content.append(empty);
+      }
+      renderBulk();
+      if (page.total <= PAGE) buttonsBox.hidden = true;
       content.append(pager);
     } catch (error) {
       if (current !== generation || error.name === 'AbortError') return;
@@ -627,6 +835,7 @@ export function createTriage(
   return {
     destroy() {
       generation++;
+      clearTimeout(typing);
       document.removeEventListener('pointerdown', closeMore);
       root.removeEventListener('keydown', closeMore);
       root.removeEventListener('keydown', onShortcut);

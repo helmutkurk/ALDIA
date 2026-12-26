@@ -1,58 +1,46 @@
 export const THEME_KEY = 'aldia-theme';
-export const THEMES = Object.freeze(['system', 'light', 'dark']);
+export const THEMES = Object.freeze(['light', 'dark']);
 
-export function selectTheme(saved, prefersDark) {
-  return saved === 'light' || saved === 'dark'
-    ? saved
-    : prefersDark
-      ? 'dark'
-      : 'light';
+/** Light unless the person chose dark; an old "system" value counts as light. */
+export function selectTheme(saved) {
+  return saved === 'dark' ? 'dark' : 'light';
 }
 
 export function readTheme() {
   try {
-    const saved = window.localStorage.getItem(THEME_KEY);
-    return THEMES.includes(saved) ? saved : 'system';
+    return selectTheme(window.localStorage.getItem(THEME_KEY));
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
-/** Apply immediately, following OS changes only while System is selected. */
+/** Apply now and whenever this or another tab changes the preference. */
 export function watchTheme(onChange = () => {}) {
-  const media = window.matchMedia?.('(prefers-color-scheme: dark)');
-  let preference = readTheme();
   const apply = () => {
-    const theme = selectTheme(preference, media?.matches);
+    const theme = readTheme();
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', theme === 'dark' ? '#12181D' : '#FFFFFF');
-    onChange(preference);
-  };
-  const sync = () => {
-    preference = readTheme();
-    apply();
+    onChange(theme);
   };
   const storage = (event) => {
-    if (event.key === THEME_KEY || event.key === null) sync();
+    if (event.key === THEME_KEY || event.key === null) apply();
   };
   // Paper is white: print in the light theme, then restore (UI audit A12).
   const beforePrint = () => {
     document.documentElement.dataset.theme = 'light';
   };
-  media?.addEventListener('change', apply);
   window.addEventListener('beforeprint', beforePrint);
   window.addEventListener('afterprint', apply);
   window.addEventListener('storage', storage);
-  window.addEventListener('aldia-theme-change', sync);
+  window.addEventListener('aldia-theme-change', apply);
   apply();
   return () => {
-    media?.removeEventListener('change', apply);
     window.removeEventListener('beforeprint', beforePrint);
     window.removeEventListener('afterprint', apply);
     window.removeEventListener('storage', storage);
-    window.removeEventListener('aldia-theme-change', sync);
+    window.removeEventListener('aldia-theme-change', apply);
   };
 }
 

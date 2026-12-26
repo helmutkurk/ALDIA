@@ -212,7 +212,7 @@ describe('site header', () => {
     const labels = [...headerElement.querySelectorAll('nav a, nav button')].map(
       (node) => node.textContent,
     );
-    expect(labels).toEqual(['Mapa', 'Triaje', 'Panel']);
+    expect(labels).toEqual(['Mapa', 'Triaje', 'Estadísticas']);
     expect(headerElement.querySelector('.account-card').textContent).toBe(
       'Iniciar sesión',
     );

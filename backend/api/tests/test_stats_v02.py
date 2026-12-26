@@ -58,10 +58,10 @@ def test_hand_computed_dashboard_and_local_day_boundaries(
     class FrozenDateTime(datetime):
         @classmethod
         def now(cls, tz=None):
-            return datetime(2026, 11, 20, 6, tzinfo=UTC)
+            return datetime(2026, 11, 20, 5, tzinfo=UTC)
 
     monkeypatch.setattr(stats_module, "datetime", FrozenDateTime)
-    start = datetime(2026, 11, 10, 6, tzinfo=UTC)  # midnight in Guatemala
+    start = datetime(2026, 11, 10, 5, tzinfo=UTC)  # midnight in Bogotá
     # Two cohort resolutions: 2h and 10h, one older report resolved in period: 300h.
     a = add_report(
         client,
@@ -123,7 +123,7 @@ def test_hand_computed_dashboard_and_local_day_boundaries(
     )
     add_report(
         client,
-        created=datetime(2026, 11, 20, 6, tzinfo=UTC),
+        created=datetime(2026, 11, 20, 5, tzinfo=UTC),
         state="nuevo",
         verified=start,
     )

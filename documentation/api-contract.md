@@ -120,7 +120,7 @@ Overall `passed` is the conjunction of the hard checks; `screen_photo` always pa
 | `freshness` | Submitted capture time within `MAX_AGE_SECONDS` of server time, with at most 60 s future tolerance (`freshness_ok`, `freshness_outside`). |
 | `sharpness` | Variance of signed four-neighbor Laplacian on grayscale, aspect-preserving downscale to at most 320x320, excluding borders; >= `SHARPNESS_MIN` (`sharpness_ok`, `blurry`). Detail includes measured variance. |
 | `exposure` | Mean grayscale luminance in the inclusive configured range and fraction of pixels <= 5 or >= 250 at most `EXPOSURE_MAX_CLIPPED_RATIO`, on the same downscale (`exposure_ok`, `underexposed`, `overexposed`, `exposure_clipped`). Detail includes both measurements. |
-| `exif_time` | EXIF DateTimeOriginal age must be in [-60, `MAX_AGE_SECONDS`] and within ±120 s of submitted `captured_at` (`exif_time_ok`, `exif_time_outside`, `exif_time_mismatch`, `exif_time_invalid`). OffsetTimeOriginal is honored. Without it, the time is read as wall-clock time in the deployment zone `VERIFIER_LOCAL_TZ` (IANA, default `America/Guatemala`), because phones often write local time without a zone; the detail names it (`sin zona EXIF, se asume America/Guatemala`). The zone is never inferred from `captured_at`, which the client controls. The API sends the original upload, metadata and GPS included, to the verifier so EXIF is readable, and stores only the metadata-free copy. The verifier must not log, store or forward the original; in model mode the provider receives a re-encoded copy without EXIF. Missing DateTimeOriginal passes as `exif_missing`, detail exactly `sin EXIF`; malformed present metadata fails. |
+| `exif_time` | EXIF DateTimeOriginal age must be in [-60, `MAX_AGE_SECONDS`] and within ±120 s of submitted `captured_at` (`exif_time_ok`, `exif_time_outside`, `exif_time_mismatch`, `exif_time_invalid`). OffsetTimeOriginal is honored. Without it, the time is read as wall-clock time in the deployment zone `VERIFIER_LOCAL_TZ` (IANA, default `America/Bogota`), because phones often write local time without a zone; the detail names it (`sin zona EXIF, se asume America/Bogota`). The zone is never inferred from `captured_at`, which the client controls. The API sends the original upload, metadata and GPS included, to the verifier so EXIF is readable, and stores only the metadata-free copy. The verifier must not log, store or forward the original; in model mode the provider receives a re-encoded copy without EXIF. Missing DateTimeOriginal passes as `exif_missing`, detail exactly `sin EXIF`; malformed present metadata fails. |
 | `exif_gps` | Present EXIF GPS must parse as valid DMS coordinates and be <= 150 m from the submitted point by haversine (`exif_gps_ok`, `exif_gps_mismatch`, `exif_gps_invalid`); detail includes distance, never coordinates. Missing GPS passes as `exif_missing`, detail exactly `sin EXIF`. |
 | `screen_photo` | **Soft** periodic-pattern hint using FFT-free autocorrelation of second differences of row/column mean luminance on an at-most-128x128 downscale. A strong local correlation peak produces `possible_screen` with an explanation, otherwise `screen_clear`; both have `passed: true`. The API may route the hint to manual review later; no routing is added here. |
 | `category` | Heuristic mode: placeholder accepts supported category IDs with `category_stub`, detail exactly `no clasificado (sin modelo)`. Model mode: zero-shot comparison of the photo with texts per category (`category_match`, `category_mismatch` with detail `la foto parece mostrar: <label>`, `category_no_problem`, `category_low_similarity`). |
@@ -153,7 +153,8 @@ Defaults are calibrated only against reproducible synthetic Pillow fixtures, not
 | api | `CORS_ORIGINS` | `http://localhost:5173` |
 | verifier | `VERIFIER_MODE` | `heuristic` |
 | verifier | `MAX_AGE_SECONDS` | `600` |
-| verifier | `VERIFIER_LOCAL_TZ` | `America/Guatemala` |
+| verifier | `VERIFIER_LOCAL_TZ` | `America/Bogota` |
+| api | `MUNICIPAL_TZ` | `America/Bogota` |
 | portal | `VITE_API_BASE_URL` | `/api` |
 | app | `--dart-define=API_BASE_URL=...` | `http://10.0.2.2:8000/api` (Android emulator) |
 
@@ -233,14 +234,14 @@ second token `SUPERVISOR_TOKEN` (optional) gives role `supervisor` for overrides
 | `POST /api/reports/{id}/assign` | staff. Body `{"assignee": str(<=60) or null}`; stores an event-free assignment record (`assigned_at`). |
 | `GET /api/reports/{id}/nearby` | open reports of the same category within 100 m created in the last 30 days (excludes itself), nearest first, max 10, with thumbnail url. For duplicate suggestions. |
 | `GET /api/reports/clusters` | `bbox` (required), `zoom` (0-20). Grid-clustered pins: `{"clusters": [{"lat","lon","count","ids"?: [first 5 ids]}], "total"}`. At zoom >= 15 returns single reports (see v0.5). Max 500 items. Light payload (no photos). |
-| `GET /api/queue` | staff-friendly triage list: `?tab=review|in_review` (`tab=rejected` was removed on 2026-12-03 and returns 422). `review` = state `nuevo`; `in_review` = state `en_revision`; both with or without an assignee (since 2026-12-03, so a report sent back to `nuevo` reappears). Both verified only, oldest `verified_at` first, each with `age_hours`. Same pagination as the list. |
+| `GET /api/queue` | staff-friendly triage list: `?tab=review|in_review|in_work` (`tab=rejected` was removed on 2026-12-03 and returns 422). `review` = state `nuevo`; `in_review` = state `en_revision`; `in_work` = states `programado` and `en_proceso` (since 2026-12-26); all with or without an assignee (since 2026-12-03, so a report sent back to `nuevo` reappears). All verified only, oldest `verified_at` first, each with `age_hours`. Optional filters: `q` (text), `category`, `assignee`, `bbox`, `unassigned=true` (no department), `overdue=true` (past `due_at`), `include_old=true` (also older than 90 days). Same pagination as the list. |
 
 ### List, stats and export changes
 
 - `GET /api/reports` new filters: `state`, `state_group`, `assignee`, `created_from`, `created_to` (ISO dates),
   `sort` (`newest` default, `oldest`, `updated`, `age_in_state`), `limit` (max 100 when paginating), `offset`. Response adds
   `"limit"` and `"offset"` echo fields. Default window without `created_from`: last 90 days unless `include_old=true`.
-- `GET /api/stats` adds (same filters, municipality day boundaries `America/Guatemala`):
+- `GET /api/stats` adds (same filters, municipality day boundaries in `MUNICIPAL_TZ`, default `America/Bogota`):
   `recibidos`, `rechazados_verificador`, `abiertos`, `resueltos`, `cerrados_sin_solucion`, `tasa_resolucion` (a ratio from 0 to 1, not a percentage: resueltos created in
   the period / (recibidos - duplicados - fuera_de_competencia), null if the denominator is 0), `resolucion_horas`
   `{"median","p90","mean","n"}` (resolved only, `resolved_at - verified_at`), `primera_respuesta_horas` `{"median","p90","n"}`,
@@ -276,7 +277,7 @@ Calculations live on the API, never on a paginated portal list.
 
 The new fields use the same public visibility and filters as `GET /api/reports`: `bbox`, `category`, `status`,
 `resolution`, `state`, `state_group`, `assignee`, `created_from`, `created_to`, `include_old`. The creation-date
-window uses `America/Guatemala` day boundaries and defaults to the last 90 days. Pagination and `sort` do not
+window uses `MUNICIPAL_TZ` day boundaries and defaults to the last 90 days. Pagination and `sort` do not
 affect statistics. Hidden reports are always excluded.
 
 Unlike the existing v0.2 aggregate resolution metrics (which select resolutions in the period), every new

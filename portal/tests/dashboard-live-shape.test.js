@@ -83,5 +83,5 @@ it('renders the real-shaped snapshot through the API validator with the mockup c
   ).toMatch(/día/);
   expect(root.querySelector('.csv-link').textContent).toBe('Descargar CSV');
   expect(document.activeElement).toBe(root.querySelector('h1[tabindex="-1"]'));
-  expect(fetchImpl).toHaveBeenCalledTimes(2);
+  expect(fetchImpl).toHaveBeenCalledTimes(3);
 });

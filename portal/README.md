@@ -16,8 +16,8 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:5173>. The map starts in Guatemala City at
-`[14.6349, -90.5069]`. Vite proxies `/api` to `http://127.0.0.1:8000`.
+Open <http://localhost:5173>. The map starts in Bogotá at
+`[4.648, -74.1]` (see [City edition](#city-edition)). Vite proxies `/api` to `http://127.0.0.1:8000`.
 Run the API separately; development and production include no bundled reports or
 photographs. Tests use synthetic fixtures and mocked fetch.
 
@@ -55,7 +55,7 @@ Never put a password or staff token in a Vite variable: build-time values are pu
 
 ## Pages and staff mode
 
-- All routes share the slim header from `src/header.js` (Mapa, Triaje, Panel, Modo
+- All routes share the slim header from `src/header.js` (Mapa, Triaje, Estadísticas, Modo
   personal). UI rationale and unverified points: `../documentation/ui/portal-ui-notes.md`.
 - `#/`: place search, filter controls (Estado, Categoría, Ordenar and the old-reports
   checkbox visible, others under "Más filtros"), count line `1 a 25 de 86 reportes`,
@@ -67,15 +67,16 @@ Never put a password or staff token in a Vite variable: build-time values are pu
   accessible text label: open red, in work orange, resolved green, closed grey,
   pending outlined. The list is the keyboard alternative to the map.
 - `#/reports/<uuid>`: full photograph and modal enlargement, verifier verdict and
-  reasons, municipal state, timestamps in 24-hour Guatemala time, coordinates,
+  reasons, municipal state, timestamps in 24-hour city time, coordinates,
   location map, assignee, chronological events and nearby duplicate suggestions.
   Previous/next follows server ordering within the current viewport and filters,
   fetching adjacent pages as necessary. A direct link may require scanning list
   pages to locate its position; a report outside the filter has no neighbor.
-- `#/triage`: staff queue tabs **Por revisar** and **Rechazadas por verificador**,
-  server ordering and pagination, age badges, assignment and legal transitions.
-  Tabs support arrow keys, Home and End. Operators cannot override rejection;
-  supervisors must supply an internal reason.
+- `#/triage`: staff queue tabs **Por revisar** (`nuevo`), **En revisión** (`en_revision`) and **En trabajo**
+  (`programado`, `en_proceso`), oldest first, each with its count. Text search, category, department (or
+  "Sin asignar"), district and "Solo vencidos" apply to all three tabs. Each row offers the next step; a move can
+  be undone from the notice, and "Marcar resuelto" opens the form because the citizen reads the note. Several
+  reports can be selected to assign or move together.
 - `#/panel`: title band, cumulative received/resolved chart with end numbers, last-week
   sparklines (received, resolved; the API has no daily or updates series), top 5
   categories, then server metrics, sample sizes, percentages, null/no-sample values,
@@ -117,7 +118,7 @@ discarded. Report, dashboard and back links retain this scope. Filters apply to
 list, stats and CSV; they are also sent to the cluster endpoint. Clearing a chip
 removes its filter. Without `created_from` the API applies the default last 30
 days unless **Incluir antiguos** is checked. Day boundaries belong to the API
-(`America/Guatemala`), not the browser's timezone.
+(`MUNICIPAL_TZ`, default `America/Bogota`), not the browser's timezone.
 
 List pagination uses server offsets in increments of 25. The server supplies
 stable tie-breaking for `newest`, `oldest`, `updated` and `age_in_state`; the
@@ -193,17 +194,28 @@ alternatives. UI copy lives in `src/i18n-es.js` and `src/i18n-en.js`, selected b
 notes, names and messages stay verbatim. Category IDs mirror the contract, with localized labels.
 All component colors, including state colors, live in `src/styles/tokens.css`.
 
+## City edition
+
+`src/region.js` holds everything that depends on the city: map start and limits, time zone, number format,
+geocoder country, CSV separator, departments and local words (hueco/bache, localidad/zona, alcaldía/municipalidad).
+The outlines are in `src/zones-co.data.json` (20 localidades) and `src/zones-gt.data.json`, © OpenStreetMap contributors.
+
+The edition is fixed at build time with `VITE_REGION`: `co` (Bogotá, default) or `gt` (Guatemala City).
+Set `MUNICIPAL_TZ` and `VERIFIER_LOCAL_TZ` on the services to the same city, and seed with `--city bogota|guatemala`.
+The department names for Bogotá are a proposal and must be confirmed with the city.
+Unit tests run with `gt`; `tests/region.test.js` covers `co`.
+
 ## Language and appearance
 
-The shell and sign-in screen offer **ES / EN** and **Sistema / Claro / Oscuro** (localized in English).
+The shell and sign-in screen offer **ES / EN** and **Claro / Oscuro** (localized in English).
 Language selection uses `localStorage["aldia-locale"]`, then `navigator.language`, then Spanish.
 Switching language reloads the current hash route: retained map views, module-level copy and asynchronous
 requests are rebuilt consistently; route, map area and filters remain in the URL. Unsaved form input and
 development tokens are discarded on reload; ordinary staff cookie sessions are restored by the API.
-Dates stay in `America/Guatemala`, with dates, relative times and numbers formatted through `Intl` in the active locale.
+Dates stay in the time zone of the city edition, with dates, relative times and numbers formatted through `Intl` in the active locale.
 Municipal department suggestions keep their proper names because the selected text is sent as the assignee.
 
-Appearance uses `localStorage["aldia-theme"]` (`system`, `light`, `dark`). System is the default and follows OS changes.
+Appearance uses `localStorage["aldia-theme"]` (`light`, `dark`). Light is the default; the OS setting is not followed, and an old `system` value counts as light.
 The inline bootstrap in `index.html` sets the resolved `data-theme` on `<html>` before styles paint; `src/theme.js`
 applies subsequent changes immediately. When editing the bootstrap, update its exact `sha256-…` in `nginx.conf`
 and `security-headers.js`;
@@ -303,7 +315,7 @@ portal/
 │   ├── state.js         # Immutable report/filter/pagination store
 │   ├── geocoder.js      # Explicit searches, caching, rate limit and cancellation
 │   ├── categories.js    # Contract category IDs and localized labels
-│   ├── i18n.js          # Selected ES/EN copy and Guatemala date formatting
+│   ├── i18n.js          # Selected ES/EN copy and city date formatting
 │   └── styles/
 │       ├── tokens.css   # Shared colors and handling-group tokens
 │       └── app.css      # Responsive surfaces, charts and accessibility

@@ -1,3 +1,5 @@
+import { region } from './region.js';
+
 export const LOCALE_KEY = 'aldia-locale';
 export const LOCALES = Object.freeze(['es', 'en']);
 
@@ -24,7 +26,7 @@ export function readLocale() {
 }
 
 export const locale = readLocale();
-export const intlLocale = locale === 'es' ? 'es-GT' : 'en-US';
+export const intlLocale = locale === 'es' ? region.intl : 'en-US';
 
 /** Reload is necessary for module-level copy and retained, cancellable route views.
  * The current hash retains the route, map area and filters. */

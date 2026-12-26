@@ -1,4 +1,4 @@
-"""Seed SYNTHETIC demo reports for Aldia (Guatemala City).
+"""Seed SYNTHETIC demo reports for Aldia (Bogotá or Ciudad de Guatemala).
 
 Writes through the SQLAlchemy models (same tables and photo storage as the API),
 so the portal and the app see normal reports. Every seeded row has a note that
@@ -10,6 +10,9 @@ Usage (from backend/api, with DATABASE_URL and PHOTO_DIR set, schema migrated):
     uv run python scripts/seed_demo.py            # create what is missing
     uv run python scripts/seed_demo.py --reset    # delete demo rows, then seed again
     uv run python scripts/seed_demo.py --purge    # delete demo rows only
+    uv run python scripts/seed_demo.py --reset --city guatemala   # other city
+
+Demo ids do not depend on the city: use --reset to change city.
 
 The script refuses to run when ALDIA_ENV, APP_ENV or ENVIRONMENT is "production"
 (or "prod"). Photos are generated shapes with a label: no real people or places.
@@ -22,6 +25,7 @@ import os
 import random
 import secrets
 import sys
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -53,26 +57,63 @@ NAMESPACE = UUID("6f1d3c2e-5a4b-4c7d-9e8f-0a1b2c3d4e5f")
 PRODUCTION_FLAGS = ("ALDIA_ENV", "APP_ENV", "ENVIRONMENT", "ENV")
 PRODUCTION_VALUES = {"production", "prod"}
 
-# Synthetic case locations around a compact Zona 4 neighborhood. These points
-# are illustrative anchors, never addresses or observations about actual premises.
-ZONES = {"Barrio de demostración, Zona 4": (14.6230, -90.5160)}
+
+@dataclass(frozen=True)
+class City:
+    """Illustrative anchors, never addresses or observations about actual premises."""
+
+    country: str
+    time_zone: str
+    zones: dict[str, tuple[float, float]]
+    assignees: tuple[str, ...]
+
+
+CITIES = {
+    "bogota": City(
+        country="Colombia",
+        time_zone="America/Bogota",
+        zones={
+            "Barrio de demostración, Chapinero": (4.6440, -74.0640),
+            "Barrio de demostración, Kennedy": (4.6280, -74.1530),
+            "Barrio de demostración, Suba": (4.7440, -74.0840),
+            "Barrio de demostración, Usaquén": (4.7050, -74.0330),
+            "Barrio de demostración, Engativá": (4.6980, -74.1130),
+            "Barrio de demostración, Puente Aranda": (4.6200, -74.1130),
+        },
+        assignees=("UMV (malla vial)", "UAESP (alumbrado y aseo)"),
+    ),
+    "guatemala": City(
+        country="Guatemala",
+        time_zone="America/Guatemala",
+        zones={"Barrio de demostración, Zona 4": (14.6230, -90.5160)},
+        assignees=("Cuadrilla de movilidad Zona 4", "Cuadrilla de servicios Zona 4"),
+    ),
+}
+CITY = CITIES["bogota"]
+
+
+def use_city(name: str) -> None:
+    global CITY
+    CITY = CITIES[name]
+
+
 BEFORE_AFTER = {24, 25, 26}
 
 NOTES = {
     "accessibility": [
         "Rampa bloqueada por un poste junto al cruce.",
-        "Bordillo alto sin rampa frente a la parada.",
+        "Borde alto sin rampa frente a la parada.",
         "Rampa rota, una silla de ruedas no puede subir.",
     ],
     "sidewalk": [
-        "Acera levantada por raíces, riesgo de caída.",
-        "Losetas sueltas en la acera principal.",
-        "Acera hundida con escalón de 15 cm.",
+        "Andén levantado por raíces, riesgo de caída.",
+        "Losetas sueltas en el andén principal.",
+        "Andén hundido con escalón de 15 cm.",
     ],
     "pothole": [
-        "Bache profundo en el carril derecho.",
+        "Hueco profundo en el carril derecho.",
         "Hundimiento con agua acumulada tras la lluvia.",
-        "Bache grande cerca de la esquina.",
+        "Hueco grande cerca de la esquina.",
     ],
     "graffiti": [
         "Grafiti sobre el muro de la escuela.",
@@ -80,7 +121,7 @@ NOTES = {
         "Grafiti en la pared de una parada.",
     ],
     "open_drain": [
-        "Alcantarilla sin tapa junto a la banqueta.",
+        "Alcantarilla sin tapa junto al andén.",
         "Tapa de drenaje rota, hueco visible.",
         "Rejilla ausente, peligro para peatones.",
     ],
@@ -144,7 +185,6 @@ PATHS: dict[str, list[str]] = {
     "fuera_de_competencia": ["en_revision", "fuera_de_competencia"],
     "duplicado": ["en_revision", "duplicado"],
 }
-ASSIGNEES = ["Cuadrilla de movilidad Zona 4", "Cuadrilla de servicios Zona 4"]
 
 
 @dataclass
@@ -181,12 +221,12 @@ def report_id(index: int) -> UUID:
 
 def build_specs(now: datetime) -> list[Spec]:
     rng = random.Random(20261119)
-    zones = list(ZONES)
+    zones = list(CITY.zones)
     categories = [category for category, _label in CATEGORIES]
     specs: list[Spec] = []
 
     def jitter(zone: str) -> tuple[float, float]:
-        lat, lon = ZONES[zone]
+        lat, lon = CITY.zones[zone]
         return (
             round(lat + rng.uniform(-0.002, 0.002), 6),
             round(lon + rng.uniform(-0.002, 0.002), 6),
@@ -277,6 +317,11 @@ def build_specs(now: datetime) -> list[Spec]:
     return specs
 
 
+def plain(text: str) -> str:
+    """Text without accents, for the captions drawn on the demo photos."""
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+
+
 def make_photo(spec: Spec) -> bytes:
     """800x600 synthetic JPEG: coloured shapes plus a label; no real scenes."""
     if spec.index in BEFORE_AFTER:
@@ -313,7 +358,8 @@ def make_photo(spec: Spec) -> bytes:
     draw.rectangle([0, 560, 800, 600], fill=(20, 20, 20))
     draw.text(
         (16, 564),
-        f"{spec.zone} - foto generada, no real",
+        # The default Pillow font has no accented letters.
+        f"{plain(spec.zone)} - foto generada",
         fill=(220, 220, 220),
         font=font,
     )
@@ -383,7 +429,7 @@ def make_before_after(spec: Spec) -> bytes:
     )
     draw.text(
         (16, 564),
-        "Imagenes sinteticas · Zona 4 · No es evidencia de obras reales",
+        "Imagenes sinteticas · No es evidencia de obras reales",
         font=small,
         fill=(25, 27, 30),
     )
@@ -417,7 +463,7 @@ def verification_for(spec: Spec) -> dict[str, object]:
             if rejection == "image"
             else "[demo] Imagen legible de 800 × 600.",
         ),
-        check("place", True, "[demo] Ubicación dentro de Guatemala."),
+        check("place", True, f"[demo] Ubicación dentro de {CITY.country}."),
         check(
             "freshness",
             rejection != "freshness",
@@ -441,9 +487,9 @@ def verification_for(spec: Spec) -> dict[str, object]:
 
 def note_for(spec: Spec) -> str:
     featured = {
-        24: "Cruce A: bordillo sin rampa; se construyó un acceso peatonal.",
-        25: "Pasaje B: acera rota; se sustituyeron y nivelaron las losetas.",
-        26: "Calle C: bache con agua; se reparó la superficie del carril.",
+        24: "Cruce A: borde sin rampa; se construyó un acceso peatonal.",
+        25: "Pasaje B: andén roto; se sustituyeron y nivelaron las losetas.",
+        26: "Calle C: hueco con agua; se reparó la superficie del carril.",
     }
     text = featured.get(spec.index, NOTES[spec.category][spec.index % 3])
     return f"{PREFIX} {text} ({spec.zone})"
@@ -503,7 +549,7 @@ def build_rows(
         path = []
     span = max((now - last_at).total_seconds() - 3600, 3600)
     step = span / (len(path) + 2)
-    assignee = rng.choice(ASSIGNEES) if path else None
+    assignee = rng.choice(CITY.assignees) if path else None
     for position, target in enumerate(path, start=1):
         at = (
             answered + timedelta(hours=spec.repair_hours * position / len(path))
@@ -667,9 +713,7 @@ def summarize(session: Session) -> str:
             for at, column in ((report.created_at, 0), (report.resolved_at, 1)):
                 if at is not None and (column == 1 or report.verified_at is not None):
                     aware = at.replace(tzinfo=UTC) if at.tzinfo is None else at
-                    week = aware.astimezone(ZoneInfo("America/Guatemala")).strftime(
-                        "%G-W%V"
-                    )
+                    week = aware.astimezone(ZoneInfo(CITY.time_zone)).strftime("%G-W%V")
                     weekly.setdefault(week, [0, 0])[column] += 1
         lines.append(
             "Weekly cumulative answered public reports / resolved / resolved share:"
@@ -697,7 +741,11 @@ def main(argv: list[str] | None = None) -> int:
         "--reset", action="store_true", help="delete demo rows, then seed again"
     )
     group.add_argument("--purge", action="store_true", help="delete demo rows only")
+    parser.add_argument(
+        "--city", choices=sorted(CITIES), default="bogota", help="where the demo is"
+    )
     args = parser.parse_args(argv)
+    use_city(args.city)
     try:
         refuse_production()
     except ProductionRefused as exc:

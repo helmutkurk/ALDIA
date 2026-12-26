@@ -78,7 +78,7 @@ chain, with ordered dates before the seed time. Each category retains three
 explicit repair-duration samples within the default 30-day dashboard window.
 
 For a fresh seed anchored at `2026-11-20T18:00:00Z`, the portal's weekly series
-has the following cumulative values (weeks use `America/Guatemala`). Counts
+has the following cumulative values (weeks use `MUNICIPAL_TZ`, default `America/Bogota`). Counts
 exclude hidden reports and the two still awaiting verification, matching
 `weekly[].recibidos`; the seed summary prints the same calculation.
 

@@ -1,0 +1,70 @@
+/* UI audit 2026-12-26: corrections shared by several pages. Loaded last. */
+
+/* Titles receive focus from code (page change); that is not a control to outline. */
+:is(h1, h2)[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* A disabled button must look disabled. */
+:is(.pagination, .queue-pager, .adjacent-reports) button:disabled {
+  color: var(--text-muted);
+  background: var(--container);
+  border-color: transparent;
+  cursor: default;
+}
+
+.place-search .search-button {
+  display: inline-grid;
+  place-items: center;
+}
+.filter-field[hidden] {
+  display: none;
+}
+
+/* Map filters: five equal columns that line up, instead of a ragged second row. */
+@media (min-width: 1001px) {
+  .filters-main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  }
+  .filters-main .filter-field {
+    min-width: 0;
+  }
+  .filters-main .filter-field select {
+    flex: 1;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Statistics: 36px controls, and bars that share one right edge. */
+.stat-periods button {
+  height: 34px;
+}
+.stat-repair .stat-row {
+  grid-template-columns: 170px minmax(0, 1fr) 112px;
+}
+@media (max-width: 700px) {
+  .stat-periods button {
+    height: 44px;
+  }
+  .stat-repair .stat-row {
+    grid-template-columns: 104px minmax(0, 1fr) 104px;
+  }
+  .report-evidence .zoom-photo,
+  .staff-actions button,
+  .staff-actions button[type='submit'],
+  .queue-more-panel :is(select, button),
+  .triage-shortcuts summary {
+    min-height: 44px;
+  }
+}
+
+/* The photo keeps its proportions inside a box that lines up with the text and button below. */
+.report-evidence .report-photo {
+  background: var(--container);
+}
+.selected-report .report-details .detail-link:not(.detail-link--icon),
+.leaflet-popup .report-details .detail-link:not(.detail-link--icon) {
+  padding-inline: 0;
+}

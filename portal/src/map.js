@@ -5,8 +5,9 @@ import { ui } from './i18n.js';
 import { categoryIcon, categoryLabel } from './categories.js';
 import { createReportDetails } from './report-details.js';
 import { t } from './i18n.js';
+import { region } from './region.js';
 
-const CENTER = [14.6349, -90.5069];
+const CENTER = region.center;
 
 /**
  * Leaflet is confined to this module; the store never contains map objects.
@@ -21,7 +22,7 @@ export function createReportMap(
     onCluster = () => {},
     detailsFactory = createReportDetails,
     center = CENTER,
-    zoom = 13,
+    zoom = region.zoom,
   },
 ) {
   container.setAttribute('role', 'region');
@@ -310,7 +311,7 @@ export function createReportMap(
     /** @param {{latitude: number, longitude: number}} place */
     /**
      * Outline a city zone and fit the map to it; null removes the outline.
-     * @param {import('./zones-gt.js').Zone|null|undefined} zone
+     * @param {import('./zones.js').Zone|null|undefined} zone
      * @param {{fit?: boolean}} [options] fit: false keeps the view (a linked map area wins)
      */
     showZone(zone, { fit = true } = {}) {
@@ -323,7 +324,7 @@ export function createReportMap(
       ).addTo(map);
       if (fit) this.setViewBounds(zone.bbox);
     },
-    /** Back to the start view: Guatemala City at the start zoom. */
+    /** Back to the start view: the city at the start zoom. */
     showStart() {
       map.setView(center, zoom, { animate: false });
     },

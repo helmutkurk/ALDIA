@@ -158,7 +158,16 @@ describe('statistics page (mockup layout)', () => {
       getStats: vi.fn(async (query) =>
         query.created_from === last30.current.created_from
           ? municipalStats({ por_categoria: categories })
-          : previous,
+          : query.created_from
+            ? previous
+            : municipalStats({
+                antiguedad_abiertos: {
+                  '0-2': 1,
+                  '3-7': 1,
+                  '8-30': 2,
+                  '>30': 6,
+                },
+              }),
       ),
       getCsvUrl: vi.fn(() => '/api/reports.csv'),
     };
@@ -172,7 +181,12 @@ describe('statistics page (mockup layout)', () => {
       created_from: '2026-11-01',
       created_to: '2026-11-30',
     });
-    expect(api.getStats).toHaveBeenCalledTimes(2);
+    expect(api.getStats).toHaveBeenCalledTimes(3);
+    // Waiting times look at every report, whatever the period.
+    expect(api.getStats.mock.calls[2][0]).toEqual({
+      assignee: 'A',
+      include_old: true,
+    });
     expect(api.getStats.mock.calls[1][0]).toEqual({
       assignee: 'A',
       ...last30.previous,
@@ -195,8 +209,8 @@ describe('statistics page (mockup layout)', () => {
       root.querySelector('.stat-kpi:nth-child(3) .stat-delta').className,
     ).toContain('good');
     expect(values['Esperan más de 30 días']).toEqual([
-      '1',
-      'de 8 reportes sin resolver',
+      '6',
+      'de 10 reportes sin resolver',
     ]);
     // Plain language only: no statistics jargon on the page.
     expect(root.textContent).not.toMatch(/mediana|p90|n = |pts/i);
@@ -231,7 +245,7 @@ describe('statistics page (mockup layout)', () => {
     button('90 días').click();
     await flushAll();
     const dates = periodDates(90, NOW);
-    expect(api.getStats.mock.calls.at(-2)[0]).toEqual({
+    expect(api.getStats.mock.calls.at(-3)[0]).toEqual({
       ...dates.current,
       include_old: true,
     });
@@ -297,7 +311,7 @@ describe('statistics page (mockup layout)', () => {
     expect(trend.querySelectorAll('svg polyline')).toHaveLength(2);
     expect(trend.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
     expect(trend.querySelector('.weekly-table').textContent).toContain(hostile);
-    expect(trend.textContent).toContain('S46');
+    expect(trend.textContent).toContain('9 nov');
     expect(
       [...trend.querySelectorAll('.stat-total-value')].map(
         (node) => node.textContent,
@@ -417,7 +431,7 @@ describe('statistics page (mockup layout)', () => {
       getStats: vi
         .fn()
         .mockResolvedValueOnce(municipalStats())
-        .mockRejectedValueOnce(new Error('offline')),
+        .mockRejectedValue(new Error('offline')),
       getCsvUrl: vi.fn(() => '/api/reports.csv'),
     };
     page = createDashboard(root, { api, filters: {}, now });

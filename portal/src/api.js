@@ -100,21 +100,30 @@ export function createApiClient({
       return request(url, isClusterPage, options);
     },
     /** @param {string} id @param {import('./api-types.js').ReadOptions} [options] @returns {Promise<Report[]>} */
-    getNearby(id, options) {
+    async getNearby(id, options) {
       if (!uuidPattern.test(id))
         throw new TypeError('Report ID must be a UUID.');
-      return request(
+      const { items } = await request(
         new URL(`reports/${id}/nearby`, base),
         (body) =>
-          Array.isArray(body) && body.length <= 10 && body.every(isReport),
+          Array.isArray(body?.items) &&
+          body.items.length <= 10 &&
+          body.items.every(isReport),
         options,
       );
+      return items;
     },
-    /** @param {'review'|'in_review'} tab @param {ReportQuery} [query] @param {import('./api-types.js').ReadOptions} [options] @returns {Promise<ReportPage>} */
+    /** @param {'review'|'in_review'|'in_work'} tab @param {ReportQuery} [query] @param {import('./api-types.js').ReadOptions} [options] @returns {Promise<ReportPage>} */
     getQueue(tab, query = {}, options) {
       const url = new URL('queue', base);
       url.searchParams.set('tab', tab);
-      url.searchParams.set('limit', '25');
+      url.searchParams.set('limit', String(query.limit ?? 25));
+      // Waiting work never drops out of the queue because of the 90-day list window.
+      url.searchParams.set('include_old', 'true');
+      for (const key of ['q', 'category', 'assignee', 'bbox'])
+        if (query[key]) url.searchParams.set(key, String(query[key]));
+      for (const key of ['overdue', 'unassigned'])
+        if (query[key]) url.searchParams.set(key, 'true');
       if (query.offset) url.searchParams.set('offset', String(query.offset));
       return request(url, isQueuePage, options);
     },

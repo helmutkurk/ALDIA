@@ -26,8 +26,8 @@ it('boots in English from the browser, translates shell/categories/states and se
   expect(document.documentElement.lang).toBe('en');
   expect(document.title).toBe('Aldia · Citizen reports');
   expect(root.querySelector('.map-link').textContent).toBe('Map');
-  expect(root.querySelector('.dashboard-link').textContent).toBe('Dashboard');
-  expect(root.querySelector('select').textContent).toBe('SystemLightDark');
+  expect(root.querySelector('.dashboard-link').textContent).toBe('Statistics');
+  expect(root.querySelector('select').textContent).toBe('LightDark');
   expect(
     root.querySelector('[aria-label="English"]').getAttribute('aria-pressed'),
   ).toBe('true');
@@ -60,7 +60,7 @@ it('a saved Spanish preference wins over an English browser', async () => {
   window.localStorage.setItem('aldia-locale', 'es');
   const { t, ui } = await import('../src/i18n.js');
   expect(t.portalTitle).toBe('Reportes ciudadanos');
-  expect(ui.queueQuick).toBe('Pasar a revisión');
+  expect(ui.nextStep.en_revision).toBe('Pasar a revisión');
 });
 
 it('uses English relative dates and queue actions', async () => {
@@ -72,6 +72,6 @@ it('uses English relative dates and queue actions', async () => {
   expect(
     relativeDate('2026-12-03T00:00:00Z', Date.parse('2026-12-03T00:00:00Z')),
   ).toBe('just now');
-  expect(ui.queueQuick).toBe('Send for review');
+  expect(ui.nextStep.en_revision).toBe('Send for review');
   expect(ui.range(1, 25, 12345)).toBe('1 to 25 of 12,345 reports');
 });

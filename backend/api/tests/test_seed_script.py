@@ -72,11 +72,11 @@ def test_seed_covers_states_categories_and_is_idempotent(
             }
             assert set(hours) <= actual
         assert all(storage.path(r.id).exists() for r in reports)
-        # Spread over roughly 60 days, nothing in the future, GT bounding area.
+        # Spread over roughly 60 days, nothing in the future, Bogotá bounding area.
         ages = [(now - r.created_at.replace(tzinfo=UTC)).days for r in reports]
         assert min(ages) >= 0 and max(ages) >= 30
         assert all(
-            14.5 < r.latitude < 14.8 and -90.7 < r.longitude < -90.3 for r in reports
+            4.5 < r.latitude < 4.8 and -74.2 < r.longitude < -74.0 for r in reports
         )
         # Duplicates point at an existing master of the same category.
         by_id = {r.id: r for r in reports}

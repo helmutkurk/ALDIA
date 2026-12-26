@@ -1,5 +1,7 @@
+import { searchIcon } from './categories.js';
 import { element } from './dom.js';
 import { t } from './i18n.js';
+import { region } from './region.js';
 
 const GEOCODER_URL =
   import.meta.env.VITE_GEOCODER_URL ??
@@ -37,7 +39,8 @@ export function createPlaceSearch(
   input.maxLength = 200;
   input.placeholder = t.placePlaceholder;
   input.setAttribute('aria-describedby', 'place-help place-status');
-  const button = element('button', 'search-button', '⌕');
+  const button = element('button', 'search-button');
+  button.append(searchIcon());
   button.setAttribute('aria-label', t.search);
   button.title = t.search;
   button.type = 'submit';
@@ -112,7 +115,7 @@ export function createPlaceSearch(
       const url = new URL(base);
       url.searchParams.set('format', 'json');
       url.searchParams.set('limit', '5');
-      url.searchParams.set('countrycodes', 'gt,co,mx');
+      url.searchParams.set('countrycodes', region.geocoderCountry);
       url.searchParams.set('q', query);
       try {
         const response = await fetchImpl(url.href, {

@@ -1,3 +1,4 @@
+import { region } from './region.js';
 import { formatNumber } from './locale.js';
 import { CATEGORIES } from './categories.js';
 import { RESOLUTIONS, STATUSES, t, ui } from './i18n.js';
@@ -24,9 +25,9 @@ const PERIODS = Object.freeze([
 ]);
 
 /** Today's date in the municipality's timezone (not the staff device timezone). */
-export function guatemalaToday(now = new Date()) {
+export function cityToday(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Guatemala',
+    timeZone: region.timeZone,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -41,7 +42,7 @@ const shift = (day, delta) => {
 };
 /** Inclusive window of `days` calendar days ending today, and the same-length window before it. */
 export function periodDates(days, now = new Date()) {
-  const end = guatemalaToday(now);
+  const end = cityToday(now);
   const start = shift(end, -(days - 1));
   return {
     current: { created_from: start, created_to: end },
@@ -165,7 +166,9 @@ export function createDashboard(
     root.replaceChildren(band, body);
     root.setAttribute('aria-busy', 'true');
     try {
-      const [stats, previous] = await Promise.all([
+      // A report received in the last 30 days can never wait longer than 30 days, so the
+      // waiting figures always look at every report, not only at the chosen period.
+      const [stats, previous, everything] = await Promise.all([
         api.getStats(requestScope, { signal }),
         previousScope
           ? api.getStats(previousScope, { signal }).catch((error) => {
@@ -173,7 +176,16 @@ export function createDashboard(
               return null; // Change figures are optional; the page still renders.
             })
           : Promise.resolve(null),
+        previousScope
+          ? api
+              .getStats({ ...base, include_old: true }, { signal })
+              .catch((error) => {
+                if (error.name === 'AbortError') throw error;
+                return null;
+              })
+          : Promise.resolve(null),
       ]);
+      const ages = everything?.antiguedad_abiertos ?? stats.antiguedad_abiertos;
       if (!isCurrent()) return;
       const total = element(
         'p',
@@ -213,13 +225,10 @@ export function createDashboard(
           typesDonut(stats, listLink),
         );
         const times = element('section', 'stat-grid-cards');
-        times.append(
-          repairCard(stats.por_categoria),
-          agesCard(stats.antiguedad_abiertos),
-        );
+        times.append(repairCard(stats.por_categoria), agesCard(ages));
         body.replaceChildren(
           total,
-          kpiCards(stats, previous, previousScope ? period : null),
+          kpiCards(stats, previous, previousScope ? period : null, ages),
           explainCard(),
           shares,
           trendCard(stats),

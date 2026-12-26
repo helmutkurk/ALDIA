@@ -71,7 +71,7 @@ An individual day/category above that cap needs REST pagination.
 REST returns `items`, `total`, `limit`, `offset`; use a limit of 1–100 and advance
 the offset until all items have been read. Without `created_from` or
 `include_old=true`, the default window is the last 30 days. REST date filters use
-inclusive calendar dates in `America/Guatemala`; Open311 uses timezone-aware
+inclusive calendar dates in `MUNICIPAL_TZ` (default `America/Bogota`); Open311 uses timezone-aware
 ISO 8601 timestamps. The same category/state/date/bounding-box filters apply to
 CSV and statistics. A bounding box is `west,south,east,north`.
 

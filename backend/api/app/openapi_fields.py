@@ -74,11 +74,11 @@ FIELD_DOCS: dict[str, tuple[str, object]] = {
         True,
     ),
     "created_from": (
-        "Día inicial de creación, inclusive, en America/Guatemala.",
+        "Día inicial de creación, inclusive, en hora local de la ciudad.",
         "2026-09-20",
     ),
     "created_to": (
-        "Día final de creación, inclusive, en America/Guatemala.",
+        "Día final de creación, inclusive, en hora local de la ciudad.",
         "2026-11-20",
     ),
     "q": (

@@ -1,11 +1,13 @@
 import { element } from './dom.js';
 import { t, staffError } from './i18n.js';
+import { region } from './region.js';
 
 /** Dashboard-owned download state survives retries and is released on teardown.
  * @param {{api: ReturnType<import('./api.js').createApiClient>, filters: import('./api-types.js').ReportQuery}} options
  */
 export function createCsvExport({ api, filters }) {
-  let delimiter = 'comma';
+  // Excel in Colombia expects semicolons; in Guatemala, commas.
+  let delimiter = region.csvDelimiter;
   let objectUrl;
   const revoke = () => {
     if (objectUrl) {

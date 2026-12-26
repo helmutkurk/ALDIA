@@ -1,11 +1,14 @@
 /** English UI copy. API-provided content is displayed verbatim as text. */
 import { formatNumber as n } from './locale.js';
+import { region } from './region.js';
+
+const place = region.en;
 
 export const t = Object.freeze({
   appName: 'Aldia',
   noScript: 'Enable JavaScript to view reports on the map.',
   portalTitle: 'Citizen reports',
-  city: 'Guatemala City',
+  city: place.city,
   introduction: 'Explore reports in the visible map area.',
   skipToReports: 'Skip to reports',
   mapLabel: 'Map of citizen reports',
@@ -97,7 +100,7 @@ export const t = Object.freeze({
     total: 'Total',
     noWeeks: 'No weekly data in this period.',
     metricsNote:
-      'The rate excludes duplicates and reports outside municipal jurisdiction from the denominator. Times start at verification; resolutions only include resolved cases. Dates use America/Guatemala.',
+      'The rate excludes duplicates and reports outside municipal jurisdiction from the denominator. Times start at verification; resolutions only include resolved cases. Dates use the local time of the city.',
     filterLimits:
       'Category and group links open the filtered list. The API does not yet provide exact filters for age, SLA, first response or resolution date; these metrics have no equivalent link.',
     zoneLimits: 'The API does not yet provide a breakdown by zone.',
@@ -121,8 +124,7 @@ export const t = Object.freeze({
   placeSearch: 'Search for a place',
   placePlaceholder: 'City, neighborhood or address',
   search: 'Search',
-  searchHelp:
-    'Enter a place in Guatemala, Colombia or Mexico and press Search.',
+  searchHelp: `Enter a place in ${place.country} and press Search.`,
   searchLoading: 'Searching for places…',
   searchEmpty: 'No places found. Try another name.',
   searchError: 'The place search failed. Press Search again.',
@@ -148,7 +150,7 @@ export const t = Object.freeze({
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   closePopup: 'Close details',
-  capturedAt: 'Captured (Guatemala time)',
+  capturedAt: `Photo taken (${place.timeName})`,
   unknownDate: 'Date unavailable',
   photoAlt: (category) => `Report photo: ${category}`,
   photoUnavailable: 'Photo unavailable.',
@@ -247,10 +249,12 @@ export const ui = Object.freeze({
   publicMode: 'Read-only public view',
   staffActive: 'Staff mode active',
   tokenLength: 'The token must contain at least 32 characters.',
-  state: 'Municipal status',
+  state: 'Detailed status',
   stateGroup: 'Status group',
-  allStates: 'All municipal statuses',
-  allGroups: 'All groups',
+  allStates: 'All detailed statuses',
+  allGroups: 'All statuses',
+  allMasculine: 'All',
+  allFeminine: 'All',
   from: 'From',
   to: 'To',
   assignee: 'Crew or person responsible',
@@ -264,16 +268,15 @@ export const ui = Object.freeze({
   includeOld: 'Include older reports',
   includeOldLong: 'Include older reports',
   periodFilter: 'Period',
-  periodDefault: 'Last 90 days',
+  periodDefault: '90 days',
   periodAll: 'All history',
   statusFilter: 'Status',
   moreFilters: 'More filters',
-  zoneFilter: 'Zone',
-  allZones: 'All zones',
-  zoneName: (id) => `Zone ${id}`,
+  zoneFilter: place.zone,
+  allZones: place.allZones,
   mainNav: 'Main',
   brandTagline: 'Government portal',
-  municipality: 'Municipality',
+  municipality: place.governmentKind,
   kpiLabel: 'Map area summary',
   kpiOpen: 'Open',
   kpiWork: 'In progress',
@@ -287,9 +290,9 @@ export const ui = Object.freeze({
       'Triage and crew assignment',
       'Repair time statistics',
     ],
-    footer: 'Example municipality · Guatemala City · Example data',
+    footer: `${place.government} · ${place.city} · Example data`,
     formHelp:
-      'For municipal staff only. The public map is available without an account.',
+      'For city staff only. The public map is available without an account.',
     enter: 'Sign in',
     lockNote:
       'Sessions last up to 12 hours. After 5 failed attempts the account is locked for 15 minutes.',
@@ -297,9 +300,9 @@ export const ui = Object.freeze({
   },
   navMap: 'Map',
   navTriage: 'Triage',
-  navDashboard: 'Dashboard',
+  navDashboard: 'Statistics',
   navStaff: 'Staff mode',
-  panelBanner: 'Municipal government',
+  panelBanner: place.governmentKind,
   range: (from, to, total) =>
     from === to
       ? `${n(from)} of ${n(total)} reports`
@@ -359,6 +362,7 @@ export const ui = Object.freeze({
   zoomPhoto: 'Enlarge photo',
   closePhoto: 'Close enlarged photo',
   nearby: 'Possible nearby duplicates',
+  distance: (metres) => `${n(Math.round(metres))} m away`,
   noNearby: 'No compatible nearby reports.',
   nearbyError: 'Possible duplicates could not be loaded.',
   markDuplicate: 'Mark as duplicate',
@@ -366,30 +370,40 @@ export const ui = Object.freeze({
   triage: 'Review queue',
   review: 'To review',
   in_review: 'Under review',
+  in_work: 'In progress',
   age: (hours) =>
     hours >= 48
-      ? `${n(Math.floor(hours / 24))} d ago`
+      ? `Received ${n(Math.floor(hours / 24))} days ago`
       : `${n(Math.max(0, Math.floor(hours)))} h ago`,
-  triageSub:
-    'New reports to review, assign and move to another status. Oldest first.',
-  triageSubInReview:
-    'Reports already under review: assign, schedule or close them. Oldest first.',
-  triageFoot:
-    'Operators cannot override a verifier rejection; a supervisor can, with an internal reason. Every change is recorded in the report history.',
+  triageSubs: Object.freeze({
+    review:
+      'New reports: check the photo and assign a department. Oldest first.',
+    in_review:
+      'Reviewed reports: start the work or close them with a reason. Oldest first.',
+    in_work:
+      'Reports being worked on: mark them as resolved when finished. Oldest first.',
+  }),
   queueColumns: Object.freeze([
     'Photo',
     'Report',
-    'Age',
-    'Verification',
+    'Deadline',
     'Assigned to',
-    'Action',
+    'Next step',
   ]),
-  queueVerdict: Object.freeze({
-    verified: 'Photo approved',
-    rejected: 'Rejected by verifier',
-    pending: 'Verification pending',
+  nextStep: Object.freeze({
+    en_revision: 'Send for review',
+    en_proceso: 'Start work',
+    resuelto: 'Mark as resolved',
   }),
-  queueQuick: 'Send for review',
+  triageFilters: 'Search and filter triage',
+  triageSearch: 'Search by type or description',
+  allDepartments: 'All departments',
+  onlyOverdue: 'Overdue only',
+  clearFilters: 'Clear filters',
+  refreshQueue: 'Refresh',
+  selectAll: 'Select all on this page',
+  undo: 'Undo',
+  undone: 'Change undone.',
   dueLate: (days) =>
     days === 0
       ? 'Overdue today'
@@ -399,6 +413,7 @@ export const ui = Object.freeze({
   dueToday: 'Due today',
   dueSoon: (days) => (days === 1 ? 'Due in 1 day' : `Due in ${n(days)} days`),
   dueAt: 'Deadline',
+  dueOn: (date) => `Due ${date}`,
   history: 'History',
   historyReceived: 'Received and verified',
   bulkTitle: 'Actions for the selected reports',
@@ -419,10 +434,10 @@ export const ui = Object.freeze({
     ['Enter', 'Open the report beside the queue'],
     ['X', 'Select the report'],
     ['A', 'Go to "Assigned to"'],
-    ['R', 'Send for review'],
+    ['R', 'Take the next step'],
     ['?', 'Show or hide this help'],
   ]),
-  queueQuickBusy: 'Sending…',
+  queueQuickBusy: 'Saving…',
   queueMoved: (title, state, tab) =>
     tab
       ? `${title} moved to “${state}”. Find it in the “${tab}” tab.`
@@ -453,6 +468,7 @@ export const ui = Object.freeze({
     repairTimeHelp:
       'Typical time: half of the reports are repaired in this time or less.',
     waitingLong: 'Waiting more than 30 days',
+    waitingNow: 'Today, whatever the chosen period',
     explainTitle: 'What does each number mean?',
     explain: Object.freeze([
       [
@@ -461,7 +477,7 @@ export const ui = Object.freeze({
       ],
       [
         'Reports resolved',
-        'Of those received, how many are already resolved or closed.',
+        'How many are repaired. Duplicates and reports for another entity do not count.',
       ],
       [
         'Repair time',
@@ -493,7 +509,7 @@ export const ui = Object.freeze({
     repairSub: 'Typical time from the report to the repair',
     noRepairs: 'No resolved reports in this period yet.',
     agesTitle: 'How long have unresolved reports been waiting?',
-    agesSub: 'Open and in progress, by the days they have been waiting',
+    agesSub: 'Open and in progress, today, whatever the chosen period',
     ageLabels: Object.freeze({
       '0-2': '0 to 2 days',
       '3-7': '3 to 7 days',
@@ -506,15 +522,19 @@ export const ui = Object.freeze({
         : `${n(value)} reports have been unresolved for more than 30 days.`,
   }),
   queueMore: 'More',
-  queueEmptyReview: 'All caught up. No reports awaiting review.',
-  queueEmptyInReview: 'No reports under review.',
+  queueEmpty: Object.freeze({
+    review: 'All caught up. No reports awaiting review.',
+    in_review: 'No reports under review.',
+    in_work: 'No work in progress.',
+  }),
+  queueEmptyFiltered: 'No report in this tab matches the filters.',
   queueError: 'The queue could not be loaded.',
   staffNeeded: 'Sign in to Staff mode to manage the queue.',
   override: 'Override rejection',
   refresh: 'Reload report',
   menu: 'Menu',
   theme: 'Appearance',
-  themes: { system: 'System', light: 'Light', dark: 'Dark' },
+  themes: { light: 'Light', dark: 'Dark' },
   language: 'Language',
   preferenceError:
     'Your browser could not save this preference. Allow site storage and try again.',
@@ -526,5 +546,4 @@ export const ui = Object.freeze({
     open_drain: 'Open drain',
     street_light: 'Damaged street light',
   },
-  weekShort: (week) => `W${week}`,
 });

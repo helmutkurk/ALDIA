@@ -358,7 +358,17 @@ class NearbyOut(StrictModel):
 class QueueFilters(ReportFilters):
     # review: state "nuevo". in_review: state "en_revision". Both include assigned ones.
     # "rejected" was dropped: verifier rejections never reach the government queue.
-    tab: Literal["review", "in_review"] = "review"
+    # in_work: "programado" and "en_proceso": triage follows a case until it is fixed.
+    tab: Literal["review", "in_review", "in_work"] = "review"
+    # Only reports past the deadline of their category (see due_at).
+    overdue: bool = False
+    # Only reports without a department yet.
+    unassigned: bool = False
+
+    @field_validator("overdue", "unassigned", mode="before")
+    @classmethod
+    def queue_boolean(cls, value: object) -> object:
+        return {"true": True, "false": False}.get(str(value).lower(), value)
 
 
 class QueueItem(ReportOut):

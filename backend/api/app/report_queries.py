@@ -1,5 +1,6 @@
 """Shared visibility, filters, period boundaries, ordering and pagination."""
 
+import os
 from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -12,7 +13,9 @@ from app.models import Report, ReportEvent
 from app.schemas import ReadFilters, parse_bbox
 from app.state_machine import STATE_GROUPS
 
-MUNICIPAL_TZ = ZoneInfo("America/Guatemala")
+# Calendar days, weeks and date filters use the city's local time. Bogotá is the default
+# (first presentation, 2026-12); Guatemala City sets MUNICIPAL_TZ=America/Guatemala.
+MUNICIPAL_TZ = ZoneInfo(os.environ.get("MUNICIPAL_TZ") or "America/Bogota")
 
 
 def period_bounds(

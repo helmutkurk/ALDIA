@@ -83,7 +83,14 @@ export function explainCard() {
   return box;
 }
 
-export function kpiCards(stats, previous, period) {
+/** @param {object} stats @param {object|null} previous @param {string|null} period
+ * @param {object} [ages] waiting reports by age, today and for every period */
+export function kpiCards(
+  stats,
+  previous,
+  period,
+  ages = stats.antiguedad_abiertos,
+) {
   const section = element('section', 'stat-kpis');
   section.setAttribute('aria-label', t.dash.kpiStrip);
   const p = period ? previous : null;
@@ -100,8 +107,8 @@ export function kpiCards(stats, previous, period) {
     daysText,
     true,
   );
-  const late = safe(stats.antiguedad_abiertos?.['>30']);
-  const open = Object.values(stats.antiguedad_abiertos ?? {}).reduce(
+  const late = safe(ages?.['>30']);
+  const open = Object.values(ages ?? {}).reduce(
     (sum, value) => sum + safe(value),
     0,
   );
@@ -127,7 +134,10 @@ export function kpiCards(stats, previous, period) {
       tone: repair.tone,
       help: s.repairTimeHelp,
     }),
-    kpi(s.waitingLong, count(late), s.waitingOf(open), { alert: late > 0 }),
+    kpi(s.waitingLong, count(late), s.waitingOf(open), {
+      alert: late > 0,
+      help: period ? s.waitingNow : undefined,
+    }),
   );
   return section;
 }
@@ -258,10 +268,23 @@ export function typesDonut(stats, listLink) {
   );
 }
 
-/** "2026-W47" becomes "S47"; anything else is shown as plain text, never parsed as markup. */
-const weekLabel = (week) => {
-  const match = /^\d{4}-W(\d{2})$/.exec(String(week));
-  return match ? ui.weekShort(match[1]) : String(week).slice(0, 12);
+const weekDay = new Intl.DateTimeFormat(intlLocale, {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+/** "2026-W47" becomes the Monday it starts on ("16 nov"); anything else stays plain text. */
+export const weekLabel = (week) => {
+  const match = /^(\d{4})-W(\d{2})$/.exec(String(week));
+  if (!match) return String(week);
+  // 4 January is always in ISO week 1.
+  const date = new Date(Date.UTC(Number(match[1]), 0, 4));
+  date.setUTCDate(
+    date.getUTCDate() -
+      ((date.getUTCDay() + 6) % 7) +
+      (Number(match[2]) - 1) * 7,
+  );
+  return weekDay.format(date);
 };
 
 /** Weekly received vs. resolved lines with totals on the right and a table for screen readers. */
@@ -357,10 +380,11 @@ export function trendCard(stats) {
       const label = svgNode('text', {
         x: x(i),
         y: 214,
-        'text-anchor': 'middle',
+        // The last label would run past the right edge if it were centred.
+        'text-anchor': i === weeks.length - 1 ? 'end' : 'middle',
         class: 'stat-axis',
       });
-      label.textContent = weekLabel(w.week);
+      label.textContent = weekLabel(w.week).slice(0, 12);
       svg.append(label);
     });
     main.append(svg);
@@ -379,7 +403,7 @@ export function trendCard(stats) {
   const tbody = element('tbody');
   for (const w of weeks) {
     const row = element('tr');
-    const th = element('th', '', String(w.week));
+    const th = element('th', '', weekLabel(w.week));
     th.scope = 'row';
     row.append(
       th,

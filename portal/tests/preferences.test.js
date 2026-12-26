@@ -122,19 +122,21 @@ describe('locale selection and copy', () => {
 
 describe('theme selection and persistence', () => {
   it.each([
-    [null, true, 'dark'],
+    [null, true, 'light'],
     ['invalid', false, 'light'],
-    ['system', true, 'dark'],
+    // "System" was removed on 2026-12-26: a saved one now means light.
+    ['system', true, 'light'],
     ['system', false, 'light'],
     ['light', true, 'light'],
     ['dark', false, 'dark'],
   ])('preference %s with dark OS %s selects %s', (saved, dark, expected) => {
-    expect(selectTheme(saved, dark)).toBe(expected);
+    mediaQuery(dark);
+    expect(selectTheme(saved)).toBe(expected);
   });
-  it('follows OS changes, persists overrides, and resumes following System', () => {
+  it('ignores the OS, persists the choice and rejects "system"', () => {
     const changeOS = mediaQuery(true);
     destroy = watchTheme();
-    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('light');
     changeOS(false);
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(saveTheme('dark')).toBe(true);
@@ -142,12 +144,9 @@ describe('theme selection and persistence', () => {
     expect(window.localStorage.getItem(THEME_KEY)).toBe('dark');
     changeOS(false);
     expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(saveTheme('system')).toBe(true);
-    expect(document.documentElement.dataset.theme).toBe('light');
-    changeOS(true);
-    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(saveTheme('system')).toBe(false);
     expect(saveTheme('invalid')).toBe(false);
-    expect(readTheme()).toBe('system');
+    expect(readTheme()).toBe('dark');
   });
   it('restores a persisted theme and synchronizes controls and other tabs', () => {
     mediaQuery(true);
@@ -168,14 +167,14 @@ describe('theme selection and persistence', () => {
     expect(select.value).toBe('light');
     expect(document.documentElement.dataset.theme).toBe('light');
   });
-  it('still follows the OS when storage is denied', () => {
+  it('uses light when storage is denied', () => {
     mediaQuery(true);
     vi.spyOn(window.Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('denied');
     });
     destroy = watchTheme();
-    expect(readTheme()).toBe('system');
-    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(readTheme()).toBe('light');
+    expect(document.documentElement.dataset.theme).toBe('light');
   });
   it('removes system listeners when controls are destroyed', () => {
     const changeOS = mediaQuery(false);
@@ -208,9 +207,7 @@ describe('theme selection and persistence', () => {
       if (saved !== null) window.localStorage.setItem(THEME_KEY, saved);
       // Execute the actual browser bootstrap in jsdom, without launching a browser.
       window.eval(script);
-      expect(document.documentElement.dataset.theme).toBe(
-        selectTheme(saved, dark),
-      );
+      expect(document.documentElement.dataset.theme).toBe(selectTheme(saved));
     },
   );
 });

@@ -189,12 +189,12 @@ def test_exif_time_offset_and_configured_age() -> None:
 
 
 def test_exif_time_without_zone_uses_the_deployment_zone() -> None:
-    # Guatemala is UTC-6 all year; NOW is 06:00 local.
-    c = check("exif_time", exif=time_exif("2026:11:19 06:00:30"))
+    # Bogotá is UTC-5 all year; NOW is 07:00 local.
+    c = check("exif_time", exif=time_exif("2026:11:19 07:00:30"))
     assert (c.passed, c.code) == (True, "exif_time_ok")
-    assert "sin zona EXIF, se asume America/Guatemala" in c.detail
-    bogota = Settings(verifier_local_tz="America/Bogota")
-    c = check("exif_time", exif=time_exif("2026:11:19 07:01:00"), settings=bogota)
+    assert "sin zona EXIF, se asume America/Bogota" in c.detail
+    guatemala = Settings(verifier_local_tz="America/Guatemala")
+    c = check("exif_time", exif=time_exif("2026:11:19 06:01:00"), settings=guatemala)
     assert (c.passed, c.code) == (True, "exif_time_ok")
 
 
@@ -202,13 +202,13 @@ def test_exif_time_without_zone_uses_the_deployment_zone() -> None:
     ("timestamp", "code"),
     [
         # Local time, but ten minutes off the app time.
-        ("2026:11:19 05:50:00", "exif_time_mismatch"),
+        ("2026:11:19 06:50:00", "exif_time_mismatch"),
         # An hour-old photo with captured_at = now must not pass by assuming
-        # UTC-07:00; the zone is fixed, not chosen to fit captured_at.
-        ("2026:11:19 05:00:00", "exif_time_outside"),
+        # UTC-06:00; the zone is fixed, not chosen to fit captured_at.
+        ("2026:11:19 06:00:00", "exif_time_outside"),
         # Another zone's wall time (UTC+14 here) is not accepted either.
         ("2026:11:20 02:00:00", "exif_time_outside"),
-        # Wall time in UTC is six hours off in Guatemala.
+        # Wall time in UTC is five hours off in Bogotá.
         ("2026:11:19 12:00:00", "exif_time_outside"),
     ],
 )
@@ -221,7 +221,7 @@ def test_exif_time_without_zone_never_guesses_from_captured_at(
 
 def test_local_zone_setting(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("VERIFIER_LOCAL_TZ", raising=False)
-    assert Settings().verifier_local_tz == "America/Guatemala"
+    assert Settings().verifier_local_tz == "America/Bogota"
     monkeypatch.setenv("VERIFIER_LOCAL_TZ", "America/Mexico_City")
     assert Settings().verifier_local_tz == "America/Mexico_City"
     for bad in ("Mars/Olympus", "../etc", ""):

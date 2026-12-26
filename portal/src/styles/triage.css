@@ -1,0 +1,565 @@
+/* Triage page (2026-12-26). Loaded after redesign.css; everything is scoped to the page.
+   Row: select · photo · report · deadline · department · next step. */
+.page--triage {
+  gap: 16px;
+}
+.page--triage .triage-head {
+  align-items: center;
+}
+
+/* ---------- tabs ---------- */
+.page--triage .queue-tabs {
+  padding: 4px;
+  gap: 4px;
+}
+.page--triage .queue-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.page--triage .queue-tab-count {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0 6px;
+}
+.page--triage .queue-tab-count:empty {
+  display: none;
+}
+
+/* ---------- search and filters ---------- */
+.triage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.triage-toolbar > input[type='search'],
+.triage-toolbar > select {
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.triage-toolbar > input[type='search'] {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 340px;
+}
+.triage-toolbar > select {
+  flex: 1 1 150px;
+  max-width: 220px;
+  min-width: 0;
+  padding-right: 30px;
+  text-overflow: ellipsis;
+}
+.triage-late {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.page--triage input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.triage-toolbar > button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.triage-toolbar > button:hover {
+  background: var(--container);
+}
+.triage-toolbar[hidden],
+.triage-toolbar > [hidden] {
+  display: none;
+}
+.triage-toolbar > .triage-refresh {
+  margin-left: auto;
+}
+
+/* ---------- notice and bulk bar ---------- */
+.triage-notice .triage-notice-undo {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.page--triage .triage-bulk {
+  margin: 0;
+  padding: 10px 20px;
+}
+.triage-bulk select {
+  flex: 0 1 260px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+.page--triage .triage-notice {
+  margin: 0;
+}
+.page--triage .triage-detail-head button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+}
+.triage-bulk button {
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.triage-bulk .triage-bulk-review {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.triage-bulk .triage-bulk-clear {
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* ---------- table ---------- */
+.page--triage .triage-card {
+  /* The "Más" panel of the last rows must not be cut off. */
+  overflow: visible;
+  min-width: 0;
+}
+.page--triage .triage-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.page--triage .queue-columns,
+.page--triage .queue-list > li.queue-row {
+  display: grid;
+  grid-template-columns:
+    20px 80px minmax(180px, 1fr) minmax(130px, 150px)
+    minmax(200px, 270px) 230px;
+  grid-template-areas: 'pick photo info age assign actions';
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+}
+.page--triage .queue-columns {
+  min-height: 44px;
+  box-sizing: border-box;
+  grid-template-areas: none;
+  padding-block: 8px;
+  color: var(--text-muted);
+}
+.queue-all {
+  display: grid;
+  place-items: center;
+}
+.queue-all-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.page--triage .queue-list > li.queue-row:last-child {
+  border-bottom: 0;
+}
+.page--triage .queue-list > li.queue-row:hover {
+  background: var(--container-low, var(--container));
+}
+.page--triage .queue-row[aria-current='true'] {
+  background: var(--primary-container);
+}
+.page--triage .queue-select {
+  position: static;
+  grid-area: pick;
+  width: 20px;
+  height: 44px;
+}
+.page--triage .queue-list .queue-photo,
+.page--triage .queue-list .queue-photo img {
+  width: 80px;
+  height: 60px;
+}
+.page--triage .queue-list > li > .queue-photo {
+  grid-area: photo;
+}
+.page--triage .queue-summary {
+  grid-area: info;
+  gap: 3px;
+}
+.page--triage .queue-title {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.page--triage .queue-title .category-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.queue-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.page--triage .queue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  white-space: normal;
+}
+.page--triage .queue-age {
+  grid-area: age;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.page--triage .due-chip,
+.page--triage .age-badge {
+  white-space: nowrap;
+}
+.page--triage .due-chip {
+  order: -1;
+  padding: 3px 10px;
+}
+/* The deadline chip carries the colour; the age beside it is plain text. */
+.page--triage .queue-age .age-badge {
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.queue-due {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+/* ---------- department ---------- */
+.page--triage .queue-assign {
+  grid-area: assign;
+  min-width: 0;
+}
+.page--triage .queue-assign .assignment-form {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+.page--triage .queue-assign label {
+  flex: 1 1 0;
+}
+.page--triage .queue-assign :is(select, input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+}
+.page--triage .queue-assign select {
+  padding-right: 30px;
+}
+.page--triage .queue-assign button {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  font-size: var(--text-sm);
+}
+.page--triage .queue-assign [hidden] {
+  display: none;
+}
+
+/* ---------- next step ---------- */
+.page--triage .queue-actions {
+  grid-area: actions;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+.page--triage .queue-quick {
+  flex: 1 1 auto;
+  height: 40px;
+  padding: 0 14px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.page--triage .queue-more {
+  flex: none;
+}
+.page--triage .queue-more summary {
+  height: 40px;
+  white-space: nowrap;
+  box-sizing: border-box;
+  padding: 0 14px;
+  font-size: var(--text-sm);
+}
+.page--triage .queue-more[open] .queue-more-panel {
+  top: 46px;
+  padding: 18px;
+}
+.page--triage .queue-more-panel .transition-form {
+  gap: 12px;
+}
+.page--triage .queue-more-panel :is(select, input, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+/* ---------- footer, empty state, help ---------- */
+.page--triage .queue-pager {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+.page--triage .queue-pager-buttons[hidden] {
+  display: none;
+}
+.page--triage .queue-pager button {
+  height: 40px;
+  padding: 0 14px;
+  font-size: var(--text-sm);
+}
+.page--triage .queue-empty {
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 48px 20px;
+  text-align: center;
+}
+.page--triage .queue-empty p {
+  margin: 0;
+}
+.page--triage .queue-empty button {
+  min-height: 40px;
+  padding: 0 16px;
+}
+.page--triage .triage-shortcuts {
+  margin: 0;
+}
+
+/* ---------- report open beside the queue ---------- */
+@media (min-width: 1180px) {
+  .page--triage .triage-body:has(.triage-detail:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+  .page--triage .triage-detail:not([hidden]) {
+    position: sticky;
+    top: 16px;
+    box-sizing: border-box;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+  }
+}
+
+/* ---------- stacked rows: narrow screens, or the detail takes the space ---------- */
+@media (max-width: 1279px) {
+  .triage-toolbar > input[type='search'] {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .page--triage .queue-columns {
+    display: block;
+  }
+  .page--triage .queue-columns > :not(.queue-all) {
+    display: none;
+  }
+  .queue-all {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 28px;
+    cursor: pointer;
+  }
+  .queue-all-text {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .page--triage .queue-list > li.queue-row {
+    grid-template-columns: 20px 80px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'pick photo info age'
+      'pick assign assign actions';
+    row-gap: 12px;
+    align-items: start;
+  }
+  .page--triage .queue-age {
+    align-items: flex-end;
+  }
+}
+@media (min-width: 1280px) {
+  .page--triage .triage-body:has(.triage-detail:not([hidden])) .queue-columns {
+    display: none;
+  }
+  .page--triage
+    .triage-body:has(.triage-detail:not([hidden]))
+    .queue-list
+    > li.queue-row {
+    grid-template-columns: 20px 80px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'pick photo info age'
+      'pick assign assign actions';
+    row-gap: 12px;
+    align-items: start;
+  }
+  .page--triage .triage-body:has(.triage-detail:not([hidden])) .queue-age {
+    align-items: flex-end;
+  }
+}
+@media (max-width: 700px) {
+  .page--triage {
+    padding: 16px;
+  }
+  .page--triage .queue-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .page--triage .queue-tabs button {
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 6px;
+    gap: 6px;
+  }
+  .triage-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .triage-toolbar > input[type='search'] {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  .triage-toolbar > select {
+    width: 100%;
+    max-width: none;
+  }
+  .triage-toolbar > .triage-refresh:nth-child(n) {
+    margin: 0;
+  }
+  .triage-toolbar > .triage-clear[hidden] + .triage-refresh {
+    grid-column: 1 / -1;
+  }
+  .page--triage .queue-actions {
+    width: 100%;
+  }
+  .page--triage .queue-more-panel :is(select, input) {
+    min-height: 44px;
+  }
+  .page--triage .queue-columns {
+    padding: 8px 16px;
+  }
+  .queue-all {
+    min-height: 44px;
+  }
+  .triage-bulk select {
+    flex: 1 1 100%;
+  }
+  .triage-toolbar > :is(input[type='search'], select, button),
+  .triage-late {
+    height: 44px;
+    min-height: 44px;
+  }
+  .page--triage .queue-list > li.queue-row {
+    grid-template-columns: 24px 72px minmax(0, 1fr);
+    grid-template-areas:
+      'pick photo info'
+      'age age age'
+      'assign assign assign'
+      'actions actions actions';
+    gap: 12px;
+    padding: 16px;
+  }
+  .page--triage .queue-list .queue-photo,
+  .page--triage .queue-list .queue-photo img {
+    width: 72px;
+    height: 54px;
+  }
+  .page--triage .queue-age {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .page--triage .queue-select {
+    width: 24px;
+    height: 44px;
+  }
+  .page--triage
+    :is(
+      .queue-assign select,
+      .queue-assign input,
+      .queue-assign button,
+      .queue-quick,
+      .queue-more summary,
+      .queue-pager button
+    ) {
+    height: 44px;
+  }
+}

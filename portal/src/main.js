@@ -15,7 +15,8 @@ import { parseFilters, filtersHash } from './filters.js';
 import { createStaffSession, createStaffPanel } from './staff.js';
 import { getAdjacentReport } from './adjacent-report.js';
 import { createSelection } from './selected-report.js';
-import { zoneById } from './zones-gt.js';
+import { region } from './region.js';
+import { zoneById } from './zones.js';
 import { createSiteHeader } from './header.js';
 import { mountPortal } from './mount.js';
 import { createTriage } from './triage.js';
@@ -31,9 +32,9 @@ const PUBLIC_KEY = 'aldia-public-map';
 document.documentElement.lang = locale;
 document.title = `${t.appName} · ${t.portalTitle}`;
 
-// Guatemala City and its neighbours. A linked view outside this area, or wider
+// The city and its neighbours. A linked view outside this area, or wider
 // than about one city, opens on the default city view instead.
-const CITY_AREA = { west: -90.85, south: 14.35, east: -90.25, north: 14.95 };
+const CITY_AREA = region.area;
 const MAX_SPAN = 0.6;
 
 /** @param {number[] | undefined} bbox @returns {number[] | undefined} */
@@ -236,9 +237,12 @@ export function createPortal({
         // not cover the map again (UI audit 2026-12-15, A1). Sign-in stays one click away.
         if (reason === 'public') rememberPublic(true);
         map.invalidateSize?.();
-        headerElement
-          ?.querySelector('a, button')
-          ?.focus({ preventScroll: true });
+        // Keyboard and screen-reader users continue at the page title, not at the logo.
+        const heading = panelElement?.querySelector('h1');
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
       },
     });
   }

@@ -199,7 +199,7 @@ Never pass it in argv. The CLI rejects duplicates and passwords shorter than 12 
 
 List, statistics, clusters, queue and CSV share category, verifier `status`,
 legacy `resolution`, `state`, `state_group`, `assignee`, bbox and creation-date
-filters. Creation dates are ISO calendar dates in `America/Guatemala`:
+filters. Creation dates are ISO calendar dates in `MUNICIPAL_TZ` (default `America/Bogota`):
 `created_from` is inclusive midnight; `created_to` includes the entire local day.
 Without `created_from`, the default is a rolling last 30 days unless
 `include_old=true`. List/queue echo `limit` (1–100, default 100) and `offset`.

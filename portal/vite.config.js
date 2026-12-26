@@ -40,6 +40,8 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     environment: 'jsdom',
+    // The older suites use Guatemala City data; tests/region.test.js covers Bogotá.
+    env: { VITE_REGION: 'gt' },
     setupFiles: ['tests/setup-locale.js'],
     include: ['tests/**/*.test.js'],
     clearMocks: true,

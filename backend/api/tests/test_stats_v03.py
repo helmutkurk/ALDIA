@@ -8,7 +8,7 @@ from test_stats_v02 import add_report
 
 
 def test_category_counts_durations_and_top_five(client: TestClient) -> None:
-    start = datetime(2026, 11, 10, 6, tzinfo=UTC)
+    start = datetime(2026, 11, 10, 5, tzinfo=UTC)
     for category, hours in [
         ("pothole", [0, 2, 10, 20]),
         ("sidewalk", [1, 3, 5]),
@@ -93,7 +93,7 @@ def test_category_counts_durations_and_top_five(client: TestClient) -> None:
 
 
 def test_category_filters_and_creation_window(client: TestClient) -> None:
-    start = datetime(2026, 11, 10, 6, tzinfo=UTC)
+    start = datetime(2026, 11, 10, 5, tzinfo=UTC)
     for created, category, assignee in [
         (start, "pothole", "Equipo A"),
         (start - timedelta(seconds=1), "pothole", "Equipo A"),

@@ -19,11 +19,11 @@ it('shows the accessible brand, municipality card and nav labels', () => {
   expect(root.querySelector('.brand-tagline').textContent).toBe(
     'Portal de gobierno',
   );
-  expect(root.querySelector('.org-label').textContent).toBe('Municipio');
+  expect(root.querySelector('.org-label').textContent).toBe('Municipalidad');
   const labels = [...root.querySelectorAll('.site-nav .nav-label')].map(
     (span) => span.textContent,
   );
-  expect(labels).toEqual(['Mapa', 'Triaje', 'Panel']);
+  expect(labels).toEqual(['Mapa', 'Triaje', 'Estadísticas']);
   for (const svg of root.querySelectorAll('.site-header svg')) {
     expect(svg.getAttribute('aria-hidden')).toBe('true');
   }
@@ -80,7 +80,8 @@ it('summarizes the map area and blanks values it cannot trust', () => {
 
 it('loads the redesign layout followed by the shared theme and preference overrides', () => {
   const app = css('app').trim().split(/\r?\n/);
-  expect(app.at(-1).trim()).toBe("@import './preferences.css';");
+  expect(app.at(-1).trim()).toBe("@import './polish.css';");
+  expect(app.at(-2).trim()).toBe("@import './preferences.css';");
   expect(app.indexOf("@import './redesign.css';")).toBeLessThan(app.length - 1);
   const redesign = css('redesign');
   expect(redesign).toContain('@media (min-width: 1001px)');

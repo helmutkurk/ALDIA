@@ -60,15 +60,15 @@ dev-stop: ## Stop the stack owned by scripts/dev-local.sh
 dev-status: ## Check the local supervisor and all three services
 	@bash scripts/dev-local.sh status
 
-# Demo data: synthetic reports around Guatemala City (note prefix "[demo]"). Uses DATABASE_URL and PHOTO_DIR
+# Demo data: synthetic reports in Bogotá, or CITY=guatemala (note prefix "[demo]"). Uses DATABASE_URL and PHOTO_DIR
 # from the environment; defaults to the local SQLite database of backend/api/README.md. Never run in production.
 SEED_ENV = DATABASE_URL=$${DATABASE_URL:-sqlite:///./aldia.db} PHOTO_DIR=$${PHOTO_DIR:-/tmp/aldia-api-photos}
 
 seed: ## Create synthetic demo reports (idempotent, migrates first)
-	cd backend/api && $(SEED_ENV) uv run alembic upgrade head && $(SEED_ENV) uv run python scripts/seed_demo.py
+	cd backend/api && $(SEED_ENV) uv run alembic upgrade head && $(SEED_ENV) uv run python scripts/seed_demo.py --city $${CITY:-bogota}
 
 seed-reset: ## Delete the "[demo]" reports and create them again
-	cd backend/api && $(SEED_ENV) uv run alembic upgrade head && $(SEED_ENV) uv run python scripts/seed_demo.py --reset
+	cd backend/api && $(SEED_ENV) uv run alembic upgrade head && $(SEED_ENV) uv run python scripts/seed_demo.py --reset --city $${CITY:-bogota}
 
 .PHONY: backup restore-check
 

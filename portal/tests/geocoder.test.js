@@ -49,7 +49,7 @@ describe('place search', () => {
     expect(Object.fromEntries(new URL(url).searchParams)).toEqual({
       format: 'json',
       limit: '5',
-      countrycodes: 'gt,co,mx',
+      countrycodes: 'gt',
       q: 'Guatemala',
     });
     expect(options.referrerPolicy).toBe('strict-origin-when-cross-origin');

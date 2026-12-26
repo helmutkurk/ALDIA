@@ -6,9 +6,10 @@ from typing import Annotated, TypedDict, cast
 from uuid import UUID
 
 from fastapi import APIRouter, Query
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
+from app.categories import SLA_HOURS
 from app.dependencies import OptionalStaffDep, SessionDep, StaffDep
 from app.models import Report
 from app.report_queries import MUNICIPAL_TZ, find_report, page, report_query
@@ -27,6 +28,7 @@ from app.schemas import (
 from app.serialization import serialize, utc
 from app.services.duplicates import EARTH_RADIUS_METRES, distance_metres
 from app.state_machine import OPEN_STATES, STATE_GROUPS, State, StateGroup
+from app.text_search import with_text_search
 
 router = APIRouter(prefix="/api")
 
@@ -184,19 +186,35 @@ def clusters(
 def queue(
     filters: Annotated[QueueFilters, Query()], session: SessionDep, role: StaffDep
 ) -> QueueOut:
-    query = report_query(filters)
-    if filters.tab == "in_review":
+    query = with_text_search(report_query(filters), filters.q)
+    if filters.tab == "in_work":
+        query = query.where(Report.state.in_(("programado", "en_proceso")))
+    elif filters.tab == "in_review":
         query = query.where(Report.state == "en_revision")
     else:
         # Every "nuevo" report, assigned or not: one sent back to "nuevo" must show up.
         query = query.where(Report.state == "nuevo")
+    now = datetime.now(UTC)
+    if filters.overdue:
+        query = query.where(
+            or_(
+                *(
+                    and_(
+                        Report.category == category,
+                        Report.verified_at < now - timedelta(hours=hours),
+                    )
+                    for category, hours in SLA_HOURS.items()
+                )
+            )
+        )
+    if filters.unassigned:
+        query = query.where(Report.assignee.is_(None))
     rows, total = page(
         session,
         query.order_by(Report.verified_at, Report.id),
         filters.limit,
         filters.offset,
     )
-    now = datetime.now(UTC)
     return QueueOut(
         items=[
             QueueItem(

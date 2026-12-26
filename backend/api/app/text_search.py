@@ -25,7 +25,17 @@ def _like_pattern(term: str) -> str:
     return f"%{escaped}%"
 
 
-_FOLDED_CATEGORIES = tuple((code, fold(label)) for code, label in CATEGORIES)
+# Everyday Colombian words for the same categories, so "hueco" also finds potholes.
+_LOCAL_WORDS = {
+    "accessibility": "sardinel",
+    "sidewalk": "andén",
+    "pothole": "hueco en la vía",
+    "open_drain": "sumidero alcantarilla",
+    "street_light": "luminaria alumbrado",
+}
+_FOLDED_CATEGORIES = tuple(
+    (code, fold(f"{label} {_LOCAL_WORDS.get(code, '')}")) for code, label in CATEGORIES
+)
 _FOLDED_STATES = tuple(
     (state, fold(label)) for state, label in CITIZEN_STATE_LABELS.items()
 )

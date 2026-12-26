@@ -118,7 +118,7 @@ OPERATIONS: dict[tuple[str, str], tuple[str, str, str, object]] = {
         "Indicadores",
         "Consultar indicadores municipales",
         (
-            "Filtros y fechas usan días de America/Guatemala. Sin fechas, "
+            "Filtros y fechas usan días en hora local. Sin fechas, "
             "últimos 30 días. Las métricas por categoría usan la cohorte de"
             " creación; las resoluciones semanales usan la fecha de "
             "resolución. Sin muestras, las duraciones y tasas son null."

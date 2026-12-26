@@ -134,7 +134,7 @@ it('serializes every filter safely, paginates on server and restores filters fro
   await vi.advanceTimersByTimeAsync(300);
   expect(window.location.hash).toContain('state=nuevo');
   expect(window.location.hash).toContain('include_old=true');
-  expect(panelElement.querySelector('svg')).toBeNull();
+  expect(panelElement.querySelector('[onload]')).toBeNull();
   expect(panelElement.querySelector('.filter-chips').textContent).toContain(
     '<svg',
   );
@@ -177,7 +177,7 @@ it('shows no status history (verified photos only) and clears staff controls whe
   window.history.replaceState(null, '', `/#/reports/${report.id}`);
   const fetchImpl = vi.fn(async (url, options) => {
     const path = new URL(url).pathname;
-    if (path.endsWith('/nearby')) return json([]);
+    if (path.endsWith('/nearby')) return json({ items: [] });
     if (path.endsWith(`/${report.id}`))
       return json(
         options.headers['X-Staff-Token']
@@ -226,7 +226,8 @@ it('renders hostile timeline and nearby data literally, selects duplicates and s
   staff = createStaffSession();
   staff.setToken('z'.repeat(32));
   const fetchImpl = vi.fn(async (url, options) => {
-    if (url.endsWith('/nearby')) return json([duplicate]);
+    if (url.endsWith('/nearby'))
+      return json({ items: [{ ...duplicate, distance_m: 34.6 }] });
     if (url.endsWith('/transition'))
       return json({
         ...report,
@@ -248,6 +249,7 @@ it('renders hostile timeline and nearby data literally, selects duplicates and s
   expect(root.textContent).not.toContain('<svg onload=bad>');
   expect(root.querySelector('[onload]')).toBeNull();
   expect(root.querySelector('.nearby-thumbnail')).toBeNull();
+  expect(root.textContent).toContain('A 35 m');
   [...root.querySelectorAll('button')]
     .find((b) => b.textContent === 'Marcar como duplicado')
     .click();
@@ -299,7 +301,7 @@ it('loads previous/next pages through the current filter and honors retained rep
   );
   const fetchImpl = vi.fn(async (url) => {
     const path = new URL(url).pathname;
-    if (path.endsWith('/nearby')) return json([]);
+    if (path.endsWith('/nearby')) return json({ items: [] });
     if (path.endsWith('/reports'))
       return json({ items: [report, second], total: 2 });
     return json(report);
@@ -359,7 +361,7 @@ it('restores filtered routes without overwriting their hash and reloads the list
   const fetchImpl = vi.fn(async (url) => {
     const path = new URL(url).pathname;
     if (path.endsWith('/clusters')) return json({ clusters: [], total: 0 });
-    if (path.endsWith('/nearby')) return json([]);
+    if (path.endsWith('/nearby')) return json({ items: [] });
     if (path.endsWith('/reports')) return json({ items: [report], total: 1 });
     return json(report);
   });
@@ -390,7 +392,7 @@ it('refreshes retained map results after changing a report on its detail page', 
   const fetchImpl = vi.fn(async (url, options) => {
     const path = new URL(url).pathname;
     if (path.endsWith('/clusters')) return json({ clusters: [], total: 0 });
-    if (path.endsWith('/nearby')) return json([]);
+    if (path.endsWith('/nearby')) return json({ items: [] });
     if (path.endsWith('/reports')) return json({ items: [current], total: 1 });
     if (path.endsWith('/transition')) {
       current = { ...current, state: JSON.parse(options.body).to };

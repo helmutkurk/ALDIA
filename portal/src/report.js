@@ -184,6 +184,10 @@ export function createReportPage(
               const link = element('a', '', categoryLabel(candidate.category));
               link.href = filtersHash(`#/reports/${candidate.id}`, filters);
               item.append(link);
+              if (Number.isFinite(candidate.distance_m))
+                item.append(
+                  element('p', 'muted', ui.distance(candidate.distance_m)),
+                );
               item.append(
                 createPhoto(candidate, {
                   api,

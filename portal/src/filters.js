@@ -1,7 +1,7 @@
 import { CATEGORIES } from './categories.js';
 import { GROUPS, STATES } from './states.js';
 import { RESOLUTIONS, STATUSES } from './i18n.js';
-import { ZONE_IDS } from './zones-gt.js';
+import { ZONE_IDS } from './zones.js';
 
 export const FILTER_KEYS = Object.freeze([
   'bbox',

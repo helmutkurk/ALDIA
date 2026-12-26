@@ -15,7 +15,7 @@ export { element } from './dom.js';
 export { createReportDetails } from './report-details.js';
 import { CATEGORIES, categoryLabel } from './categories.js';
 import { filterReports } from './state.js';
-import { ZONES } from './zones-gt.js';
+import { ZONES, zoneLabel } from './zones.js';
 import { RESOLUTIONS, t } from './i18n.js';
 
 /**
@@ -85,7 +85,7 @@ export function createPanel(
   const category = select(
     'category-filter',
     t.category,
-    t.allCategories,
+    ui.allFeminine,
     CATEGORIES,
     mainFilters,
   );
@@ -95,10 +95,12 @@ export function createPanel(
     t.allResolutions,
     RESOLUTIONS.map((id) => ({ id, label: t.resolutions[id] })),
   );
+  // Overlaps with "Estado"; only shown when an old link still carries it.
+  const resolutionField = resolution.closest('.filter-field');
   const group = select(
     'state-group-filter',
     ui.statusFilter,
-    ui.allGroups,
+    ui.allMasculine,
     // No "Pendiente" (verified only) and no "Ocultos" (hidden reports are left out).
     SHOWN_GROUPS.map((id) => ({ id, label: ui.groups[id] })),
     mainFilters,
@@ -106,7 +108,7 @@ export function createPanel(
   const stateInput = select(
     'state-filter',
     ui.state,
-    ui.allStates,
+    ui.allMasculine,
     SHOWN_STATES.map((id) => ({ id, label: stateLabel(id) })),
   );
   const sort = select(
@@ -122,8 +124,11 @@ export function createPanel(
   const zone = select(
     'zone-filter',
     ui.zoneFilter,
-    ui.allZones,
-    ZONES.map(({ id }) => ({ id, label: ui.zoneName(id) })),
+    ui.allFeminine,
+    ZONES.map(({ id }) => ({
+      id,
+      label: zoneLabel(id, ui.zoneFilter),
+    })).sort((a, b) => a.label.localeCompare(b.label, 'es', { numeric: true })),
     mainFilters,
   );
   // Period select instead of the "include older reports" checkbox (UI audit A6): it says
@@ -230,6 +235,7 @@ export function createPanel(
     root.setAttribute('aria-busy', String(state.phase === 'loading'));
     category.value = state.filters.category;
     resolution.value = state.filters.resolution;
+    resolutionField.hidden = !state.filters.resolution;
     for (const [key, input] of Object.entries(controls)) {
       if (input.type === 'checkbox')
         input.checked = state.filters[key] === 'true';
@@ -253,7 +259,7 @@ export function createPanel(
                 : key === 'include_old'
                   ? ui.periodAll
                   : key === 'zone'
-                    ? ui.zoneName(value)
+                    ? zoneLabel(value, ui.zoneFilter)
                     : value;
       const chip = element('button', '', `${label} ×`);
       chip.type = 'button';

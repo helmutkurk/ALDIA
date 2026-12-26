@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ZONES, ZONE_IDS, zoneById } from '../src/zones-gt.js';
+import { ZONES, ZONE_IDS, zoneById } from '../src/zones.js';
 import { parseFilters, filtersHash, API_FILTER_KEYS } from '../src/filters.js';
 import { createReportMap } from '../src/map.js';
 import { createPortal } from '../src/main.js';
@@ -107,7 +107,7 @@ it('moves the map when a zone is chosen in the filter and keeps it in the filter
   };
   app = createPortal({ panelElement, mapElement, api, mapFactory: () => map });
   const select = panelElement.querySelector('#zone-filter');
-  expect(select.options[0].textContent).toBe('Todas las zonas');
+  expect(select.options[0].textContent).toBe('Todas');
   select.value = '10';
   select.dispatchEvent(new window.Event('change', { bubbles: true }));
   expect(map.showZone).toHaveBeenLastCalledWith(zoneById('10'), { fit: true });

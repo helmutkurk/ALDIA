@@ -383,7 +383,8 @@ describe('queue tabs and pagination', () => {
     await flush();
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(root.textContent).toContain(ui.staffNeeded);
-    expect(root.querySelector('form')).toBeNull();
+    expect(root.querySelector('.triage-toolbar').hidden).toBe(true);
+    expect(root.querySelector('.queue-row')).toBeNull();
   });
   it('loads the review queue oldest first, exposes age, counts "En revisión" and offers no rejected-by-verifier queue', async () => {
     const staff = session('supervisor');
@@ -410,12 +411,13 @@ describe('queue tabs and pagination', () => {
     expect([...tabs].map((tab) => tab.firstChild.textContent)).toEqual([
       ui.review,
       ui.in_review,
+      ui.in_work,
     ]);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     // Both badges carry a count: the second tab is fetched for its total.
     expect(
       [...tabs].map((tab) => tab.querySelector('.queue-tab-count').textContent),
-    ).toEqual(['1', '1']);
+    ).toEqual(['1', '1', '1']);
     expect(root.querySelector('#queue-rejected')).toBeNull();
     expect(root.textContent).not.toContain('Rechazadas');
     expect(root.querySelector('.triage-foot')).toBeNull();
@@ -477,12 +479,12 @@ describe('"En revisión" tab', () => {
     expect(inReview.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(inReview);
     expect(root.querySelector('.triage-sub').textContent).toBe(
-      ui.triageSubInReview,
+      ui.triageSubs.in_review,
     );
     expect(root.querySelector('.queue-empty').textContent).toBe(
-      ui.queueEmptyInReview,
+      ui.queueEmpty.in_review,
     );
-    const last = new URL(fetchImpl.mock.calls.at(-2)[0]).searchParams;
+    const last = new URL(fetchImpl.mock.calls.at(-3)[0]).searchParams;
     expect(last.get('tab')).toBe('in_review');
     review.click();
     await flush();
@@ -681,8 +683,8 @@ describe('triage quick move', () => {
       `#/reports/${item.id}`,
     );
     expect(root.querySelector('.queue-quick')).toBeNull();
-    expect(root.textContent).toContain(ui.queueEmptyReview);
-    notice.querySelector('button').click();
+    expect(root.textContent).toContain(ui.queueEmpty.review);
+    notice.querySelector('.triage-notice-close').click();
     expect(notice.hidden).toBe(true);
   });
 });
@@ -722,5 +724,115 @@ describe('triage "Más" panel', () => {
         new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       );
     expect(more.open).toBe(false);
+  });
+});
+
+describe('triage filters, work tab and undo', () => {
+  const setup = async (item, role = 'supervisor') => {
+    const staff = session(role);
+    const root = mount();
+    const sent = [];
+    const fetchImpl = vi.fn(async (url, init = {}) => {
+      const { pathname } = new URL(url);
+      if (pathname.endsWith('/transition')) {
+        sent.push(JSON.parse(init.body).to);
+        return json({
+          ...item,
+          state: sent.at(-1),
+          state_group: STATE_GROUPS[sent.at(-1)],
+        });
+      }
+      if (pathname.endsWith(`/reports/${item.id}`)) return json(item);
+      return json({ items: [item], total: 1, limit: 25, offset: 0 });
+    });
+    const page = createTriage(root, {
+      api: createApiClient({ staff, fetchImpl }),
+      staff,
+    });
+    cleanups.push(() => page.destroy());
+    await flush();
+    const last = (tab) =>
+      fetchImpl.mock.calls
+        .map(([url]) => new URL(url).searchParams)
+        .filter((params) => params.get('tab') === tab)
+        .at(-1);
+    return { root, sent, last };
+  };
+  const pick = async (node, value) => {
+    node.value = value;
+    node.dispatchEvent(new window.Event('change'));
+    await flush();
+  };
+
+  it('sends every filter to all three tabs and clears them together', async () => {
+    const { root, last } = await setup(report({ state: 'nuevo' }));
+    expect(last('review').get('include_old')).toBe('true');
+    const [category, department, zone] = root.querySelectorAll(
+      '.triage-toolbar select',
+    );
+    await pick(category, 'pothole');
+    await pick(department, 'Obras Públicas');
+    await pick(zone, '10');
+    root.querySelector('.triage-late input').click();
+    await flush();
+    root.querySelector('.triage-search').value = ' escuela ';
+    submit(root.querySelector('.triage-toolbar'));
+    await flush();
+    for (const tab of ['review', 'in_review', 'in_work']) {
+      const params = last(tab);
+      expect(params.get('category')).toBe('pothole');
+      expect(params.get('assignee')).toBe('Obras Públicas');
+      expect(params.get('bbox').split(',')).toHaveLength(4);
+      expect(params.get('overdue')).toBe('true');
+      expect(params.get('q')).toBe('escuela');
+      expect(params.get('limit')).toBe(tab === 'review' ? '25' : '1');
+    }
+    await pick(department, '-');
+    expect(last('review').get('unassigned')).toBe('true');
+    expect(last('review').get('assignee')).toBeNull();
+    root.querySelector('.triage-clear').click();
+    await flush();
+    expect([...last('review').keys()].sort()).toEqual([
+      'include_old',
+      'limit',
+      'tab',
+    ]);
+    expect(root.querySelector('.triage-search').value).toBe('');
+  });
+  it('undoes a quick move', async () => {
+    const { root, sent } = await setup(report({ state: 'en_revision' }));
+    const quick = root.querySelector('.queue-quick');
+    expect(quick.textContent).toBe('Iniciar trabajo');
+    quick.click();
+    for (let i = 0; i < 6; i++) await flush();
+    root.querySelector('.triage-notice-undo').click();
+    for (let i = 0; i < 6; i++) await flush();
+    expect(sent).toEqual(['en_proceso', 'en_revision']);
+    expect(root.querySelector('.triage-notice').textContent).toContain(
+      ui.undone,
+    );
+  });
+  it('"Marcar resuelto" opens the form with the state chosen instead of closing at once', async () => {
+    const { root, sent } = await setup(
+      report({ state: 'en_proceso' }),
+      'operator',
+    );
+    const quick = root.querySelector('.queue-quick');
+    expect(quick.textContent).toBe('Marcar resuelto');
+    quick.click();
+    for (let i = 0; i < 4; i++) await flush();
+    expect(sent).toEqual([]);
+    expect(root.querySelector('#triage-detail [name="to"]').value).toBe(
+      'resuelto',
+    );
+    expect(document.activeElement.name).toBe('public_note');
+  });
+  it('selects every report of the page', async () => {
+    const { root } = await setup(report({ state: 'nuevo' }));
+    root.querySelector('.queue-all input').click();
+    expect(root.querySelector('.triage-bulk').hidden).toBe(false);
+    expect(root.querySelector('.queue-select input').checked).toBe(true);
+    root.querySelector('.queue-all input').click();
+    expect(root.querySelector('.triage-bulk').hidden).toBe(true);
   });
 });
