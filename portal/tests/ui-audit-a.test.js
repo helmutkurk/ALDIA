@@ -1,5 +1,6 @@
 // Fixes A1-A13 from docs/UI_AUDIT_2026-12-15.md.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createLanding } from '../src/landing.js';
 import { createPortal } from '../src/main.js';
 import { createReportMap } from '../src/map.js';
 import { createApiClient } from '../src/api.js';
@@ -81,6 +82,42 @@ describe('A1 and A14: the map is the first screen', () => {
     const { landingElement } = portal();
     expect(landingElement.querySelector('.landing-form')).toBeNull();
     expect(document.body.classList.contains('landing-open')).toBe(false);
+  });
+});
+
+describe('expired session', () => {
+  it('opens the normal sign-in page with the reason, not a second form over the portal', () => {
+    const staff = createStaffSession();
+    cleanups.push(() => staff.destroy());
+    const { landingElement } = portal({ staff });
+    staff.setToken(token, 'operator');
+    staff.clear();
+    expect(landingElement.querySelectorAll('.landing-form')).toHaveLength(1);
+    expect(landingElement.querySelector('.landing-status').textContent).toBe(
+      'Tu sesión terminó. Inicia sesión de nuevo para continuar.',
+    );
+    expect(document.querySelector('.staff-panel').open).toBe(false);
+  });
+  it('says that the credentials are wrong after a failed sign-in', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const staff = createStaffSession();
+    const landing = createLanding(root, {
+      staff,
+      api: { login: vi.fn().mockRejectedValue({ status: 401 }) },
+    });
+    cleanups.push(() => landing.destroy());
+    root.querySelector('#landing-username').value = 'amigo6';
+    root.querySelector('#landing-password').value = 'incorrecta';
+    root
+      .querySelector('form')
+      .dispatchEvent(new window.Event('submit', { cancelable: true }));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(root.querySelector('.landing-status').textContent).toBe(
+      'El usuario o la contraseña no son correctos.',
+    );
+    expect(document.activeElement.id).toBe('landing-password');
   });
 });
 

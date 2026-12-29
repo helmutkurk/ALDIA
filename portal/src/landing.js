@@ -25,9 +25,12 @@ function svg(viewBox, shapes, className) {
  * continue to the public map without an account; a restored or new staff session closes it.
  * @param {HTMLElement} root
  * @param {{api: object, staff: object, onClose?: (reason: 'login'|'public') => void,
- *   hide?: HTMLElement[]}} options
+ *   hide?: HTMLElement[], expired?: boolean}} options
  */
-export function createLanding(root, { api, staff, onClose, hide = [] }) {
+export function createLanding(
+  root,
+  { api, staff, onClose, hide = [], expired = false },
+) {
   let busy = false;
   let open = true;
   root.className = 'landing';
@@ -116,6 +119,7 @@ export function createLanding(root, { api, staff, onClose, hide = [] }) {
   const status = element('p', 'landing-status');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
+  if (expired) status.textContent = ui.landing.expired;
   const note = element('div', 'landing-note');
   note.append(
     svg('0 0 24 24', [
@@ -177,7 +181,15 @@ export function createLanding(root, { api, staff, onClose, hide = [] }) {
       const result = await api.login(username.input.value, secret);
       if (open) staff.setUser(result.user);
     } catch (error) {
-      if (open) status.textContent = staffError(error);
+      if (open) {
+        // Here a 401 always means a wrong username or password, never an expired session.
+        status.textContent =
+          error.status === 401
+            ? ui.landing.wrongCredentials
+            : staffError(error);
+        submit.disabled = false;
+        password.input.focus();
+      }
     } finally {
       busy = false;
       submit.disabled = false;

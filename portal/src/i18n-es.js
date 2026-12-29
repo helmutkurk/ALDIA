@@ -308,6 +308,8 @@ export const ui = Object.freeze({
     footer: `${place.government} · ${place.city} · Datos de ejemplo`,
     formHelp: `${place.staffOnly} El mapa público se ve sin cuenta.`,
     enter: 'Entrar',
+    expired: 'Tu sesión terminó. Inicia sesión de nuevo para continuar.',
+    wrongCredentials: 'El usuario o la contraseña no son correctos.',
     lockNote:
       'La sesión dura hasta 12 horas. Después de 5 intentos fallidos la cuenta se bloquea 15 minutos.',
     publicMap: 'Ver el mapa público sin iniciar sesión →',

@@ -210,19 +210,22 @@ export function createPortal({
   panelElement.before(kpiRoot);
   const kpis = createMapKpis(kpiRoot);
   // The map is always the first screen. The sign-in page opens from "Iniciar sesión" in the
-  // sidebar and after "Cerrar sesión".
+  // sidebar, after "Cerrar sesión" and when the session expires.
   let landing = null;
-  function openLanding() {
+  function openLanding({ expired = false } = {}) {
     if (!landingElement || landing?.isOpen()) return;
     landingElement.hidden = false;
     landing = createLanding(landingElement, {
       api,
       staff,
+      expired,
       hide: [headerElement, workspaceElement?.parentElement].filter(Boolean),
       onClose(reason) {
-        // Signing in always leads to the map, also from another page.
+        // Signing in leads to the map, also from another page. After an expired session the
+        // person continues on the page they were on.
         if (
           reason === 'login' &&
+          !expired &&
           parseRoute(window.location.hash).name !== 'map'
         )
           window.location.hash = filtersHash('#/', {
@@ -415,8 +418,8 @@ export function createPortal({
     const authenticated = Boolean(staff.getRole?.() || staff.getToken?.());
     if (!hadStaff && authenticated) staffWorkView();
     if (hadStaff && !authenticated) {
-      // A deliberate logout returns to the first screen; an expired session asks to sign in again.
-      if (loggingOut && landingElement) openLanding();
+      // Same sign-in page after a logout and after an expired session, which says why.
+      if (landingElement) openLanding({ expired: !loggingOut });
       else {
         staffRoot.hidden = false;
         staffRoot.querySelector('details').open = true;

@@ -294,6 +294,8 @@ export const ui = Object.freeze({
     formHelp:
       'For city staff only. The public map is available without an account.',
     enter: 'Sign in',
+    expired: 'Your session ended. Sign in again to continue.',
+    wrongCredentials: 'The username or password is not correct.',
     lockNote:
       'Sessions last up to 12 hours. After 5 failed attempts the account is locked for 15 minutes.',
     publicMap: 'View the public map without signing in →',
