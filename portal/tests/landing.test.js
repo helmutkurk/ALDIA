@@ -14,14 +14,20 @@ afterEach(() => {
 const flush = async () => {
   for (let i = 0; i < 6; i++) await Promise.resolve();
 };
-function setup(api = {}) {
+function setup(api = {}, options = {}) {
   const header = document.createElement('header');
   const main = document.createElement('main');
   const root = document.createElement('div');
   document.body.append(header, main, root);
   staff = createStaffSession();
   const onClose = vi.fn();
-  landing = createLanding(root, { api, staff, onClose, hide: [header, main] });
+  landing = createLanding(root, {
+    api,
+    staff,
+    onClose,
+    hide: [header, main],
+    ...options,
+  });
   return { header, main, root, onClose };
 }
 const fill = (root, user, secret) => {
@@ -89,10 +95,34 @@ it('shows the API error and stays open after a failed or locked login', async ()
   expect(staff.getRole()).toBeNull();
 });
 
-it('closes by itself when an existing staff session is restored', async () => {
+it('closes by itself, staying on the page, when an existing staff session is restored', async () => {
   const { root, onClose } = setup();
   staff.setUser({ username: 'supervisora', role: 'supervisor' });
   await flush();
   expect(root.hidden).toBe(true);
-  expect(onClose).toHaveBeenCalledWith('login');
+  expect(onClose).toHaveBeenCalledWith('restored');
+});
+
+it('shows the form only after the saved session was checked, or after a short wait', async () => {
+  let settle;
+  const ready = new Promise((resolve) => {
+    settle = resolve;
+  });
+  const { root } = setup({}, { ready });
+  await flush();
+  expect(root.classList.contains('landing--checking')).toBe(true);
+  settle();
+  await flush();
+  expect(root.classList.contains('landing--checking')).toBe(false);
+  expect(document.activeElement).toBe(root.querySelector('#landing-username'));
+  landing.destroy();
+  staff.destroy();
+  vi.useFakeTimers();
+  try {
+    const slow = setup({}, { ready: new Promise(() => {}) });
+    await vi.advanceTimersByTimeAsync(800);
+    expect(slow.root.classList.contains('landing--checking')).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
 });

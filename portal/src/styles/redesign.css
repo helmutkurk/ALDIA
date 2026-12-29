@@ -1549,6 +1549,10 @@ a.stat-row-label:hover {
   line-height: 1.45;
   overflow: auto;
 }
+/* The saved session is still being checked: no form yet. */
+.landing--checking > * {
+  visibility: hidden;
+}
 .landing[hidden] {
   display: none;
 }
@@ -1750,21 +1754,23 @@ body.landing-open {
   }
   .landing-intro {
     min-height: 0;
-    padding: 28px 20px;
-    gap: 18px;
+    padding: 20px 16px;
+    gap: 12px;
   }
   .landing-pitch {
-    margin-top: 8px;
+    margin-top: 0;
   }
   .landing-headline {
-    font-size: 26px;
+    font-size: var(--text-lg);
   }
+  /* Sign-in is the first screen: the form must be visible without scrolling. */
+  .landing-sub,
+  .landing-points,
   .landing-foot {
-    margin-top: 4px;
+    display: none;
   }
   .landing-side {
     padding: 28px 16px 40px;
-    align-items: flex-start;
   }
 }
 

@@ -27,6 +27,9 @@ import { createLanding } from './landing.js';
 import { createMapEmptyNotice } from './map-empty.js';
 import { locale } from './locale.js';
 
+/** Set for this tab when a visitor chooses the public map instead of signing in. */
+const PUBLIC_KEY = 'aldia-public-map';
+
 document.documentElement.lang = locale;
 document.title = `${t.appName} · ${t.portalTitle}`;
 
@@ -49,6 +52,25 @@ export function cityBounds(bbox) {
   return inside && east - west <= MAX_SPAN && north - south <= MAX_SPAN
     ? bbox
     : undefined;
+}
+
+/** True when this tab already chose the public map, so a reload or a language change does not
+ * ask again. */
+function chosePublic() {
+  try {
+    return window.sessionStorage.getItem(PUBLIC_KEY) === '1';
+  } catch {
+    return false; // Storage blocked: sign-in simply shows again.
+  }
+}
+/** @param {boolean} chosen */
+function rememberPublic(chosen) {
+  try {
+    if (chosen) window.sessionStorage.setItem(PUBLIC_KEY, '1');
+    else window.sessionStorage.removeItem(PUBLIC_KEY);
+  } catch {
+    // Storage blocked: nothing to remember.
+  }
 }
 
 /** Compose the retained workspace and cancellable pages. Factories avoid tiles in tests.
@@ -209,18 +231,21 @@ export function createPortal({
   // Outside the list panel: the panel never contains SVG (see municipal tests).
   panelElement.before(kpiRoot);
   const kpis = createMapKpis(kpiRoot);
-  // The map is always the first screen. The sign-in page opens from "Iniciar sesión" in the
+  // Sign-in is the first screen (Isabel, 2026-12-29). It also opens from "Iniciar sesión" in the
   // sidebar, after "Cerrar sesión" and when the session expires.
   let landing = null;
-  function openLanding({ expired = false } = {}) {
+  function openLanding({ expired = false, ready } = {}) {
     if (!landingElement || landing?.isOpen()) return;
     landingElement.hidden = false;
     landing = createLanding(landingElement, {
       api,
       staff,
       expired,
+      ready,
       hide: [headerElement, workspaceElement?.parentElement].filter(Boolean),
       onClose(reason) {
+        if (reason === 'destroyed') return;
+        rememberPublic(reason === 'public');
         // Signing in leads to the map, also from another page. After an expired session the
         // person continues on the page they were on.
         if (
@@ -233,6 +258,7 @@ export function createPortal({
             sort: 'oldest',
           });
         map.invalidateSize?.();
+        if (reason === 'restored') return;
         // Keyboard and screen-reader users continue at the page title, not at the logo.
         const heading = panelElement?.querySelector('h1');
         if (heading) {
@@ -242,6 +268,7 @@ export function createPortal({
       },
     });
   }
+  if (!chosePublic()) openLanding({ ready: staffPanel.ready });
   let loggingOut = false;
   async function logout() {
     if (loggingOut) return;

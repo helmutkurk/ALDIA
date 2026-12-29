@@ -78,11 +78,37 @@ function portal({ staff } = {}) {
   return { landingElement };
 }
 
-describe('A1 and A14: the map is the first screen', () => {
-  it('opens on the map, also for a visitor without an account', () => {
-    const { landingElement } = portal();
-    expect(landingElement.querySelector('.landing-form')).toBeNull();
-    expect(document.body.classList.contains('landing-open')).toBe(false);
+describe('A1 and A14: sign-in is the first screen', () => {
+  const reload = () => {
+    cleanups.splice(0).forEach((cleanup) => cleanup());
+    document.body.replaceChildren();
+    return portal();
+  };
+  it('opens on sign-in again after a reload', () => {
+    window.sessionStorage.clear();
+    expect(
+      portal().landingElement.querySelector('.landing-form'),
+    ).not.toBeNull();
+    expect(
+      reload().landingElement.querySelector('.landing-form'),
+    ).not.toBeNull();
+  });
+  it('remembers the public map for the tab', () => {
+    window.sessionStorage.clear();
+    portal().landingElement.querySelector('.landing-skip').click();
+    expect(reload().landingElement.querySelector('.landing-form')).toBeNull();
+    window.sessionStorage.clear();
+  });
+  it('keeps the current page when a saved session is restored', () => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, '', '/#/triage');
+    const staff = createStaffSession();
+    cleanups.push(() => staff.destroy());
+    const { landingElement } = portal({ staff });
+    staff.setUser({ username: 'operadora', role: 'operator' });
+    expect(landingElement.hidden).toBe(true);
+    expect(window.location.hash).toBe('#/triage');
+    window.history.replaceState(null, '', '/#/');
   });
 });
 

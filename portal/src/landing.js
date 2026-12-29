@@ -3,6 +3,8 @@ import { element } from './dom.js';
 import { staffError, ui } from './i18n.js';
 import { createPreferences } from './preferences.js';
 
+/** Longest wait for the session check before the form shows anyway (slow or sleeping API). */
+const CHECK_LIMIT = 800;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** Decorative SVG from path data; the text next to it carries the meaning.
@@ -24,12 +26,14 @@ function svg(viewBox, shapes, className) {
 /** First screen on load: staff sign-in on the right, product summary on the left. Anyone can
  * continue to the public map without an account; a restored or new staff session closes it.
  * @param {HTMLElement} root
- * @param {{api: object, staff: object, onClose?: (reason: 'login'|'public') => void,
- *   hide?: HTMLElement[], expired?: boolean}} options
+ * @param {{api: object, staff: object, onClose?: (reason: 'login'|'restored'|'public'|'destroyed') => void,
+ *   hide?: HTMLElement[], expired?: boolean, ready?: Promise<unknown>}} options
+ *   `ready` settles when the saved session has been checked; until then the page stays plain,
+ *   so signed-in staff never see the form flash on a reload.
  */
 export function createLanding(
   root,
-  { api, staff, onClose, hide = [], expired = false },
+  { api, staff, onClose, hide = [], expired = false, ready },
 ) {
   let busy = false;
   let open = true;
@@ -140,13 +144,27 @@ export function createLanding(
     node.inert = true;
   });
   document.body.classList.add('landing-open');
-  Promise.resolve().then(() => {
-    if (open) username.input.focus({ preventScroll: true });
+  let checkTimer;
+  root.classList.toggle('landing--checking', Boolean(ready));
+  const waiting = ready
+    ? Promise.race([
+        ready,
+        new Promise((resolve) => {
+          checkTimer = setTimeout(resolve, CHECK_LIMIT);
+        }),
+      ])
+    : Promise.resolve();
+  waiting.then(() => {
+    clearTimeout(checkTimer);
+    if (!open) return;
+    root.classList.remove('landing--checking');
+    username.input.focus({ preventScroll: true });
   });
 
   function close(reason) {
     if (!open) return;
     open = false;
+    clearTimeout(checkTimer);
     preferences.destroy();
     unsubscribe();
     password.input.value = '';
@@ -160,9 +178,10 @@ export function createLanding(
   }
   // A cookie session restored by the staff panel, or a login elsewhere, ends the landing.
   const unsubscribe = staff.subscribe(() => {
-    if (staff.getUser?.()) close('login');
+    // Only the form below counts as a login; a restored session keeps the current page.
+    if (staff.getUser?.()) close(busy ? 'login' : 'restored');
   });
-  if (staff.getUser?.()) Promise.resolve().then(() => close('login'));
+  if (staff.getUser?.()) Promise.resolve().then(() => close('restored'));
 
   skip.addEventListener('click', (event) => {
     event.preventDefault();
@@ -201,7 +220,7 @@ export function createLanding(
     isOpen: () => open,
     close: () => close('public'),
     destroy() {
-      close('public');
+      close('destroyed');
     },
   };
 }

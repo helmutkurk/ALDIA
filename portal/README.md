@@ -40,7 +40,7 @@ For HTTP development the API needs `ENV=dev` so its session cookie can work
 without HTTPS. Migrate and bootstrap an admin with
 `uv run python -m app.cli create-admin` from `backend/api/`, or seed the dev-only
 `operador`/`supervisor` accounts. The seed prints a newly generated password once;
-there is no published or built-in password. Use **Modo personal → Iniciar sesión**.
+there is no published or built-in password. The portal opens on the sign-in page; a visitor can continue to the public map from there, which is remembered for the browser tab.
 
 `.env.example` lists optional **public** build-time names. Unset
 `VITE_API_BASE_URL` uses `/api`; an explicitly empty value uses the origin root.
