@@ -1,10 +1,10 @@
 import { locale } from './locale.js';
 import { element } from './dom.js';
+import { demoText } from './demo-text.js';
 import { categoryIcon, categoryLabel } from './categories.js';
 import { formatDate, t } from './i18n.js';
-import { STATE_GROUPS, reportState, chipLabel } from './states.js';
+import { shownGroup, reportState, chipLabel } from './states.js';
 import { createPhoto } from './photo.js';
-import { dueChip } from './report-extras.js';
 
 const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'always' });
 /** Use elapsed days, hours or minutes; preserve the exact local date in the tooltip. */
@@ -36,17 +36,15 @@ export function reportRow(report, { api, signal }) {
   chips.append(
     element(
       'span',
-      `state-chip state-chip--${STATE_GROUPS[reportState(report)]}`,
+      `state-chip state-chip--${shownGroup(reportState(report))}`,
       chipLabel(reportState(report)),
     ),
   );
-  const due = dueChip(report);
-  if (due) chips.append(due);
   return [
     category,
     date,
     chips,
-    element('span', 'report-snippet', report.note ?? ''),
+    element('span', 'report-snippet', demoText(report.note ?? '')),
     createPhoto(report, {
       api,
       signal,

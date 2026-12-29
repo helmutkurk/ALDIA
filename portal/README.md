@@ -64,7 +64,7 @@ Never put a password or staff token in a Vite variable: build-time values are pu
   pin or selecting a list item opens the side panel without changing route.
   Cluster counts zoom in; at maximum zoom their identified reports appear in the
   side panel. Singletons use their municipal state group, a letter and an
-  accessible text label: open red, in work orange, resolved green, closed grey,
+  accessible text label: open red, resolved green, closed grey,
   pending outlined. The list is the keyboard alternative to the map.
 - `#/reports/<uuid>`: full photograph and modal enlargement, verifier verdict and
   reasons, municipal state, timestamps in 24-hour city time, coordinates,
@@ -72,9 +72,8 @@ Never put a password or staff token in a Vite variable: build-time values are pu
   Previous/next follows server ordering within the current viewport and filters,
   fetching adjacent pages as necessary. A direct link may require scanning list
   pages to locate its position; a report outside the filter has no neighbor.
-- `#/triage`: staff queue tabs **Por revisar** (`nuevo`), **En revisión** (`en_revision`) and **En trabajo**
-  (`programado`, `en_proceso`), oldest first, each with its count. Text search, category, department (or
-  "Sin asignar"), district and "Solo vencidos" apply to all three tabs. Each row offers the next step; a move can
+- `#/triage`: staff queue tabs **Por revisar** (`nuevo`) and **En revisión** (`en_revision`), oldest first, each with its count. Text search, category, department (or
+  "Sin asignar") and district apply to both tabs. The portal has no deadlines: it ignores the API's `due_at`. Each row offers the next step; a move can
   be undone from the notice, and "Marcar resuelto" opens the form because only a supervisor can reopen it. Several
   reports can be selected to assign or move together.
 - `#/panel`: title band, cumulative received/resolved chart with end numbers, last-week

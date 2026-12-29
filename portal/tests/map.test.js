@@ -139,9 +139,7 @@ it('renders cluster counts, zooms by click and opens members only at maximum zoo
     [report({ state: 'programado', state_group: 'in_work' })],
   );
   expect(container.querySelector('.cluster-marker')).toBeNull();
-  expect(container.querySelector('.state-pin--in_work').dataset.letter).toBe(
-    'T',
-  );
+  expect(container.querySelector('.state-pin--open').dataset.letter).toBe('A');
 });
 
 it('enlarges the selected pin and flies to a row outside the hydrated markers', () => {

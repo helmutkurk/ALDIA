@@ -82,6 +82,7 @@ describe('binding municipal state machine', () => {
         'nuevo',
         'programado',
         'en_proceso',
+        'resuelto',
         'no_procede',
         'fuera_de_competencia',
         'duplicado',
@@ -94,8 +95,8 @@ describe('binding municipal state machine', () => {
       duplicado: ['en_revision'],
       oculto: [],
     };
-    // The menu offers only Nuevo, En revisión, En proceso, Resuelto, No procede and
-    // Duplicado (Isabel, 2026-12-03); the API edges stay as documented.
+    // The menu offers only Nuevo, En revisión, Resuelto, No procede and
+    // Duplicado (Isabel, 2026-12-29); the API edges stay as documented.
     const offered = new Set(SHOWN_STATES);
     for (const [state, targets] of Object.entries(expected)) {
       expect(TRANSITIONS[state]).toEqual(
@@ -108,7 +109,7 @@ describe('binding municipal state machine', () => {
     }
     expect(legalNextStates({ state: 'en_revision' }, 'operator')).toEqual([
       'nuevo',
-      'en_proceso',
+      'resuelto',
       'no_procede',
       'duplicado',
     ]);
@@ -138,8 +139,7 @@ describe('binding municipal state machine', () => {
       ['en_revision', 'no_procede'],
       ['programado', 'no_procede'],
       ['en_revision', 'fuera_de_competencia'],
-      ['nuevo', 'en_proceso'],
-      ['en_revision', 'resuelto'],
+      ['nuevo', 'resuelto'],
       ['duplicado', 'en_revision'],
       ['no_procede', 'en_revision'],
       ['fuera_de_competencia', 'en_revision'],
@@ -147,7 +147,7 @@ describe('binding municipal state machine', () => {
       expect(noteRequirement(from, to)).toBe('either');
     for (const [from, to] of [
       ['en_revision', 'duplicado'],
-      ['en_revision', 'en_proceso'], // "Programado" is no longer a step in between
+      ['en_revision', 'resuelto'], // no "in work" step in between
       ['nuevo', 'en_revision'],
       ['en_proceso', 'resuelto'],
       ['programado', 'nuevo'],
@@ -445,13 +445,12 @@ describe('queue tabs and pagination', () => {
     expect([...tabs].map((tab) => tab.firstChild.textContent)).toEqual([
       ui.review,
       ui.in_review,
-      ui.in_work,
     ]);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     // Both badges carry a count: the second tab is fetched for its total.
     expect(
       [...tabs].map((tab) => tab.querySelector('.queue-tab-count').textContent),
-    ).toEqual(['1', '1', '1']);
+    ).toEqual(['1', '1']);
     expect(root.querySelector('#queue-rejected')).toBeNull();
     expect(root.textContent).not.toContain('Rechazadas');
     expect(root.querySelector('.triage-foot')).toBeNull();
@@ -518,7 +517,7 @@ describe('"En revisión" tab', () => {
     expect(root.querySelector('.queue-empty').textContent).toBe(
       ui.queueEmpty.in_review,
     );
-    const last = new URL(fetchImpl.mock.calls.at(-3)[0]).searchParams;
+    const last = new URL(fetchImpl.mock.calls.at(-2)[0]).searchParams;
     expect(last.get('tab')).toBe('in_review');
     review.click();
     await flush();
@@ -563,7 +562,7 @@ describe('triage report detail', () => {
     expect(options).toEqual([
       '',
       'nuevo',
-      'en_proceso',
+      'resuelto',
       'no_procede',
       'duplicado',
     ]);
@@ -798,7 +797,7 @@ describe('triage filters, work tab and undo', () => {
     await flush();
   };
 
-  it('sends every filter to all three tabs and clears them together', async () => {
+  it('sends every filter to both tabs and clears them together', async () => {
     const { root, last } = await setup(report({ state: 'nuevo' }));
     expect(last('review').get('include_old')).toBe('true');
     const [category, department, zone] = root.querySelectorAll(
@@ -807,17 +806,14 @@ describe('triage filters, work tab and undo', () => {
     await pick(category, 'pothole');
     await pick(department, 'Obras Públicas');
     await pick(zone, '10');
-    root.querySelector('.triage-late input').click();
-    await flush();
     root.querySelector('.triage-search').value = ' escuela ';
     submit(root.querySelector('.triage-toolbar'));
     await flush();
-    for (const tab of ['review', 'in_review', 'in_work']) {
+    for (const tab of ['review', 'in_review']) {
       const params = last(tab);
       expect(params.get('category')).toBe('pothole');
       expect(params.get('assignee')).toBe('Obras Públicas');
       expect(params.get('bbox').split(',')).toHaveLength(4);
-      expect(params.get('overdue')).toBe('true');
       expect(params.get('q')).toBe('escuela');
       expect(params.get('limit')).toBe(tab === 'review' ? '25' : '1');
     }
@@ -834,21 +830,21 @@ describe('triage filters, work tab and undo', () => {
     expect(root.querySelector('.triage-search').value).toBe('');
   });
   it('undoes a quick move', async () => {
-    const { root, sent } = await setup(report({ state: 'en_revision' }));
+    const { root, sent } = await setup(report({ state: 'nuevo' }));
     const quick = root.querySelector('.queue-quick');
-    expect(quick.textContent).toBe('Iniciar trabajo');
+    expect(quick.textContent).toBe('Pasar a revisión');
     quick.click();
     for (let i = 0; i < 6; i++) await flush();
     root.querySelector('.triage-notice-undo').click();
     for (let i = 0; i < 6; i++) await flush();
-    expect(sent).toEqual(['en_proceso', 'en_revision']);
+    expect(sent).toEqual(['en_revision', 'nuevo']);
     expect(root.querySelector('.triage-notice').textContent).toContain(
       ui.undone,
     );
   });
   it('"Marcar resuelto" opens the form with the state chosen instead of closing at once', async () => {
     const { root, sent } = await setup(
-      report({ state: 'en_proceso' }),
+      report({ state: 'en_revision' }),
       'operator',
     );
     const quick = root.querySelector('.queue-quick');

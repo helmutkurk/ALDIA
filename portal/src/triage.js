@@ -1,40 +1,23 @@
 import { formatNumber, formatCoordinate } from './locale.js';
 import { element } from './dom.js';
+import { demoText } from './demo-text.js';
 import { createStaffActions } from './actions.js';
 import { filtersHash } from './filters.js';
 import { CATEGORIES, categoryIcon, categoryLabel } from './categories.js';
 import { createPhoto } from './photo.js';
 import { createReportDetails } from './report-details.js';
 import { DEPARTMENTS } from './departments.js';
-import { dueChip } from './report-extras.js';
 import { ZONES, zoneById, zoneLabel } from './zones.js';
-import {
-  STATE_GROUPS,
-  legalNextStates,
-  reportState,
-  stateLabel,
-} from './states.js';
-import { ui, t, staffError, formatDate, formatDay } from './i18n.js';
+import { legalNextStates, reportState, stateLabel } from './states.js';
+import { ui, t, staffError, formatDate } from './i18n.js';
 
 const PAGE = 25;
-
-/** Age badge level: over three days is late, over one day needs attention. */
-const ageLevel = (hours) =>
-  !Number.isFinite(hours)
-    ? 'none'
-    : hours >= 72
-      ? 'late'
-      : hours >= 24
-        ? 'warn'
-        : 'ok';
 
 /** Triage tab that lists a state, or null when the report leaves triage. @param {string} state */
 const tabFor = (state) =>
   ({
     nuevo: 'review',
     en_revision: 'in_review',
-    programado: 'in_work',
-    en_proceso: 'in_work',
   })[state] ?? null;
 /** "Bache pasó a «Nuevo». Lo encuentras en la pestaña «Por revisar»." */
 function movedMessage(report, state) {
@@ -49,9 +32,7 @@ function movedMessage(report, state) {
 /** Next step of the normal flow, when the role may take it. */
 const NEXT_STEP = Object.freeze({
   nuevo: 'en_revision',
-  en_revision: 'en_proceso',
-  programado: 'en_proceso',
-  en_proceso: 'resuelto',
+  en_revision: 'resuelto',
 });
 function quickTarget(report, role) {
   const target = NEXT_STEP[reportState(report)];
@@ -65,7 +46,6 @@ const NO_FILTERS = Object.freeze({
   category: '',
   department: '',
   zone: '',
-  overdue: false,
 });
 /** Value of the department select that means "nobody yet"; not a department name. */
 const UNASSIGNED = '-';
@@ -90,7 +70,6 @@ export function createTriage(
       ? { unassigned: true }
       : { assignee: search.department }),
     bbox: zoneById(search.zone)?.bbox.join(','),
-    overdue: search.overdue,
   });
   const filtered = () =>
     Object.values(search).some((value) => value !== '' && value !== false);
@@ -165,13 +144,6 @@ export function createTriage(
       ),
     ]),
   };
-  const late = element('label', 'triage-late');
-  const lateBox = element('input');
-  lateBox.type = 'checkbox';
-  lateBox.addEventListener('change', () =>
-    setSearch({ overdue: lateBox.checked }),
-  );
-  late.append(lateBox, document.createTextNode(ui.onlyOverdue));
   const clearFilters = () => {
     clearTimeout(typing);
     words.value = '';
@@ -189,14 +161,12 @@ export function createTriage(
     inputs.category,
     inputs.department,
     inputs.zone,
-    late,
     clear,
     refresh,
   );
   const renderToolbar = () => {
     if (document.activeElement !== words) words.value = search.q;
     for (const [key, node] of Object.entries(inputs)) node.value = search[key];
-    lateBox.checked = search.overdue;
     clear.hidden = !filtered();
   };
   const body = element('div', 'triage-body');
@@ -290,10 +260,9 @@ export function createTriage(
   const renderBulk = () => {
     bulk.hidden = selected.size === 0;
     bulkCount.textContent = ui.bulkSelected(selected.size);
-    // Fixing is reported one by one, with a note for the citizen.
-    bulkReview.hidden = tab === 'in_work';
-    bulkReview.textContent =
-      ui.nextStep[tab === 'review' ? 'en_revision' : 'en_proceso'];
+    // Fixing is reported one by one.
+    bulkReview.hidden = tab !== 'review';
+    bulkReview.textContent = ui.nextStep.en_revision;
     for (const box of root.querySelectorAll('.queue-select input'))
       box.checked = selected.has(box.value);
     const boxes = [...root.querySelectorAll('.queue-select input')];
@@ -501,8 +470,8 @@ export function createTriage(
     }
   }
   // Only verified photos reach the government, so there is no "rejected by the verifier" queue.
-  const TABS = ['review', 'in_review', 'in_work'];
-  const counts = { review: null, in_review: null, in_work: null };
+  const TABS = ['review', 'in_review'];
+  const counts = { review: null, in_review: null };
   const select = (id) => {
     if (id !== tab) selected.clear();
     tab = id;
@@ -599,37 +568,23 @@ export function createTriage(
     });
     info.append(link);
     if (report.note) {
-      const note = element('span', 'queue-note', report.note);
-      note.title = report.note;
+      const note = element('span', 'queue-note', demoText(report.note));
+      note.title = note.textContent;
       info.append(note);
     }
     const meta = element('span', 'queue-meta');
-    if (tab === 'in_work')
-      meta.append(
-        element(
-          'span',
-          `state-chip state-chip--${STATE_GROUPS[reportState(report)]}`,
-          stateLabel(reportState(report)),
-        ),
-      );
     meta.append(element('span', '', formatDate(report.created_at)));
     info.append(meta);
     const age = element('div', 'queue-age');
     age.append(
       element(
         'p',
-        `age-badge age-badge--${ageLevel(report.age_hours)}`,
+        'age-badge',
         Number.isFinite(report.age_hours)
           ? ui.age(report.age_hours)
           : t.unknownDate,
       ),
     );
-    const due = dueChip(report);
-    if (due) age.append(due);
-    else if (report.due_at)
-      age.prepend(
-        element('p', 'queue-due', ui.dueOn(formatDay(report.due_at))),
-      );
     const assignCell = element('div', 'queue-assign');
     const actionCell = element('div', 'queue-actions');
     const more = element('details', 'queue-more');

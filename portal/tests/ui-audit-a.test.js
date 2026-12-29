@@ -7,7 +7,8 @@ import { createApiClient } from '../src/api.js';
 import { createStaffSession } from '../src/staff.js';
 import { createStaffActions } from '../src/actions.js';
 import { createTriage } from '../src/triage.js';
-import { dueChip, historyList } from '../src/report-extras.js';
+import { createReportDetails } from '../src/report-details.js';
+import { historyList } from '../src/report-extras.js';
 import { explainCard } from '../src/dashboard-panel.js';
 import { isReport, isClusterPage } from '../src/api-validation.js';
 import { watchTheme } from '../src/theme.js';
@@ -286,22 +287,12 @@ describe('A8: assignment by department', () => {
   });
 });
 
-describe('A9 and A10: history and due dates', () => {
-  const now = Date.parse('2026-12-15T12:00:00Z');
-  it('marks late and soon reports, and nothing for far or resolved ones', () => {
-    const day = 86400000;
-    const at = (offset) => new Date(now + offset).toISOString();
-    expect(dueChip({ due_at: at(-3 * day - 1000) }, now).textContent).toBe(
-      'Vencido hace 3 días',
-    );
-    expect(dueChip({ due_at: at(2 * day + 1000) }, now).textContent).toBe(
-      'Vence en 2 días',
-    );
-    expect(dueChip({ due_at: at(3600000) }, now).textContent).toBe('Vence hoy');
-    expect(dueChip({ due_at: at(5 * day) }, now)).toBeNull();
-    expect(dueChip({ due_at: null }, now)).toBeNull();
-    expect(isReport(report({ due_at: at(day) }))).toBe(true);
+describe('A9: history, and no due dates', () => {
+  it('shows no deadline, although the API still sends one', () => {
+    const late = report({ due_at: '2020-01-01T00:00:00Z' });
+    expect(isReport(late)).toBe(true);
     expect(isReport(report({ due_at: 'tomorrow' }))).toBe(false);
+    expect(createReportDetails(late).textContent).not.toMatch(/venc|vence/i);
   });
 
   it('lists only when the report was received and verified', () => {
@@ -342,7 +333,7 @@ describe('A11 to A13: statistics help, print and legend', () => {
   it('explains each number in plain words', () => {
     const box = explainCard();
     expect(box.tagName).toBe('DETAILS');
-    expect(box.querySelectorAll('dt')).toHaveLength(5);
+    expect(box.querySelectorAll('dt')).toHaveLength(4);
     expect(box.textContent).not.toMatch(/mediana|percentil|p90/i);
   });
 

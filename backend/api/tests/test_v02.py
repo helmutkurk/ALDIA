@@ -49,7 +49,7 @@ def test_staff_flow_and_hidden_visibility(client: TestClient) -> None:
     assert "internal_note" not in client.get(path).json()["events"][-1]
     assert (
         client.post(
-            path + "/transition", headers=OPERATOR, json={"to": "resuelto"}
+            path + "/transition", headers=OPERATOR, json={"to": "no_procede"}
         ).status_code
         == 409
     )

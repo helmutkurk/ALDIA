@@ -90,8 +90,8 @@ def test_operator_permissions(source: str, target: str) -> None:
 
 @pytest.mark.parametrize(("source", "target"), sorted(LEGAL))
 def test_required_notes(source: str, target: str) -> None:
-    rank = {"nuevo": 0, "en_revision": 1, "programado": 2, "en_proceso": 2}
-    rank["resuelto"] = 3
+    rank = {"nuevo": 0, "en_revision": 1, "programado": 1, "en_proceso": 1}
+    rank["resuelto"] = 2
     skip = source in rank and target in rank and rank[target] - rank[source] > 1
     required = (
         skip

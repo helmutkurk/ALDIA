@@ -151,13 +151,13 @@ it('serializes every filter safely, paginates on server and restores filters fro
   window.history.replaceState(
     null,
     '',
-    '/#/?category=graffiti&state_group=in_work&sort=oldest',
+    '/#/?category=graffiti&state_group=resolved&sort=oldest',
   );
   window.dispatchEvent(new window.HashChangeEvent('hashchange'));
   await vi.advanceTimersByTimeAsync(300);
   expect(panelElement.querySelector('#category-filter').value).toBe('graffiti');
   expect(panelElement.querySelector('#state-group-filter').value).toBe(
-    'in_work',
+    'resolved',
   );
 });
 

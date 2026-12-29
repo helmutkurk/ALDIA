@@ -362,14 +362,14 @@ describe('statistics page (mockup layout)', () => {
         (item) => item.textContent,
       );
     expect(legend('.stat-status')).toEqual([
-      'Abiertos420 %',
-      'En trabajo420 %',
+      // Older reports still in "in_work" count as open.
+      'Abiertos840 %',
       'Resueltos525 %',
       'Cerrados735 %',
     ]);
     expect(
       root.querySelectorAll('.stat-status .stat-donut-slice'),
-    ).toHaveLength(4);
+    ).toHaveLength(3);
     expect(
       root.querySelector('.stat-status .stat-donut-total').textContent,
     ).toBe('20');
@@ -377,7 +377,7 @@ describe('statistics page (mockup layout)', () => {
     const params = new URLSearchParams(open.hash.split('?')[1]);
     expect(params.get('state_group')).toBe('open');
     expect(params.get('assignee')).toBe('A');
-    expect(open.getAttribute('aria-label')).toBe('Abiertos: 4 (20 %)');
+    expect(open.getAttribute('aria-label')).toBe('Abiertos: 8 (40 %)');
     expect(legend('.stat-types')).toEqual([
       'Bache889 %',
       'Tragante abierto111 %',

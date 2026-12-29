@@ -1,5 +1,5 @@
 /* Triage page (2026-12-26). Loaded after redesign.css; everything is scoped to the page.
-   Row: select · photo · report · deadline · department · next step. */
+   Row: select · photo · report · waiting time · department · next step. */
 .page--triage {
   gap: 16px;
 }
@@ -65,16 +65,6 @@
   min-width: 0;
   padding-right: 30px;
   text-overflow: ellipsis;
-}
-.triage-late {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 4px;
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  cursor: pointer;
 }
 .page--triage input[type='checkbox'] {
   flex: none;
@@ -268,26 +258,14 @@
   align-items: flex-start;
   gap: 6px;
 }
-.page--triage .due-chip,
 .page--triage .age-badge {
   white-space: nowrap;
 }
-.page--triage .due-chip {
-  order: -1;
-  padding: 3px 10px;
-}
-/* The deadline chip carries the colour; the age beside it is plain text. */
 .page--triage .queue-age .age-badge {
   padding: 0;
   background: transparent;
   color: var(--text-muted);
   font-weight: 400;
-}
-
-.queue-due {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text);
 }
 
 /* ---------- department ---------- */
@@ -479,7 +457,7 @@
   }
   .page--triage .queue-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     box-sizing: border-box;
   }
@@ -522,8 +500,7 @@
   .triage-bulk select {
     flex: 1 1 100%;
   }
-  .triage-toolbar > :is(input[type='search'], select, button),
-  .triage-late {
+  .triage-toolbar > :is(input[type='search'], select, button) {
     height: 44px;
     min-height: 44px;
   }

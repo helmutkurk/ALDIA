@@ -1,6 +1,7 @@
 import { formatNumber } from './locale.js';
 import { element } from './dom.js';
 import { ui } from './i18n.js';
+import { groupCount } from './states.js';
 import { daysText } from './dashboard-panel.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -29,7 +30,7 @@ function sparkline(values) {
   return svg;
 }
 
-/** Summary strip above the map: open, in work, resolved and typical repair time for the
+/** Summary strip above the map: open, resolved and typical repair time for the
  * current map area and filters (same scope as the list). Values come from `GET /stats`.
  * @param {HTMLElement} root
  */
@@ -48,7 +49,6 @@ export function createMapKpis(root) {
   };
   root.replaceChildren();
   const open = cell(ui.kpiOpen);
-  const work = cell(ui.kpiWork);
   const resolved = cell(ui.kpiResolved);
   const median = cell(ui.kpiMedian);
   median.item.title = ui.stats.repairTimeHelp;
@@ -58,11 +58,9 @@ export function createMapKpis(root) {
       const weekly = Array.isArray(stats?.weekly) ? stats.weekly : [];
       const count = (value) =>
         Number.isSafeInteger(value) ? formatNumber(value) : '—';
-      // "abiertos" in the API also counts reports in work; the strip shows them apart.
       open.value.textContent = count(
-        stats?.by_state_group?.open ?? stats?.abiertos,
+        groupCount(stats, 'open') ?? stats?.abiertos,
       );
-      work.value.textContent = count(stats?.by_state_group?.in_work);
       resolved.value.textContent = count(stats?.resueltos);
       const hours = stats?.resolucion_horas?.median;
       median.value.textContent = Number.isFinite(hours) ? daysText(hours) : '—';

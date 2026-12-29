@@ -2,7 +2,7 @@ import { intlLocale, formatNumber } from './locale.js';
 import { categoryLabel } from './categories.js';
 import { element } from './dom.js';
 import { t, ui } from './i18n.js';
-import { GROUP_COLORS, SHOWN_GROUPS } from './states.js';
+import { GROUP_COLORS, groupCount, SHOWN_GROUPS } from './states.js';
 
 // Statistics cards in plain language for municipal staff (Isabel, 2026-12-15): no medians,
 // percentiles or sample sizes on screen. The API still returns them; the CSV keeps the detail.
@@ -228,7 +228,7 @@ export function donutCard(
   return card;
 }
 
-/** Reports by state group (open, in progress, resolved, closed). */
+/** Reports by state group (open, resolved, closed). */
 export function statusDonut(stats, visibleGroups, listLink) {
   const groups = SHOWN_GROUPS.filter((id) => visibleGroups.includes(id));
   return donutCard(
@@ -239,7 +239,7 @@ export function statusDonut(stats, visibleGroups, listLink) {
       sub: s.statusSub,
       slices: groups.map((id) => ({
         label: ui.groups[id],
-        value: safe(stats.by_state_group?.[id]),
+        value: safe(groupCount(stats, id)),
         color: GROUP_COLORS[id],
         patch: { state_group: id },
       })),

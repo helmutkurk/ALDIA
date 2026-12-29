@@ -48,8 +48,6 @@ export const t = Object.freeze({
     mean: 'Media de resolución',
     first: 'Primera respuesta: mediana',
     firstP90: 'Primera respuesta: p90',
-    sla_cumplido: 'SLA cumplido',
-    vencidos: 'Vencidos',
     ages: 'Antigüedad de abiertos',
     days: 'días',
     categoryGroups: 'Categoría y grupo de estado',
@@ -58,7 +56,7 @@ export const t = Object.freeze({
       'Reportes creados en el periodo consultado y actualmente resueltos. Horas desde la verificación hasta la resolución; n indica cuántos tienen ambas fechas. Las barras muestran la mediana.',
     categoryFrequency: 'Frecuencia por categoría',
     categoryFrequencyNote:
-      'Estado actual de los reportes creados en el periodo consultado. Abiertos incluye pendientes de verificación y en trabajo; cerrados incluye rechazos del verificador.',
+      'Estado actual de los reportes creados en el periodo consultado. Abiertos incluye pendientes de verificación; cerrados incluye rechazos del verificador.',
     categoryBuckets: Object.freeze({
       resueltos: 'Resueltos',
       abiertos: 'Abiertos',
@@ -75,7 +73,6 @@ export const t = Object.freeze({
     groups: Object.freeze({
       pending: 'Pendientes',
       open: 'Abiertos',
-      in_work: 'En trabajo',
       resolved: 'Resueltos',
       closed: 'Cerrados',
       hidden: 'Ocultos',
@@ -201,8 +198,8 @@ export const ui = Object.freeze({
     rechazado_verificador: 'Rechazado por verificador',
     nuevo: 'Nuevo',
     en_revision: 'En revisión',
-    programado: 'Programado',
-    en_proceso: 'En proceso',
+    programado: 'En revisión',
+    en_proceso: 'En revisión',
     resuelto: 'Resuelto',
     no_procede: 'No procede',
     fuera_de_competencia: 'Fuera de competencia',
@@ -213,7 +210,6 @@ export const ui = Object.freeze({
   groups: {
     pending: 'Pendiente',
     open: 'Abiertos',
-    in_work: 'En trabajo',
     resolved: 'Resueltos',
     closed: 'Cerrados',
     hidden: 'Ocultos',
@@ -230,7 +226,6 @@ export const ui = Object.freeze({
   groupLetters: {
     pending: 'P',
     open: 'A',
-    in_work: 'T',
     resolved: 'R',
     closed: 'C',
     hidden: 'O',
@@ -294,7 +289,6 @@ export const ui = Object.freeze({
   municipality: place.governmentKind,
   kpiLabel: 'Resumen de la zona del mapa',
   kpiOpen: 'Abiertos',
-  kpiWork: 'En trabajo',
   kpiResolved: 'Resueltos',
   kpiMedian: 'Tiempo de reparación',
   landing: {
@@ -386,7 +380,6 @@ export const ui = Object.freeze({
   triage: 'Bandeja de revisión',
   review: 'Por revisar',
   in_review: 'En revisión',
-  in_work: 'En trabajo',
   age: (hours) =>
     hours >= 48
       ? `Recibido hace ${formatNumber(Math.floor(hours / 24))} días`
@@ -395,42 +388,27 @@ export const ui = Object.freeze({
     review:
       'Reportes nuevos: revisa la foto y asigna un departamento. Los más antiguos primero.',
     in_review:
-      'Reportes ya revisados: inicia el trabajo o ciérralos con un motivo. Los más antiguos primero.',
-    in_work:
-      'Reportes con trabajo en marcha: márcalos como resueltos al terminar. Los más antiguos primero.',
+      'Reportes ya revisados: márcalos como resueltos o ciérralos con un motivo. Los más antiguos primero.',
   }),
   queueColumns: Object.freeze([
     'Foto',
     'Reporte',
-    'Plazo',
+    'Espera',
     'Asignado a',
     'Siguiente paso',
   ]),
   nextStep: Object.freeze({
     en_revision: 'Pasar a revisión',
-    en_proceso: 'Iniciar trabajo',
     resuelto: 'Marcar resuelto',
   }),
   triageFilters: 'Buscar y filtrar en triaje',
   triageSearch: 'Buscar por tipo o descripción',
   allDepartments: 'Todos los departamentos',
-  onlyOverdue: 'Solo vencidos',
   clearFilters: 'Quitar filtros',
   refreshQueue: 'Actualizar',
   selectAll: 'Seleccionar todos los de esta página',
   undo: 'Deshacer',
   undone: 'Cambio deshecho.',
-  dueLate: (days) =>
-    days === 0
-      ? 'Vencido hoy'
-      : days === 1
-        ? 'Vencido hace 1 día'
-        : `Vencido hace ${formatNumber(days)} días`,
-  dueToday: 'Vence hoy',
-  dueSoon: (days) =>
-    days === 1 ? 'Vence en 1 día' : `Vence en ${formatNumber(days)} días`,
-  dueAt: 'Plazo',
-  dueOn: (date) => `Vence el ${date}`,
   history: 'Historial',
   historyReceived: 'Recibido y verificado',
   bulkTitle: 'Acciones para los reportes seleccionados',
@@ -507,16 +485,12 @@ export const ui = Object.freeze({
         'Esperan más de 30 días',
         'Reportes sin resolver que llevan más de un mes esperando.',
       ],
-      [
-        'Vencido',
-        `El reporte pasó el plazo de su tipo (por ejemplo, 3 días para ${place.drain}).`,
-      ],
     ]),
     waitingOf: (open) => `de ${formatNumber(open)} reportes sin resolver`,
     days: (value) => (value === 1 ? '1 día' : `${formatNumber(value)} días`),
     underOneDay: 'Menos de 1 día',
     statusTitle: 'Estado de los reportes',
-    statusSub: '¿Cuántos están abiertos, en trabajo o resueltos?',
+    statusSub: '¿Cuántos están abiertos, resueltos o cerrados?',
     typesTitle: 'Tipos de problema',
     typesSub: '¿Qué problemas reportan más los vecinos?',
     sliceLabel: (label, value, share) =>
@@ -531,7 +505,7 @@ export const ui = Object.freeze({
     repairSub: 'Tiempo habitual desde que llega el reporte hasta que se repara',
     noRepairs: 'Todavía no hay reportes resueltos en este periodo.',
     agesTitle: '¿Cuánto llevan esperando los reportes sin resolver?',
-    agesSub: 'Abiertos y en trabajo, hoy, sin importar el periodo elegido',
+    agesSub: 'Hoy, sin importar el periodo elegido',
     ageLabels: Object.freeze({
       '0-2': '0 a 2 días',
       '3-7': '3 a 7 días',
@@ -547,7 +521,6 @@ export const ui = Object.freeze({
   queueEmpty: Object.freeze({
     review: 'Todo al día. No hay reportes por revisar.',
     in_review: 'No hay reportes en revisión.',
-    in_work: 'No hay trabajos en marcha.',
   }),
   queueEmptyFiltered:
     'Ningún reporte de esta pestaña coincide con los filtros.',

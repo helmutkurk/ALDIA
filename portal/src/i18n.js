@@ -24,18 +24,6 @@ export function formatDate(value) {
     : dateFormatter.format(date);
 }
 
-const dayFormatter = new Intl.DateTimeFormat(intlLocale, {
-  dateStyle: 'medium',
-  timeZone: region.timeZone,
-});
-/** Date without the time, for deadlines. @param {string} value */
-export function formatDay(value) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? t.unknownDate
-    : dayFormatter.format(date);
-}
-
 /** Localized action guidance; API-provided content stays verbatim. @param {object} error */
 export function staffError(error) {
   return (

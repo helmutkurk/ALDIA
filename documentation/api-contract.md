@@ -186,14 +186,14 @@ unreachable verifier keeps `pendiente_verificacion` (`status` stays `pending`). 
 
 - `rechazado_verificador` → `nuevo` (supervisor override, `internal_note` required)
 - `nuevo` → `en_revision`
-- `en_revision` → `programado`, `en_proceso`, `no_procede`, `fuera_de_competencia`, `duplicado`
+- `en_revision` → `programado`, `en_proceso`, `resuelto`, `no_procede`, `fuera_de_competencia`, `duplicado`
 - `programado` → `en_proceso`, `no_procede`
 - `en_proceso` → `resuelto`
 - `resuelto` → `en_revision` (reopen)
 - `no_procede`, `fuera_de_competencia`, `duplicado` → `en_revision` (reason required)
 - open states may move backwards to an earlier open state; any state → `oculto`; `oculto` → previous state.
-- closing states (`no_procede`, `fuera_de_competencia`) and any forward skip need a non-empty `public_note` or `internal_note`. Since 2026-12-03 `programado` ranks with `en_proceso` for this rule, so `en_revision` → `en_proceso` (and `programado` → `resuelto`) is one step and needs no note; `nuevo` → `en_proceso` or `en_revision` → `resuelto` still do.
-- The government portal offers only `nuevo`, `en_revision`, `en_proceso`, `resuelto`, `no_procede` and `duplicado` (plus restoring a hidden report). `programado`, `fuera_de_competencia` and `oculto` stay valid API states for older reports and other clients.
+- closing states (`no_procede`, `fuera_de_competencia`) and any forward skip need a non-empty `public_note` or `internal_note`. Since 2026-12-29 `programado` and `en_proceso` rank with `en_revision` for this rule, so `en_revision` → `resuelto` is one step and needs no note; `nuevo` → `resuelto` still does.
+- The government portal offers only `nuevo`, `en_revision`, `resuelto`, `no_procede` and `duplicado` (plus restoring a hidden report). Migration `0007` moved reports in `programado` and `en_proceso` to `en_revision`. `programado`, `en_proceso`, `fuera_de_competencia` and `oculto` stay valid API states for older reports and other clients.
 
 `resolution` (v0.1) is now derived: `open` for pending/open groups, `acknowledged` for `in_work`, `fixed` for `resuelto`,
 `closed` for the other closed states. `closed` is a new allowed value.

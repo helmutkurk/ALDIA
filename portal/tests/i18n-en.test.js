@@ -33,7 +33,7 @@ it('boots in English from the browser, translates shell/categories/states and se
   ).toBe('true');
   expect(categoryLabel('pothole')).toBe('Pothole');
   expect(categoryLabel('unknown-api-category')).toBe('unknown-api-category');
-  expect(ui.states.en_proceso).toBe('In progress');
+  expect(ui.states.en_proceso).toBe('Under review');
   expect(ui.states.duplicado).toBe('Duplicate');
   const data = report({
     category: 'pothole',

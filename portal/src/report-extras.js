@@ -1,32 +1,7 @@
 import { element } from './dom.js';
+import { demoText } from './demo-text.js';
 import { formatDate, ui } from './i18n.js';
 import { stateLabel } from './states.js';
-
-const DAY = 86400000;
-
-/** "Vencido hace 3 días" or "Vence en 2 días" from `due_at` (UI audit A10). Null when the
- * report has no due date or the date is more than three days away.
- * @param {{due_at?: string|null}} report @param {number} [now] */
-export function dueChip(report, now = Date.now()) {
-  const due = Date.parse(report.due_at ?? '');
-  if (!Number.isFinite(due)) return null;
-  const left = due - now;
-  if (left > 3 * DAY) return null;
-  const late = left < 0;
-  const days = Math.floor(Math.abs(left) / DAY);
-  const text = late
-    ? ui.dueLate(days)
-    : days === 0
-      ? ui.dueToday
-      : ui.dueSoon(days);
-  const chip = element(
-    'span',
-    `due-chip due-chip--${late ? 'late' : 'soon'}`,
-    text,
-  );
-  chip.title = `${ui.dueAt}: ${formatDate(report.due_at)}`;
-  return chip;
-}
 
 /** History shows one step only: when the report was received and verified (Isabel, 2026-12-26).
  * The API keeps every change. @param {import('./api.js').Report} report */
@@ -63,7 +38,7 @@ export function internalNotes(report) {
     time.textContent = `${event.actor} · ${formatDate(event.at)}`;
     item.append(
       element('strong', '', stateLabel(event.to_state)),
-      element('p', 'history-note', event.internal_note),
+      element('p', 'history-note', demoText(event.internal_note)),
       time,
     );
     list.append(item);

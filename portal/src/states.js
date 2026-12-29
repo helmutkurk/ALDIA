@@ -14,6 +14,10 @@ export const STATE_GROUPS = Object.freeze({
   duplicado: 'closed',
   oculto: 'hidden',
 });
+/** Group shown to people. "In work" means the same as "En revisión" for the city (Isabel,
+ * 2026-12-29), so older reports in "programado" or "en_proceso" count as open. @param {string} state */
+export const shownGroup = (state) =>
+  STATE_GROUPS[state] === 'in_work' ? 'open' : STATE_GROUPS[state];
 /** One chip per report: the state, with "Cerrado" in front of a closing reason
  * ("Cerrado · Fuera de competencia"). The verifier result is not shown: every report
  * in the portal is verified.
@@ -35,18 +39,19 @@ export const GROUPS = Object.freeze([
 ]);
 /** Groups the portal shows (legend, filters, dashboard). "pending" never reaches the
  * government (verified only) and hidden reports are left out of every view. */
-export const SHOWN_GROUPS = Object.freeze([
-  'open',
-  'in_work',
-  'resolved',
-  'closed',
-]);
-/** States offered in the state menu and the state filter (Isabel, 2026-12-03). "programado",
- * "fuera_de_competencia" and "oculto" stay valid in the API for older reports. */
+export const SHOWN_GROUPS = Object.freeze(['open', 'resolved', 'closed']);
+/** Reports of a shown group in `GET /stats`; the API still counts older work apart.
+ * @param {object|null|undefined} stats @param {string} group */
+export const groupCount = (stats, group) => {
+  const counts = stats?.by_state_group;
+  if (group !== 'open' || !counts) return counts?.[group];
+  return (counts.open ?? 0) + (counts.in_work ?? 0);
+};
+/** States offered in the state menu and the state filter (Isabel, 2026-12-29). "programado",
+ * "en_proceso", "fuera_de_competencia" and "oculto" stay valid in the API for older reports. */
 export const SHOWN_STATES = Object.freeze([
   'nuevo',
   'en_revision',
-  'en_proceso',
   'resuelto',
   'no_procede',
   'duplicado',
@@ -54,7 +59,7 @@ export const SHOWN_STATES = Object.freeze([
 export const GROUP_COLORS = Object.freeze({
   pending: 'var(--state-pending)',
   open: 'var(--state-open)',
-  in_work: 'var(--state-work)',
+  in_work: 'var(--state-open)',
   resolved: 'var(--state-resolved)',
   closed: 'var(--state-closed)',
   hidden: 'var(--state-closed)',
@@ -70,6 +75,7 @@ export const TRANSITIONS = Object.freeze(
         'nuevo',
         'programado',
         'en_proceso',
+        'resuelto',
         'no_procede',
         'fuera_de_competencia',
         'duplicado',
@@ -146,8 +152,7 @@ export function noteRequirement(from, to) {
     ['no_procede', 'fuera_de_competencia'].includes(to) ||
     (['no_procede', 'fuera_de_competencia', 'duplicado'].includes(from) &&
       to === 'en_revision') ||
-    (from === 'nuevo' && ['en_proceso', 'resuelto'].includes(to)) ||
-    (from === 'en_revision' && to === 'resuelto')
+    (from === 'nuevo' && to === 'resuelto')
   )
     return 'either';
   return null;

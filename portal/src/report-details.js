@@ -1,9 +1,9 @@
 import { element } from './dom.js';
+import { demoText } from './demo-text.js';
 import { createPhoto } from './photo.js';
 import { categoryLabel } from './categories.js';
-import { reportState, chipLabel, STATE_GROUPS } from './states.js';
+import { reportState, chipLabel, shownGroup } from './states.js';
 import { formatDate, t } from './i18n.js';
-import { dueChip } from './report-extras.js';
 
 /** Shared report details for the side card, popups and report page. All API fields remain text nodes.
  * @param {import('./api.js').Report} report
@@ -19,13 +19,11 @@ export function createReportDetails(report, photoOptions = {}) {
     heading,
     element(
       'span',
-      `state-chip state-chip--${STATE_GROUPS[state]}`,
+      `state-chip state-chip--${shownGroup(state)}`,
       chipLabel(state),
     ),
     link,
   );
-  const due = dueChip(report);
-  if (due) link.before(due);
   details.append(createPhoto(report, photoOptions));
   const date = element('p', 'captured-date', `${t.capturedAt}: `);
   const time = document.createElement('time');
@@ -33,7 +31,8 @@ export function createReportDetails(report, photoOptions = {}) {
   time.textContent = formatDate(report.captured_at);
   date.append(time);
   details.append(date);
-  if (report.note) details.append(element('p', 'report-note', report.note));
+  if (report.note)
+    details.append(element('p', 'report-note', demoText(report.note)));
   // No per-check verifier report: the government only receives photos that passed
   // verification, so "Superada / No superada" lines would only add noise.
   return details;

@@ -133,8 +133,6 @@ NOTES = {
 }
 PUBLIC_NOTES = {
     "en_revision": "Recibimos su reporte y lo estamos revisando.",
-    "programado": "Cuadrilla programada para el jueves.",
-    "en_proceso": "La cuadrilla ya está trabajando en el lugar.",
     "resuelto": "Reparación terminada, gracias por avisar.",
     "no_procede": "No pudimos confirmar el problema en el lugar.",
     "fuera_de_competencia": "Corresponde a otra institución; se trasladó el aviso.",
@@ -160,14 +158,12 @@ EXTRA_REPAIRS = {
 }
 EXTRA_RESOLVED = sum(len(hours) for hours in EXTRA_REPAIRS.values())
 
-# State -> how many reports to create (62 in total, all 11 states).
+# State -> how many reports to create (62 in total).
 PLAN: dict[str, int] = {
     "pendiente_verificacion": 2,
     "rechazado_verificador": 3,
     "nuevo": 10,
-    "en_revision": 5,
-    "programado": 3,
-    "en_proceso": 4,
+    "en_revision": 12,
     "resuelto": 8 + EXTRA_RESOLVED,
     "no_procede": 2,
     "fuera_de_competencia": 2,
@@ -178,9 +174,7 @@ PLAN: dict[str, int] = {
 PATHS: dict[str, list[str]] = {
     "nuevo": [],
     "en_revision": ["en_revision"],
-    "programado": ["en_revision", "programado"],
-    "en_proceso": ["en_revision", "programado", "en_proceso"],
-    "resuelto": ["en_revision", "programado", "en_proceso", "resuelto"],
+    "resuelto": ["en_revision", "resuelto"],
     "no_procede": ["en_revision", "no_procede"],
     "fuera_de_competencia": ["en_revision", "fuera_de_competencia"],
     "duplicado": ["en_revision", "duplicado"],
@@ -560,7 +554,7 @@ def build_rows(
         internal = None
         if target == "duplicado":
             public = "Ya existe un reporte igual; se unifica el seguimiento."
-        if target in {"programado", "en_proceso"} and rng.random() < 0.5:
+        if target == "en_revision" and rng.random() < 0.5:
             internal = "[demo] Material en bodega, asignar camión."
         if public:
             public = f"{PREFIX} {public}"

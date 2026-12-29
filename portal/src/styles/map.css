@@ -56,10 +56,6 @@
 .legend-dot.state-pin--open {
   background: var(--state-open);
 }
-.status-pin.state-pin--in_work,
-.legend-dot.state-pin--in_work {
-  background: var(--state-work);
-}
 .status-pin.state-pin--resolved,
 .legend-dot.state-pin--resolved {
   background: var(--state-resolved);

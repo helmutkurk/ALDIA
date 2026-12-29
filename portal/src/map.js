@@ -1,6 +1,6 @@
 import { formatNumber } from './locale.js';
 import L from 'leaflet';
-import { reportState, STATE_GROUPS, chipLabel } from './states.js';
+import { reportState, shownGroup, chipLabel } from './states.js';
 import { ui } from './i18n.js';
 import { categoryIcon, categoryLabel } from './categories.js';
 import { createReportDetails } from './report-details.js';
@@ -256,8 +256,8 @@ export function createReportMap(
       markers.clear();
       for (const report of reports) {
         const pin = document.createElement('span');
-        pin.className = `status-pin status-pin--${report.status} state-pin--${STATE_GROUPS[reportState(report)]}`;
-        pin.dataset.letter = ui.groupLetters[STATE_GROUPS[reportState(report)]];
+        pin.className = `status-pin status-pin--${report.status} state-pin--${shownGroup(reportState(report))}`;
+        pin.dataset.letter = ui.groupLetters[shownGroup(reportState(report))];
         pin.setAttribute('aria-hidden', 'true');
         // Same category glyph as the citizen app's pins; the letter badge keeps the state readable without color.
         pin.append(categoryIcon(report.category, 'pin-icon'));

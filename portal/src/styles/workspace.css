@@ -299,9 +299,6 @@ label.filter-field {
 .state-chip--open::before {
   background: var(--state-open);
 }
-.state-chip--in_work::before {
-  background: var(--state-work);
-}
 .state-chip--resolved::before {
   background: var(--state-resolved);
 }

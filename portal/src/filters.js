@@ -1,5 +1,5 @@
 import { CATEGORIES } from './categories.js';
-import { GROUPS, STATES } from './states.js';
+import { SHOWN_GROUPS, STATES } from './states.js';
 import { RESOLUTIONS, STATUSES } from './i18n.js';
 import { ZONE_IDS } from './zones.js';
 
@@ -41,7 +41,7 @@ export function parseFilters(hash) {
       status: STATUSES,
       resolution: RESOLUTIONS,
       state: STATES,
-      state_group: GROUPS,
+      state_group: SHOWN_GROUPS,
       sort: SORTS,
       include_old: ['true'],
       zone: ZONE_IDS,

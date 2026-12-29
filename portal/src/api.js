@@ -113,7 +113,7 @@ export function createApiClient({
       );
       return items;
     },
-    /** @param {'review'|'in_review'|'in_work'} tab @param {ReportQuery} [query] @param {import('./api-types.js').ReadOptions} [options] @returns {Promise<ReportPage>} */
+    /** @param {'review'|'in_review'} tab @param {ReportQuery} [query] @param {import('./api-types.js').ReadOptions} [options] @returns {Promise<ReportPage>} */
     getQueue(tab, query = {}, options) {
       const url = new URL('queue', base);
       url.searchParams.set('tab', tab);
@@ -122,8 +122,7 @@ export function createApiClient({
       url.searchParams.set('include_old', 'true');
       for (const key of ['q', 'category', 'assignee', 'bbox'])
         if (query[key]) url.searchParams.set(key, String(query[key]));
-      for (const key of ['overdue', 'unassigned'])
-        if (query[key]) url.searchParams.set(key, 'true');
+      if (query.unassigned) url.searchParams.set('unassigned', 'true');
       if (query.offset) url.searchParams.set('offset', String(query.offset));
       return request(url, isQueuePage, options);
     },

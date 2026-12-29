@@ -38,7 +38,7 @@ def test_case_migration_backfill_and_downgrade(
                     ),
                     {"id": uuid4().hex, "status": status, "resolution": resolution},
                 )
-        command.upgrade(config, "head")
+        command.upgrade(config, "0006")
         with engine.connect() as connection:
             rows = connection.execute(text("SELECT * FROM reports")).mappings().all()
             for row in rows:
@@ -54,6 +54,19 @@ def test_case_migration_backfill_and_downgrade(
             assert connection.scalar(text("SELECT count(*) FROM report_events")) == 5
             assert (
                 connection.scalar(text("SELECT count(*) FROM idempotency_records")) == 0
+            )
+        # The portal has no "in work" step: those reports go back to "en_revision".
+        command.upgrade(config, "head")
+        with engine.connect() as connection:
+            moved = connection.execute(
+                text("SELECT resolution FROM reports WHERE state='en_revision'")
+            ).all()
+            assert [row[0] for row in moved] == ["open"]
+            assert not connection.scalar(
+                text(
+                    "SELECT count(*) FROM reports "
+                    "WHERE state IN ('programado', 'en_proceso')"
+                )
             )
         indexes = {index["name"] for index in inspect(engine).get_indexes("reports")}
         assert {

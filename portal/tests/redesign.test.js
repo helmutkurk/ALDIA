@@ -67,13 +67,13 @@ it('summarizes the map area and blanks values it cannot trust', () => {
   const values = [...root.querySelectorAll('.map-kpi-value')].map(
     (node) => node.textContent,
   );
-  // Open and in-work are separate numbers, never counted twice.
-  expect(values).toEqual(['18', '4', '26', '9 días']);
+  // Older reports in work count as open.
+  expect(values).toEqual(['22', '26', '9 días']);
   expect(root.querySelectorAll('.kpi-spark polyline')).toHaveLength(2);
   kpis.render({ abiertos: '<b>x</b>', resolucion_horas: { median: null } });
   expect(
     [...root.querySelectorAll('.map-kpi-value')].map((n) => n.textContent),
-  ).toEqual(['—', '—', '—', '—']);
+  ).toEqual(['—', '—', '—']);
   kpis.render(null);
   expect(root.querySelector('.map-kpi-value').textContent).toBe('—');
 });

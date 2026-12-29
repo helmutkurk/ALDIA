@@ -84,7 +84,5 @@ export function metricCards(stats, headline = false, listLink) {
       stats.primera_respuesta_horas.n,
     );
   }
-  card('sla_cumplido', percent(stats.sla_cumplido), stats.resolucion_horas.n);
-  card('vencidos', quantity(stats.vencidos));
   return cards;
 }

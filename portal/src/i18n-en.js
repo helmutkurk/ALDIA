@@ -46,8 +46,6 @@ export const t = Object.freeze({
     mean: 'Mean resolution time',
     first: 'First response: median',
     firstP90: 'First response: p90',
-    sla_cumplido: 'SLA met',
-    vencidos: 'Overdue',
     ages: 'Age of open reports',
     days: 'days',
     categoryGroups: 'Category and status group',
@@ -56,7 +54,7 @@ export const t = Object.freeze({
       'Reports created in the selected period and currently resolved. Hours from verification to resolution; n indicates how many have both dates. Bars show the median.',
     categoryFrequency: 'Frequency by category',
     categoryFrequencyNote:
-      'Current status of reports created in the selected period. Open includes reports awaiting verification and in progress; closed includes verifier rejections.',
+      'Current status of reports created in the selected period. Open includes reports awaiting verification; closed includes verifier rejections.',
     categoryBuckets: Object.freeze({
       resueltos: 'Resolved',
       abiertos: 'Open',
@@ -73,7 +71,6 @@ export const t = Object.freeze({
     groups: Object.freeze({
       pending: 'Pending',
       open: 'Open',
-      in_work: 'In progress',
       resolved: 'Resolved',
       closed: 'Closed',
       hidden: 'Hidden',
@@ -187,8 +184,8 @@ export const ui = Object.freeze({
     rechazado_verificador: 'Rejected by verifier',
     nuevo: 'New',
     en_revision: 'Under review',
-    programado: 'Scheduled',
-    en_proceso: 'In progress',
+    programado: 'Under review',
+    en_proceso: 'Under review',
     resuelto: 'Resolved',
     no_procede: 'No action warranted',
     fuera_de_competencia: 'Outside jurisdiction',
@@ -199,7 +196,6 @@ export const ui = Object.freeze({
   groups: {
     pending: 'Pending',
     open: 'Open',
-    in_work: 'In progress',
     resolved: 'Resolved',
     closed: 'Closed',
     hidden: 'Hidden',
@@ -216,7 +212,6 @@ export const ui = Object.freeze({
   groupLetters: {
     pending: 'P',
     open: 'O',
-    in_work: 'W',
     resolved: 'R',
     closed: 'C',
     hidden: 'H',
@@ -279,7 +274,6 @@ export const ui = Object.freeze({
   municipality: place.governmentKind,
   kpiLabel: 'Map area summary',
   kpiOpen: 'Open',
-  kpiWork: 'In progress',
   kpiResolved: 'Resolved',
   kpiMedian: 'Repair time',
   landing: {
@@ -371,7 +365,6 @@ export const ui = Object.freeze({
   triage: 'Review queue',
   review: 'To review',
   in_review: 'Under review',
-  in_work: 'In progress',
   age: (hours) =>
     hours >= 48
       ? `Received ${n(Math.floor(hours / 24))} days ago`
@@ -380,41 +373,27 @@ export const ui = Object.freeze({
     review:
       'New reports: check the photo and assign a department. Oldest first.',
     in_review:
-      'Reviewed reports: start the work or close them with a reason. Oldest first.',
-    in_work:
-      'Reports being worked on: mark them as resolved when finished. Oldest first.',
+      'Reviewed reports: mark them as resolved or close them with a reason. Oldest first.',
   }),
   queueColumns: Object.freeze([
     'Photo',
     'Report',
-    'Deadline',
+    'Waiting',
     'Assigned to',
     'Next step',
   ]),
   nextStep: Object.freeze({
     en_revision: 'Send for review',
-    en_proceso: 'Start work',
     resuelto: 'Mark as resolved',
   }),
   triageFilters: 'Search and filter triage',
   triageSearch: 'Search by type or description',
   allDepartments: 'All departments',
-  onlyOverdue: 'Overdue only',
   clearFilters: 'Clear filters',
   refreshQueue: 'Refresh',
   selectAll: 'Select all on this page',
   undo: 'Undo',
   undone: 'Change undone.',
-  dueLate: (days) =>
-    days === 0
-      ? 'Overdue today'
-      : days === 1
-        ? 'Overdue by 1 day'
-        : `Overdue by ${n(days)} days`,
-  dueToday: 'Due today',
-  dueSoon: (days) => (days === 1 ? 'Due in 1 day' : `Due in ${n(days)} days`),
-  dueAt: 'Deadline',
-  dueOn: (date) => `Due ${date}`,
   history: 'History',
   historyReceived: 'Received and verified',
   bulkTitle: 'Actions for the selected reports',
@@ -488,16 +467,12 @@ export const ui = Object.freeze({
         'Waiting more than 30 days',
         'Unresolved reports that have waited more than a month.',
       ],
-      [
-        'Overdue',
-        'The report passed the deadline for its type (for example 3 days for an open drain).',
-      ],
     ]),
     waitingOf: (open) => `of ${n(open)} unresolved reports`,
     days: (value) => (value === 1 ? '1 day' : `${n(value)} days`),
     underOneDay: 'Less than 1 day',
     statusTitle: 'Report status',
-    statusSub: 'How many are open, in progress or resolved?',
+    statusSub: 'How many are open, resolved or closed?',
     typesTitle: 'Types of problem',
     typesSub: 'Which problems do residents report most?',
     sliceLabel: (label, value, share) => `${label}: ${n(value)} (${share})`,
@@ -510,7 +485,7 @@ export const ui = Object.freeze({
     repairSub: 'Typical time from the report to the repair',
     noRepairs: 'No resolved reports in this period yet.',
     agesTitle: 'How long have unresolved reports been waiting?',
-    agesSub: 'Open and in progress, today, whatever the chosen period',
+    agesSub: 'Today, whatever the chosen period',
     ageLabels: Object.freeze({
       '0-2': '0 to 2 days',
       '3-7': '3 to 7 days',
@@ -526,7 +501,6 @@ export const ui = Object.freeze({
   queueEmpty: Object.freeze({
     review: 'All caught up. No reports awaiting review.',
     in_review: 'No reports under review.',
-    in_work: 'No work in progress.',
   }),
   queueEmptyFiltered: 'No report in this tab matches the filters.',
   queueError: 'The queue could not be loaded.',
