@@ -24,11 +24,15 @@ class ReportTile extends StatelessWidget {
     required this.onTap,
     this.statusSummary = false,
     this.updated = false,
+    this.showActions = true,
   });
   final Report report;
   final VoidCallback onTap;
   final bool statusSummary;
   final bool updated;
+
+  /// Hides the follow and share buttons when the screen offers its own.
+  final bool showActions;
 
   @override
   Widget build(BuildContext context) {
@@ -78,8 +82,8 @@ class ReportTile extends StatelessWidget {
                           children: [
                             Padding(
                               // Room for the follow and share buttons.
-                              padding: const EdgeInsets.only(
-                                right: 2 * AldiaSpace.target,
+                              padding: EdgeInsets.only(
+                                right: showActions ? 2 * AldiaSpace.target : 0,
                               ),
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(
@@ -146,56 +150,57 @@ class ReportTile extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
-                top: photoHeight + AldiaSpace.xs,
-                right: AldiaSpace.xs,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _FollowButton(report: report),
-                    IconButton(
-                      tooltip: S.of(context).text('Compartir reporte'),
-                      icon: const Icon(Icons.share_outlined),
-                      onPressed: () async {
-                        try {
-                          final shared = await ShareService.shareReport(
-                            report.id,
-                            strings: S.of(context),
-                          );
-                          if (!shared && context.mounted) {
-                            unawaited(HapticsHelper.success());
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  S
-                                      .of(context)
-                                      .text(
-                                        'Enlace copiado. Pégalo en WhatsApp o donde quieras compartirlo.',
-                                      ),
-                                ),
-                              ),
+              if (showActions)
+                Positioned(
+                  top: photoHeight + AldiaSpace.xs,
+                  right: AldiaSpace.xs,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _FollowButton(report: report),
+                      IconButton(
+                        tooltip: S.of(context).text('Compartir reporte'),
+                        icon: const Icon(Icons.share_outlined),
+                        onPressed: () async {
+                          try {
+                            final shared = await ShareService.shareReport(
+                              report.id,
+                              strings: S.of(context),
                             );
-                          }
-                        } catch (_) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  S
-                                      .of(context)
-                                      .text(
-                                        'No se pudo compartir el reporte. Inténtalo de nuevo.',
-                                      ),
+                            if (!shared && context.mounted) {
+                              unawaited(HapticsHelper.success());
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    S
+                                        .of(context)
+                                        .text(
+                                          'Enlace copiado. Pégalo en WhatsApp o donde quieras compartirlo.',
+                                        ),
+                                  ),
                                 ),
-                              ),
-                            );
+                              );
+                            }
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    S
+                                        .of(context)
+                                        .text(
+                                          'No se pudo compartir el reporte. Inténtalo de nuevo.',
+                                        ),
+                                  ),
+                                ),
+                              );
+                            }
                           }
-                        }
-                      },
-                    ),
-                  ],
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
             ],
           );
         },

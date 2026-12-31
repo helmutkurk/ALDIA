@@ -8,12 +8,19 @@ import '../../core/strings.dart';
 import '../../data/report.dart';
 import '../../data/report_repository.dart';
 import '../../services/haptics.dart';
+import '../../services/share_service.dart';
 import '../../widgets/report_tile.dart';
 import '../../widgets/routes.dart';
 import '../../widgets/status_chips.dart';
 import '../detail/report_detail_screen.dart';
 import 'report_flow_widgets.dart';
 import 'report_flow_controller.dart';
+
+/// What the report flow asks its opener to do after it closes.
+enum ReportFlowExit {
+  /// Show the «Mis reportes» tab.
+  myReports,
+}
 
 class ResultView extends StatelessWidget {
   const ResultView({super.key, required this.controller});
@@ -24,6 +31,7 @@ class ResultView extends StatelessWidget {
     final report = c.result;
     final rejected =
         c.submitState == SubmitState.done && report?.status == 'rejected';
+    final sent = c.submitState == SubmitState.done && !rejected;
     final icon = switch (c.submitState) {
       SubmitState.queued => Icons.cloud_upload_outlined,
       SubmitState.manualSaved => Icons.edit_note,
@@ -101,7 +109,17 @@ class ResultView extends StatelessWidget {
                 ?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
-          StatusChips(report: report),
+          if (sent)
+            ReportTile(
+              report: report,
+              showActions: false,
+              onTap: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                AldiaRoute.open(context, ReportDetailScreen(report: report));
+              },
+            )
+          else
+            StatusChips(report: report),
           if (report.status == 'pending') ...[
             const SizedBox(height: 16),
             FlowNotice(S.of(context).pendingHelp),
@@ -158,6 +176,20 @@ class ResultView extends StatelessWidget {
             ],
           ],
         ],
+        if (sent && report != null) ...[
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.pop(context, ReportFlowExit.myReports),
+            icon: const Icon(Icons.inbox_outlined),
+            label: Text(S.of(context).text('Ver en Mis reportes')),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => _share(context, report),
+            icon: const Icon(Icons.share_outlined),
+            label: Text(S.of(context).text('Compartir')),
+          ),
+        ],
         const SizedBox(height: 24),
         FilledButton(
           onPressed: () => Navigator.pop(context),
@@ -165,6 +197,34 @@ class ResultView extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// Native share when the platform offers it, otherwise the share text is
+  /// copied to the clipboard.
+  Future<void> _share(BuildContext context, Report report) async {
+    final strings = S.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final shared = await ShareService.shareReport(
+        report.id,
+        strings: strings,
+      );
+      if (shared) return;
+      unawaited(HapticsHelper.success());
+      messenger.showSnackBar(
+        SnackBar(content: Text(strings.text('Texto copiado'))),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.text(
+              'No se pudo compartir el reporte. Inténtalo de nuevo.',
+            ),
+          ),
+        ),
+      );
+    }
   }
 }
 

@@ -17,6 +17,7 @@ import '../drafts/draft_store.dart';
 import '../mine/my_reports_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../report/report_flow_screen.dart';
+import '../report/report_result_view.dart';
 import 'bottom_navigation_reselect.dart';
 import 'explore_query.dart';
 import 'explore_reports.dart';
@@ -124,9 +125,18 @@ class _HomeScreenState extends State<HomeScreen> {
       AldiaRoute.open<void>(context, ReportDetailScreen(report: report));
 
   Future<void> _startReport([DraftRecord? draft]) async {
-    await AldiaRoute.open<void>(context, ReportFlowScreen(draft: draft));
+    final exit = await AldiaRoute.open<Object?>(
+      context,
+      ReportFlowScreen(draft: draft),
+    );
     if (!mounted) return;
-    setState(() => _mineToken++);
+    setState(() {
+      _mineToken++;
+      if (exit == ReportFlowExit.myReports) {
+        _tab = HomeTab.mine;
+        _visited.add(HomeTab.mine);
+      }
+    });
     _reload();
     unawaited(_loadDraft());
   }

@@ -781,6 +781,9 @@ const Map<String, String> englishStrings = {
   "Capas del mapa": "Map layers",
   "Calles": "Streets",
   "Compartir reporte": "Share report",
+  "Compartir": "Share",
+  "Ver en Mis reportes": "View in My reports",
+  "Texto copiado": "Text copied",
   "Enlace copiado. Pégalo en WhatsApp o donde quieras compartirlo.":
       "Link copied. Paste it in WhatsApp or wherever you want to share it.",
   "No se pudo compartir el reporte. Inténtalo de nuevo.":
