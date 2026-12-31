@@ -103,12 +103,6 @@ class _AddressSearchState extends State<AddressSearch> {
           });
         },
       ),
-      const SizedBox(height: 8),
-      TextButton.icon(
-        onPressed: _searchAddress,
-        icon: const Icon(Icons.search),
-        label: Text(S.of(context).text('Buscar dirección en el mapa')),
-      ),
       if (_addresses.isNotEmpty) const SizedBox(height: 12),
       if (_searching) const LinearProgressIndicator(),
       if (_searchMessage != null) FlowNotice(_searchMessage!),

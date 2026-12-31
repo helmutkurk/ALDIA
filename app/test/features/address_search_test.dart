@@ -39,6 +39,15 @@ Future<void> _search(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('the search field is the only address search control', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(_PendingGeocoder(), (_) {}));
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(TextButton), findsNothing);
+    expect(find.text('Buscar dirección en el mapa'), findsNothing);
+  });
+
   testWidgets(
     'edited input ignores an older geocoder result and keeps selection',
     (tester) async {
