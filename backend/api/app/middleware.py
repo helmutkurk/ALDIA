@@ -80,8 +80,8 @@ class SecurityMiddleware:
                         for key, value in message.get("headers", [])
                         if key.lower() != b"cache-control"
                     ] + [(b"cache-control", b"no-store")]
-                # Keep a route's own caching policy (public photos and
-                # thumbnails); everything else defaults to no-store.
+                # Keep a route's own Cache-Control; everything else
+                # defaults to no-store.
                 own_cache = any(
                     key.lower() == b"cache-control"
                     for key, _ in message.get("headers", [])

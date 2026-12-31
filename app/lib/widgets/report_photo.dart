@@ -8,9 +8,11 @@ class ReportPhoto extends StatelessWidget {
     required this.semanticLabel,
     required this.fit,
     this.height,
+    this.headers = const {},
   });
 
   final String url;
+  final Map<String, String> headers;
   final String semanticLabel;
   final BoxFit fit;
   final double? height;
@@ -34,6 +36,7 @@ class ReportPhoto extends StatelessWidget {
             label: semanticLabel,
             child: Image.network(
               url,
+              headers: headers,
               width: double.infinity,
               height: constraints.maxHeight.isFinite
                   ? constraints.maxHeight

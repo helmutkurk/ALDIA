@@ -58,6 +58,8 @@ class ReportRepository {
 
   Future<List<ReportCategory>> categories() => _api.categories();
 
+  Map<String, String> photoHeaders(String url) => _api.photoHeaders(url);
+
   String photoUrl(Report report) => _api.photoUrl(report.photoUrl);
 
   /// One page of public reports, newest first. [offset] pages through

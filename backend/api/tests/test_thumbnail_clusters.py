@@ -21,7 +21,7 @@ def test_thumbnail_is_small_cached_and_clean(client: TestClient) -> None:
     response = client.get(url)
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/jpeg"
-    assert response.headers["cache-control"] == "public, max-age=86400"
+    assert response.headers["cache-control"] == "no-store"
     image = Image.open(BytesIO(response.content))
     assert image.format == "JPEG" and max(image.size) <= 320
     assert image.size == (320, 240)

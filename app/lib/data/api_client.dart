@@ -67,6 +67,22 @@ class ApiClient {
     return uri.replace(path: photoPath, query: null).toString();
   }
 
+  /// Only attach credentials to photo endpoints on the configured API origin.
+  Map<String, String> photoHeaders(String url) {
+    final target = Uri.tryParse(url);
+    final base = Uri.parse(_baseUrl);
+    if (target == null ||
+        !const ['http', 'https'].contains(target.scheme) ||
+        !target.hasAuthority ||
+        target.origin != base.origin ||
+        target.userInfo.isNotEmpty ||
+        !RegExp(r'^/api/reports/[0-9a-fA-F-]{36}/(photo|thumbnail)$')
+            .hasMatch(target.path)) {
+      return const {};
+    }
+    return auth.authorizationHeaders;
+  }
+
   Future<int?> resolvedCount() async => _decode(
     await _send(() => _client.get(Uri.parse('$_baseUrl/stats'))),
     (decoded) {
