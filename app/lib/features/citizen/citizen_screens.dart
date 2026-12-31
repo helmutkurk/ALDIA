@@ -206,8 +206,11 @@ class _NoticesScreenState extends State<NoticesScreen> {
 }
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, required this.onCleared});
+  const ProfileScreen({super.key, required this.onCleared, this.onTour});
   final VoidCallback onCleared;
+
+  /// Replays the Inicio coach mark tour. Hidden when null.
+  final VoidCallback? onTour;
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
@@ -436,6 +439,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: const Icon(Icons.help_outline),
                 label: Text(S.of(context).onboardingReplay),
               ),
+              if (widget.onTour case final onTour?) ...[
+                const SizedBox(height: AldiaSpace.s),
+                OutlinedButton.icon(
+                  onPressed: onTour,
+                  icon: const Icon(Icons.tour_outlined),
+                  label: Text(S.of(context).text(S.coachReplay)),
+                ),
+              ],
               if (preferences != null)
                 _DisplayPreferences(preferences: preferences),
               ListTile(

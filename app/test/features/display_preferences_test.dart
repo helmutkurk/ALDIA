@@ -47,7 +47,10 @@ void main() {
     tester,
   ) async {
     _tall(tester);
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      // The Inicio tour is covered by coach_marks_test.dart.
+      '${AppPreferences.coachMarksKeyPrefix}home': true,
+    });
     final storage = await SharedPreferences.getInstance();
     final preferences = AppPreferences(preferences: storage);
     addTearDown(preferences.dispose);
@@ -92,7 +95,10 @@ void main() {
     tester,
   ) async {
     _tall(tester);
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      // The Inicio tour is covered by coach_marks_test.dart.
+      '${AppPreferences.coachMarksKeyPrefix}home': true,
+    });
     final storage = await SharedPreferences.getInstance();
     final preferences = AppPreferences(preferences: storage);
     addTearDown(preferences.dispose);

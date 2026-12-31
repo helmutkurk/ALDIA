@@ -11,6 +11,7 @@ import '../../services/haptics.dart';
 import '../../widgets/routes.dart';
 import '../changelog/changelog.dart';
 import '../citizen/citizen_screens.dart';
+import '../coach_marks/home_tour.dart';
 import '../detail/report_detail_screen.dart';
 import '../drafts/draft_record.dart';
 import '../drafts/draft_store.dart';
@@ -46,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   DraftRecord? _draft;
   int _locationToken = 0;
+  final _tour = HomeTourKeys();
 
   @override
   void initState() {
@@ -71,6 +73,39 @@ class _HomeScreenState extends State<HomeScreen> {
       // Recenter the Inicio map preview on the new position.
       setState(() => _locationToken++);
     }
+    if (mounted) await _showHomeTour();
+  }
+
+  /// Coach marks over Inicio (CC-TASK-117): once, or again from Perfil.
+  Future<void> _showHomeTour({bool force = false}) => showTourIfNeeded(
+    context,
+    CoachMarkTours.home,
+    homeTourMarks(context, _tour),
+    force: force,
+  );
+
+  void _replayHomeTour() {
+    setState(() {
+      _tab = HomeTab.home;
+      _exploring = false;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_showHomeTour(force: true));
+    });
+  }
+
+  void _openExplore() {
+    setState(() => _exploring = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        showTourIfNeeded(
+          context,
+          CoachMarkTours.explore,
+          exploreTourMarks(context, _tour),
+        ),
+      );
+    });
   }
 
   @override
@@ -140,13 +175,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 query: _explore,
                 onOpen: _open,
                 onBack: () => setState(() => _exploring = false),
+                controlsKey: _tour.exploreControls,
               )
             : Landing(
                 resolved: _resolved,
                 // Both only grow, so the sum changes whenever either does.
                 reloadToken: _mineToken + _locationToken,
-                onExplore: () => setState(() => _exploring = true),
+                onExplore: _openExplore,
                 onReport: _startReport,
+                reportKey: _tour.report,
+                mapKey: _tour.map,
               ),
       HomeTab.notices => NoticesScreen(onOpen: _open),
       HomeTab.mine => MyReportsScreen(
@@ -155,6 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
         reloadToken: _mineToken,
       ),
       HomeTab.profile => ProfileScreen(
+        onTour: _replayHomeTour,
         onCleared: () {
           setState(() => _mineToken++);
           _reload();
@@ -215,6 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: ListenableBuilder(
         listenable: context.read<ReportRepository>().local,
         builder: (context, _) => HomeNavigationBar(
+          key: _tour.navigation,
           hasReportChanges: context
               .read<ReportRepository>()
               .local

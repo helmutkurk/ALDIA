@@ -19,9 +19,13 @@ class ExploreReports extends StatelessWidget {
     required this.query,
     required this.onOpen,
     required this.onBack,
+    this.controlsKey,
   });
 
   final ExploreQuery query;
+
+  /// Coach mark target: the floating controls row of the map.
+  final GlobalKey? controlsKey;
   final void Function(Report) onOpen;
   final VoidCallback onBack;
 
@@ -68,7 +72,10 @@ class ExploreReports extends StatelessWidget {
                 top: top,
                 left: AldiaSpace.l,
                 right: AldiaSpace.l,
-                child: _controls(context, floating: true),
+                child: KeyedSubtree(
+                  key: controlsKey,
+                  child: _controls(context, floating: true),
+                ),
               ),
             ],
           ),

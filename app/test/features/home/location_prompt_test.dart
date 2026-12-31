@@ -40,7 +40,10 @@ void main() {
   late AppPreferences preferences;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      // The Inicio tour is covered by coach_marks_test.dart.
+      '${AppPreferences.coachMarksKeyPrefix}home': true,
+    });
     storage = await SharedPreferences.getInstance();
     preferences = AppPreferences(preferences: storage);
   });
