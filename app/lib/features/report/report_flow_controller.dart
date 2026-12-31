@@ -15,7 +15,7 @@ import '../drafts/draft_record.dart';
 import '../drafts/draft_store.dart';
 import '../outbox/outbox_service.dart';
 
-enum FlowStep { location, category, photo, note, review }
+enum FlowStep { location, category, photo, review }
 
 enum SubmitState {
   editing,
@@ -102,7 +102,6 @@ class ReportFlowController extends ChangeNotifier {
         FlowStep.photo => photo != null,
         FlowStep.location => locationConfirmed && !locating,
         FlowStep.category => categoryId != null,
-        FlowStep.note => true,
         FlowStep.review =>
           photo != null && categoryId != null && locationConfirmed,
       };
@@ -135,8 +134,13 @@ class ReportFlowController extends ChangeNotifier {
       _photoPath = draft.photoPath;
       photo = restoredPhoto;
       _storedPhoto = restoredPhoto;
-      // Drafts saved on the removed "duplicates" step continue at the photo.
-      final savedStep = draft.step == 'duplicates' ? 'photo' : draft.step;
+      // Drafts saved on removed steps continue where that work now lives:
+      // "duplicates" at the photo, "note" (Detalles) at the review.
+      final savedStep = switch (draft.step) {
+        'duplicates' => 'photo',
+        'note' => 'review',
+        final name => name,
+      };
       step =
           FlowStep.values.where((s) => s.name == savedStep).firstOrNull ??
           FlowStep.location;

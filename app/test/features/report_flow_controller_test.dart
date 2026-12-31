@@ -110,12 +110,11 @@ Future<void> toCategory(ReportFlowController c) async {
 }
 
 void main() {
-  test('the wizard order is place, category, photo, details, review', () {
+  test('the wizard order is place, category, photo, review', () {
     expect(FlowStep.values, [
       FlowStep.location,
       FlowStep.category,
       FlowStep.photo,
-      FlowStep.note,
       FlowStep.review,
     ]);
   });
@@ -136,8 +135,7 @@ void main() {
     expect(c.canAdvance, isFalse);
     await c.takePhoto();
     await c.next();
-    expect(c.step, FlowStep.note);
-    await c.next();
+    expect(c.step, FlowStep.review);
     expect(c.isLastStep, isTrue);
   });
 
@@ -375,13 +373,35 @@ void main() {
 
       final resumed = build(drafts: drafts);
       await resumed.restore(record);
-      expect(resumed.step, FlowStep.note);
+      expect(resumed.step, FlowStep.review);
       expect(resumed.photo, isNotNull);
       expect(resumed.categoryId, 'pothole');
       expect(resumed.note, 'Hueco');
       expect(resumed.missingPhoto, isFalse);
       expect(resumed.idempotencyKey, record.id);
     });
+
+    test(
+      'drafts saved on the removed Detalles step resume at review',
+      () async {
+        final drafts = MemoryDraftStore();
+        final first = build(drafts: drafts);
+        await toCategory(first);
+        await first.next();
+        await first.takePhoto();
+        first.setNote('Hueco');
+        await first.saveDraft();
+        final legacy = drafts.records.values.single.copyWith(step: 'note');
+
+        final resumed = build(drafts: drafts);
+        await resumed.restore(legacy);
+        expect(resumed.step, FlowStep.review);
+        expect(resumed.note, 'Hueco');
+        expect(resumed.photo, isNotNull);
+        await resumed.saveDraft();
+        expect(drafts.records.values.single.step, 'review');
+      },
+    );
 
     test(
       'a missing photo sends the citizen to retake only that photo',
