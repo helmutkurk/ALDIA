@@ -13,6 +13,7 @@ import '../drafts/draft_store.dart';
 import '../outbox/outbox_service.dart';
 import 'report_category_step.dart';
 import 'report_details_steps.dart';
+import 'report_duplicates_step.dart';
 import '../../widgets/aldia_banner.dart';
 import 'report_flow_controller.dart';
 import 'report_flow_widgets.dart';
@@ -202,6 +203,9 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                                 ? (c.isLastStep ? c.submit : c.next)
                                 : null,
                             child: Text(switch (c.step) {
+                              FlowStep.category
+                                  when c.duplicateMatches != null =>
+                                S.of(context).notMyReport,
                               FlowStep.location =>
                                 S.of(context).confirmLocation,
                               FlowStep.photo => S.of(context).usePhoto,
@@ -212,7 +216,10 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                           );
                           final back = c.step.index > 0
                               ? TextButton(
-                                  onPressed: c.following || c.takingPhoto
+                                  onPressed:
+                                      c.following ||
+                                          c.takingPhoto ||
+                                          c.checkingDuplicates
                                       ? null
                                       : c.back,
                                   child: Text(S.of(context).back),
@@ -308,6 +315,8 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                       child: Text(
                         result
                             ? _resultTitle(context, c)
+                            : c.duplicateMatches != null
+                            ? S.of(context).stepDuplicates
                             : _title(context, c.step),
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
@@ -331,6 +340,8 @@ class _FlowViewState extends State<_FlowView> with WidgetsBindingObserver {
                     ResultView(controller: c)
                   else ...[
                     switch (c.step) {
+                      FlowStep.category when c.duplicateMatches != null =>
+                        DuplicatesStep(controller: c),
                       FlowStep.photo => PhotoStep(controller: c),
                       FlowStep.location => LocationStep(controller: c),
                       FlowStep.category => CategoryStep(controller: c),
@@ -368,6 +379,7 @@ String _resultTitle(BuildContext context, ReportFlowController c) =>
       SubmitState.followed => S.of(context).following,
       _ => switch (c.result?.status) {
         'verified' => S.of(context).resultVerified,
+        'rejected' when c.rejectedAsDuplicate => S.of(context).resultDuplicate,
         'rejected' => S.of(context).resultRejected,
         _ => S.of(context).resultPending,
       },

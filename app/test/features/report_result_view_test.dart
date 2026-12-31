@@ -178,6 +178,7 @@ void main() {
                     },
                   ],
                 ),
+                'state': 'rechazado_verificador',
                 if (linked) 'duplicate_of': suggestedId,
               });
         addTearDown(controller.dispose);
@@ -194,6 +195,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        // A duplicate is not a photo problem.
+        expect(find.text('Falta ajustar la foto'), findsNothing);
+        expect(find.text(S.resultDuplicateHelp), findsOneWidget);
         expect(requests, hasLength(1));
         expect(
           requests.single.path,

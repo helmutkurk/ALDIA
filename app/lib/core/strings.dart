@@ -127,6 +127,13 @@ class S {
   static const stepReview = 'Revisar y enviar';
   static const usePhoto = 'Usar esta foto';
   static const followReport = 'Seguir este reporte';
+  static const stepDuplicates = '¿Es este tu reporte?';
+  static const duplicatesHelp =
+      'Ya hay reportes de este problema cerca. Si es el mismo, síguelo para recibir avisos.';
+  static const notMyReport = 'No, es otro problema';
+  static const resultDuplicate = 'Ya está reportado';
+  static const resultDuplicateHelp =
+      'Otro reporte cubre el mismo problema. Síguelo para recibir avisos.';
   static const following = 'Reporte guardado en Mis reportes';
   static const changeCategory = 'Cambiar categoría';
   static const adjustLocation = 'Ajustar ubicación';
@@ -348,6 +355,11 @@ class LocalizedStrings {
   String get stepReview => text(S.stepReview);
   String get usePhoto => text(S.usePhoto);
   String get followReport => text(S.followReport);
+  String get stepDuplicates => text(S.stepDuplicates);
+  String get duplicatesHelp => text(S.duplicatesHelp);
+  String get notMyReport => text(S.notMyReport);
+  String get resultDuplicate => text(S.resultDuplicate);
+  String get resultDuplicateHelp => text(S.resultDuplicateHelp);
   String get following => text(S.following);
   String get changeCategory => text(S.changeCategory);
   String get adjustLocation => text(S.adjustLocation);
@@ -586,6 +598,12 @@ const Map<String, String> englishStrings = {
   "Revisar y enviar": "Review and send",
   "Usar esta foto": "Use this photo",
   "Seguir este reporte": "Follow this report",
+  "¿Es este tu reporte?": "Is this your report?",
+  "Ya hay reportes de este problema cerca. Si es el mismo, síguelo para recibir avisos.":
+      "There are reports of this problem nearby. If it is the same one, follow it to get updates.",
+  "No, es otro problema": "No, it is a different problem",
+  "Otro reporte cubre el mismo problema. Síguelo para recibir avisos.":
+      "Another report covers the same problem. Follow it to get updates.",
   "Reporte guardado en Mis reportes": "Report saved in My reports",
   "Cambiar categoría": "Change category",
   "Ajustar ubicación": "Adjust location",

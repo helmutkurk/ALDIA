@@ -87,6 +87,7 @@ ReportFlowController build({
   bool Function()? failCreateWhen,
   MemoryDraftStore? drafts,
   LocationService? location,
+  List<Map<String, dynamic>>? createdChecks,
 }) => ReportFlowController(
   repository: fakeRepository(
     store: store,
@@ -96,6 +97,7 @@ ReportFlowController build({
     failNearby: failNearby,
     requests: requests,
     failCreateWhen: failCreateWhen,
+    createdChecks: createdChecks,
   ),
   location: location ?? FakeLocation(gps),
   photos: FakePhotos(),
@@ -185,15 +187,93 @@ void main() {
     expect(c.note.length, 280);
   });
 
-  test('category goes straight to the photo without a nearby lookup', () async {
+  test('category goes straight to the photo when nothing is nearby', () async {
     final requests = <http.BaseRequest>[];
     final c = build(requests: requests);
     await toCategory(c);
     await c.next();
     expect(c.step, FlowStep.photo);
-    expect(requests.where((r) => r.url.path.endsWith('/nearby')), isEmpty);
+    expect(c.duplicateMatches, isNull);
+    final nearby = requests.where((r) => r.url.path.endsWith('/nearby'));
+    expect(nearby, hasLength(1));
+    expect(nearby.single.url.queryParameters['category'], 'pothole');
     c.back();
     expect(c.step, FlowStep.category);
+    // The same place and category are not looked up twice.
+    await c.next();
+    expect(c.step, FlowStep.photo);
+    expect(requests.where((r) => r.url.path.endsWith('/nearby')), hasLength(1));
+  });
+
+  test('nearby matches show the duplicate check before the photo', () async {
+    const matchId = 'aaaa1111-1111-4111-8111-111111111111';
+    final c = build(nearby: [reportJson(id: matchId)]);
+    await toCategory(c);
+    await c.next();
+    expect(c.step, FlowStep.category);
+    expect(c.duplicateMatches!.single.id, matchId);
+    expect(c.canAdvance, isTrue);
+    // "No, es otro problema" continues to the photo.
+    await c.next();
+    expect(c.step, FlowStep.photo);
+    expect(c.duplicateMatches, isNull);
+  });
+
+  test('back from the duplicate check returns to the category', () async {
+    final c = build(nearby: [reportJson()]);
+    await toCategory(c);
+    await c.next();
+    expect(c.duplicateMatches, isNotNull);
+    c.back();
+    expect(c.step, FlowStep.category);
+    expect(c.duplicateMatches, isNull);
+    c.setCategory('sidewalk');
+    await c.next();
+    expect(c.duplicateMatches, isNotNull);
+  });
+
+  test('offline, the duplicate check is skipped', () async {
+    final c = build(failNearby: true, nearby: [reportJson()]);
+    await toCategory(c);
+    await c.next();
+    expect(c.step, FlowStep.photo);
+    expect(c.duplicateMatches, isNull);
+    expect(c.checkingDuplicates, isFalse);
+  });
+
+  test('following a nearby match ends the wizard without sending', () async {
+    const matchId = 'aaaa1111-1111-4111-8111-111111111111';
+    final requests = <http.BaseRequest>[];
+    final c = build(
+      nearby: [reportJson(id: matchId)],
+      requests: requests,
+    );
+    await toCategory(c);
+    await c.next();
+    await c.follow(c.duplicateMatches!.single);
+    expect(c.submitState, SubmitState.followed);
+    expect(c.result!.id, matchId);
+    expect(requests.where((r) => r.method == 'POST'), isEmpty);
+  });
+
+  test('a server duplicate rejection is told apart from a photo one', () async {
+    final duplicate = build(
+      createdStatus: 'rejected',
+      createdChecks: [
+        {'name': 'duplicate', 'passed': false, 'detail': 'synthetic'},
+      ],
+    );
+    await toCategory(duplicate);
+    await duplicate.takePhoto();
+    await duplicate.submit();
+    expect(duplicate.rejectedAsDuplicate, isTrue);
+
+    final photo = build(createdStatus: 'rejected');
+    await toCategory(photo);
+    await photo.takePhoto();
+    await photo.submit();
+    expect(photo.result!.status, 'rejected');
+    expect(photo.rejectedAsDuplicate, isFalse);
   });
 
   test('following a report ends the wizard without sending', () async {

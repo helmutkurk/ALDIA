@@ -70,6 +70,12 @@ class ReportFlowController extends ChangeNotifier {
   bool followError = false;
   String? categoryId;
   String? placeLabel;
+
+  /// Open reports near the pin in the chosen category. When set, the
+  /// "¿Es este tu reporte?" check shows between Categoría and Foto.
+  List<Report>? duplicateMatches;
+  bool checkingDuplicates = false;
+  String? _duplicatesCheckedFor;
   List<ReportCategory> categories = reportCategories;
 
   Future<void> loadCategories() async {
@@ -98,6 +104,7 @@ class ReportFlowController extends ChangeNotifier {
       !restoreFailed &&
       !takingPhoto &&
       !following &&
+      !checkingDuplicates &&
       switch (step) {
         FlowStep.photo => photo != null,
         FlowStep.location => locationConfirmed && !locating,
@@ -107,6 +114,20 @@ class ReportFlowController extends ChangeNotifier {
           photo != null && categoryId != null && locationConfirmed,
       };
   bool get isLastStep => step == FlowStep.review;
+
+  /// The server rejected the report because another one covers the problem.
+  bool get rejectedAsDuplicate {
+    final report = result;
+    if (submitState != SubmitState.done || report?.status != 'rejected') {
+      return false;
+    }
+    return report!.duplicateOf != null ||
+        (report.verification?.checks.any(
+              (check) => check.name == 'duplicate' && !check.passed,
+            ) ??
+            false);
+  }
+
   bool get canManualReview => failedAttempts >= 3;
 
   void _changed({bool save = true}) {
@@ -338,7 +359,13 @@ class ReportFlowController extends ChangeNotifier {
   }
 
   void setCategory(String id) {
-    if (restoring || restoreFailed || following || _disposed) return;
+    if (restoring ||
+        restoreFailed ||
+        following ||
+        checkingDuplicates ||
+        _disposed) {
+      return;
+    }
     categoryId = id;
     _changed();
   }
@@ -376,6 +403,12 @@ class ReportFlowController extends ChangeNotifier {
 
   Future<void> next() async {
     if (!canAdvance || isLastStep) return;
+    if (step == FlowStep.category &&
+        duplicateMatches == null &&
+        await _foundDuplicates()) {
+      return;
+    }
+    duplicateMatches = null;
     step = FlowStep.values[step.index + 1];
     _changed();
     if (step == FlowStep.location && !locationConfirmed) {
@@ -388,9 +421,17 @@ class ReportFlowController extends ChangeNotifier {
         restoreFailed ||
         takingPhoto ||
         following ||
-        step.index == 0) {
+        checkingDuplicates) {
       return;
     }
+    if (duplicateMatches != null) {
+      // Back from the duplicate check returns to the category choice.
+      duplicateMatches = null;
+      _duplicatesCheckedFor = null;
+      _changed(save: false);
+      return;
+    }
+    if (step.index == 0) return;
     step = FlowStep.values[step.index - 1];
     _changed();
   }
@@ -398,10 +439,40 @@ class ReportFlowController extends ChangeNotifier {
   void edit(FlowStep target) {
     if (restoring || restoreFailed || following) return;
     if (result?.status == 'rejected') _startCorrection();
+    duplicateMatches = null;
     step = target;
     submitState = SubmitState.editing;
     _changed();
   }
+
+  /// Looks up open reports near the pin once per place and category. Offline
+  /// or on any error the check is skipped; the server still flags duplicates.
+  Future<bool> _foundDuplicates() async {
+    final category = categoryId;
+    if (category == null) return false;
+    final key = '$category@${position.latitude},${position.longitude}';
+    if (_duplicatesCheckedFor == key) return false;
+    checkingDuplicates = true;
+    _changed(save: false);
+    List<Report>? matches;
+    try {
+      matches = await _repository
+          .duplicates(position, category)
+          .timeout(duplicateCheckTimeout);
+    } catch (_) {
+      matches = null;
+    }
+    if (_disposed) return true;
+    checkingDuplicates = false;
+    if (matches != null) _duplicatesCheckedFor = key;
+    if (matches == null || matches.isEmpty) return false;
+    duplicateMatches = matches;
+    _changed(save: false);
+    return true;
+  }
+
+  /// Short, so a slow network does not hold the citizen on Categoría.
+  static const duplicateCheckTimeout = Duration(seconds: 5);
 
   void _startCorrection() {
     // A corrected rejected submission is a new server attempt; network retries

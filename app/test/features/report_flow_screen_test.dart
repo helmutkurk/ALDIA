@@ -402,4 +402,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(S.mapOffline), findsNothing);
   });
+
+  testWidgets('nearby matches ask "¿Es este tu reporte?" before the photo', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(fakeRepository(nearby: [reportJson()])));
+    await tester.pumpAndSettle();
+    await advanceToPhoto(tester);
+    expect(find.text(S.stepDuplicates), findsOneWidget);
+    expect(find.text(S.followReport), findsOneWidget);
+    await tapText(tester, S.notMyReport);
+    expect(find.text(S.stepPhoto), findsWidgets);
+    expect(find.text(S.stepDuplicates), findsNothing);
+  });
+
+  testWidgets('a duplicate rejection is titled "Ya está reportado"', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      host(
+        fakeRepository(
+          createdStatus: 'rejected',
+          createdChecks: [
+            {'name': 'duplicate', 'passed': false, 'detail': 'synthetic'},
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await advanceToReview(tester);
+    await tapText(tester, S.send);
+    expect(find.text(S.resultDuplicate), findsOneWidget);
+    expect(find.text(S.resultRejected), findsNothing);
+    expect(find.text('Falta ajustar la foto'), findsNothing);
+  });
 }
