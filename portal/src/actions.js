@@ -11,13 +11,14 @@ import { internalNotes } from './report-extras.js';
 import { DEPARTMENTS, suggestedDepartment } from './departments.js';
 
 /** Shared, cancellable staff controls for details and triage rows. Server validates roles.
- * @param {HTMLElement} root @param {{report: object, api: object, staff: object, onSaved?: () => void, duplicateOf?: string}} options
+ * @param {HTMLElement} root @param {{report: object, api: object, staff: object, onSaved?: () => void}} options
  */
 export function createStaffActions(
   root,
-  { report, api, staff, onSaved = () => {}, duplicateOf = '' },
+  { report, api, staff, onSaved = () => {} },
 ) {
-  if (!(staff?.getRole?.() || staff?.getToken())) return { destroy() {} };
+  if (!(staff?.getRole?.() || staff?.getToken()))
+    return { destroy() {}, selectDuplicate() {} };
   const controller = new AbortController();
   let alive = true;
   const form = element('form', 'transition-form');
@@ -62,8 +63,6 @@ export function createStaffActions(
   );
   internalNote.maxLength = 500;
   const duplicate = field(ui.duplicateOf, element('input'), 'duplicate_of');
-  duplicate.value = duplicateOf;
-  if (duplicateOf && targets.includes('duplicado')) next.value = 'duplicado';
   const hint = element('p', 'muted');
   form.append(hint);
   const submit = element('button', '', ui.save);
@@ -215,6 +214,14 @@ export function createStaffActions(
   root.append(form, assignment, status);
   if (notes) root.append(notes);
   return {
+    /** Fill in the main report and keep what is already written. @param {string} id */
+    selectDuplicate(id) {
+      if (!targets.includes('duplicado')) return;
+      next.value = 'duplicado';
+      duplicate.value = id;
+      refreshHint();
+      next.focus();
+    },
     destroy() {
       alive = false;
       controller.abort();
