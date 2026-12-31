@@ -37,8 +37,8 @@ allows the API to send an image re-encoded from an upload of up to 8 MiB.
 | `EXPOSURE_MAX_MEAN` | `243` | Maximum mean grayscale luminance. |
 | `EXPOSURE_MAX_CLIPPED_RATIO` | `0.95` | Maximum fraction of pixels <= 5 or >= 250. |
 | `SCREEN_MIN_CORRELATION` | `0.85` | Minimum local periodic correlation peak for a soft screen-photo hint. |
-| `VERIFIER_LOCAL_TZ` | `America/Bogota` | IANA zone for EXIF times without OffsetTimeOriginal. |
-| `EXTRA_PLACE_BOUNDS` | empty | Extra envelopes for field tests outside GT/CO/MX, `NAME:west,south,east,north` separated by `;` (e.g. `DE:5.8,47.2,15.1,55.1`). Never set in production. |
+| `VERIFIER_LOCAL_TZ` | `America/Bogota` | IANA zone for EXIF times without OffsetTimeOriginal at coordinates outside CO (always `America/Bogota`) and GT (always `America/Guatemala`). |
+| `EXTRA_PLACE_BOUNDS` | empty | Extra envelopes for field tests outside GT/CO/MX, `NAME:west,south,east,north` separated by `;` (e.g. `DE:5.8,47.2,15.1,55.1`). Never set in production. Startup fails if a `NAME` is `GT`, `CO` or `MX`, in any case. |
 | `REDACTION_MODEL_DIR` | `/models/redaction` | Folder with the face and licence-plate models; required in model mode only (see "Model mode"). |
 
 Settings come from the process environment. No environment files are loaded.
@@ -49,7 +49,7 @@ Settings come from the process environment. No environment files are loaded.
 - `image`: decode JPEG/PNG by content, reject unsafe decompression/truncation,
   apply EXIF orientation, and require width >= 640 and height >= 480.
 - `place`: a coordinate must fall inside one of the inclusive bounding boxes in
-  `app/checks/place.py`. Values are `(west, south, east, north)`: GT
+  `app/config.py`. Values are `(west, south, east, north)`: GT
   `(-92.3, 13.7, -88.2, 17.9)`, CO `(-81.8, -4.3, -66.8, 13.6)`, MX
   `(-118.5, 14.5, -86.7, 32.8)`. These are broad MVP envelopes, not geographic
   country boundaries; they include some offshore/neighboring areas and do not
@@ -60,10 +60,16 @@ Settings come from the process environment. No environment files are loaded.
 - `sharpness` and `exposure`: assess usability on an aspect-preserving grayscale
   thumbnail with a maximum side of 320 pixels.
 - `exif_time`: checks DateTimeOriginal age and agreement within 120 seconds of
-  submitted time. Honors OffsetTimeOriginal. Without it, the time is read in
-  the deployment zone `VERIFIER_LOCAL_TZ`, because phones often write local
-  time. The zone is never guessed from the submitted time, which the client
-  controls; a photo from another zone without an offset fails.
+  submitted time. Honors OffsetTimeOriginal. Without it, the time is read as
+  local time, because phones often write it that way: `America/Bogota` when the
+  coordinate falls in the CO envelope and `America/Guatemala` in the GT envelope
+  (the same lookup as `place`), otherwise the deployment zone `VERIFIER_LOCAL_TZ`.
+  MX has several zones, so it uses the deployment zone. Exactly one zone is tried,
+  never guessed from the submitted time, which the client controls. The envelopes
+  also cover neighboring areas, and the coordinate itself is client-supplied.
+  A camera without OffsetTimeOriginal whose clock does not show local time (for
+  example, one set to UTC) is misread, so a photo that is hours old can look
+  recent; only an explicit zone tells the two apart.
 - `exif_gps`: valid DMS coordinates must be within 150 m of the submitted point.
   Missing time/GPS passes with `exif_missing` and detail `sin EXIF`; malformed
   present metadata fails. EXIF is neither trusted attestation nor proof of place.

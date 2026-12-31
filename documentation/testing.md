@@ -314,7 +314,8 @@ Open http://localhost:5173 (or :8080 with Docker). Use a recent Chrome or Firefo
    ```
 
    Record whether `OffsetTimeOriginal` and the GPS tags are present. If the verifier is ever given the original
-   bytes, a time without `OffsetTimeOriginal` is read as UTC and fails outside UTC with `exif_time_outside`.
+   bytes, a time without `OffsetTimeOriginal` is read in `America/Bogota` for coordinates in the Colombia bounds, in
+   `America/Guatemala` in the Guatemala bounds and in `VERIFIER_LOCAL_TZ` elsewhere; a photo from another zone can fail with `exif_time_outside`.
    Delete the copied photo afterwards.
 4. Repeat 4.2 steps 4 to 11 with the real camera and GPS. Extra checks outdoors: **Precisión GPS** under 50 m
    (otherwise **La precisión supera 50 m. Reintenta el GPS...**), photo taken from the sidewalk, no people or license
@@ -374,7 +375,7 @@ passes with `no clasificado (sin modelo)`. Every other check is real; all are ha
 | `freshness` | `captured_at` older than 600 s or more than 60 s in the future | `rejected` ("La foto es demasiado antigua.") |
 | `sharpness` | photo too blurred to use | `rejected` |
 | `exposure` | photo far too dark or too bright | `rejected` |
-| `exif_time` | EXIF `DateTimeOriginal` outside the freshness window or more than 120 s from `captured_at`; without `OffsetTimeOriginal` the whole-hour zone that matches `captured_at` is assumed | `rejected`; no EXIF time passes with `sin EXIF` |
+| `exif_time` | EXIF `DateTimeOriginal` outside the freshness window or more than 120 s from `captured_at`; without `OffsetTimeOriginal` the time is read in `America/Bogota` (Colombia bounds), `America/Guatemala` (Guatemala bounds) or `VERIFIER_LOCAL_TZ` | `rejected`; no EXIF time passes with `sin EXIF` |
 | `exif_gps` | EXIF GPS more than 150 m from the submitted point | `rejected`; no EXIF GPS passes with `sin EXIF` |
 | `screen_photo` | never (soft): a periodic pattern only adds the hint `possible_screen` | passes |
 | `category` | never until a model exists | passes, detail `no clasificado (sin modelo)` |

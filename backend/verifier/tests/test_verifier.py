@@ -240,6 +240,12 @@ def test_extra_place_bounds_admit_field_test_area() -> None:
     assert result["checks"][1]["detail"] == "inside DE"
 
 
+@pytest.mark.parametrize("name", ["GT", "CO", "MX", "co"])
+def test_extra_place_bounds_reject_built_in_countries(name: str) -> None:
+    with pytest.raises(ValueError, match="must not redefine a built-in country"):
+        Settings(extra_place_bounds=f"{name}:5.8,47.2,15.1,55.1")
+
+
 @pytest.mark.parametrize("value", ["DE", "DE:1,2,3", "DE:10,2,5,8", "D E:1,2,3,4"])
 def test_extra_place_bounds_reject_malformed(value: str) -> None:
     with pytest.raises(ValueError):
